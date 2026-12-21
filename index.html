@@ -68,7 +68,7 @@ input[type="text"]:focus,input[type="number"]:focus,textarea:focus,select:focus{
 .v8-table th{background:#18181b;color:var(--gold-hi);font-family:var(--font-serif);font-weight:400;text-align:left;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}
 .v8-table td{padding:9px 10px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
 .subtabs{display:flex;flex-wrap:wrap;gap:8px}
-.grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
+.grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px;align-items:start}
 .item-card{text-align:left;padding:0;overflow:hidden;display:flex;flex-direction:column;background:var(--bg-card);border:1px solid var(--line);border-radius:var(--radius)}
 .item-card:hover{border-color:var(--accent)}
 .item-card-img{width:100%;aspect-ratio:16/9;object-fit:contain;display:block;background:#0e0e10}
@@ -76,14 +76,23 @@ input[type="text"]:focus,input[type="number"]:focus,textarea:focus,select:focus{
 .item-card-body strong{font-family:var(--font-serif);font-size:17px;font-weight:400;color:var(--text-strong)}
 .item-card-body small{color:var(--muted);font-size:12.5px}
 .media-16x9{width:100%;max-width:860px;aspect-ratio:16/9;object-fit:contain;background:#0e0e10;border-radius:10px;border:1px solid var(--line);display:block;margin:0 auto}
+.zoomable-img{cursor:zoom-in;transition:border-color .15s ease,opacity .15s ease}
+.zoomable-img:hover{border-color:var(--gold);opacity:.94}
+body.lightbox-open{overflow:hidden}
+.lightbox-overlay{position:fixed;inset:0;z-index:120;background:rgba(8,8,10,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
+.lightbox-bar{width:100%;max-width:94vw;display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--text-strong)}
+.lightbox-caption{font-family:var(--font-serif);font-size:16px;color:var(--gold-hi);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lightbox-img{max-width:94vw;max-height:82vh;width:auto;height:auto;object-fit:contain;border-radius:8px;border:1px solid var(--line);background:#0c0c0d;box-shadow:0 20px 60px rgba(0,0,0,.85)}
+.tree-item-sub{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
 .banner-img{width:100%;max-width:860px;aspect-ratio:16/9;object-fit:contain;border-radius:10px;border:1px solid var(--line);display:block;margin:0 auto;background:#0e0e10}
 .race-banner-img{width:100%;max-width:860px;aspect-ratio:16/9;object-fit:contain;border-radius:10px;border:1px solid var(--line);display:block;margin:0 auto;background:#0e0e10}
-.codex-layout{display:grid;gap:18px}
-.tree-panel{display:grid;gap:8px;align-content:start}
+.codex-layout{display:grid;gap:18px;min-width:0;max-width:100%}
+.codex-layout>*{min-width:0;max-width:100%}
+.tree-panel{display:grid;gap:8px;align-content:start;min-width:0;max-width:100%}
 .tree-cat{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--bg-input);display:grid;gap:6px}
 .tree-cat-btn{text-align:left;font-family:var(--font-serif);font-size:15.5px;color:var(--gold-hi);background:transparent;border:0;padding:4px 6px}
 .tree-list{display:grid;gap:4px;padding-left:8px}
-.tree-item{text-align:left;padding:8px 11px;font-size:13.5px;background:var(--bg-elev);border:1px solid transparent;border-radius:8px}
+.tree-item{text-align:left;padding:8px 11px;font-size:13.5px;background:var(--bg-elev);border:1px solid transparent;border-radius:8px;min-width:0;max-width:100%;overflow-wrap:break-word}
 .tree-item[aria-current="page"]{border-color:var(--accent);background:var(--accent-bg);color:var(--text-strong)}
 .adult-box{border:1px solid rgba(168,78,78,.42);border-left:3px solid #a84e4e;background:var(--blood-bg);border-radius:10px;padding:16px;display:grid;gap:10px}
 .adult-box .eyebrow{color:#dfb4b0}
@@ -231,7 +240,7 @@ input[type="text"]:focus,input[type="number"]:focus,textarea:focus,select:focus{
   <script>
 window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
   "use strict";
-  const { DATA, state, el, renderMarkdown, mediaSrc, norm, costPillClass, render } = ctx;
+  const { DATA, state, el, renderMarkdown, mediaSrc, norm, costPillClass, render, openLightbox } = ctx;
   const STORAGE_KEY = "cyrkiel_player_pjs_v8";
   const ATTRS_META = [
     { code: "VIG", name: "Vigueur" },
@@ -1048,7 +1057,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       const detail = el("div", { class: "card" });
       if (selectedRace) {
         const img = mediaSrc(selectedRace.imageId);
-        if (img) detail.appendChild(el("img", { class: "media-16x9", src: img, alt: selectedRace.name }));
+        if (img) detail.appendChild(el("img", { class: "media-16x9 zoomable-img", src: img, alt: selectedRace.name, title: "Cliquer pour agrandir", onclick: () => openLightbox && openLightbox(img, selectedRace.name) }));
         detail.appendChild(el("div", { class: "eyebrow", text: "PEUPLE DE CYRKIEL · V.8.1" }));
         detail.appendChild(el("h3", { text: selectedRace.name }));
         if (selectedRace.epithet) detail.appendChild(el("p", { class: "muted", text: selectedRace.epithet }));
@@ -1126,7 +1135,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       if (selectedClass) {
         const cc = selectedClass.content || {};
         const img = mediaSrc(selectedClass.imageId);
-        if (img) detail.appendChild(el("img", { class: "media-16x9", src: img, alt: selectedClass.name }));
+        if (img) detail.appendChild(el("img", { class: "media-16x9 zoomable-img", src: img, alt: selectedClass.name, title: "Cliquer pour agrandir", onclick: () => openLightbox && openLightbox(img, selectedClass.name) }));
         detail.appendChild(el("h3", { text: selectedClass.name }));
         const pills = [];
         if (cc.etherTag) pills.push(el("span", { class: "pill pill-ether", text: String(cc.etherTag) }));
@@ -1622,7 +1631,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       el("div", { class: "pj-sheet-hero" }, [
         el("div", { class: "pj-portrait-wrap" }, [
           portrait
-            ? el("img", { class: "pj-portrait-1x1", src: portrait, alt: ch.name })
+            ? el("img", { class: "pj-portrait-1x1 zoomable-img", src: portrait, alt: ch.name, title: "Cliquer pour agrandir", onclick: () => openLightbox && openLightbox(portrait, ch.name) })
             : el("div", { class: "pj-portrait-placeholder", text: (ch.name || "?").slice(0, 1).toUpperCase() }),
           el("div", { class: "pj-portrait-actions" }, portraitActions)
         ]),
@@ -2286,6 +2295,9 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     arsenalFilter: "all",
     consumableFamily: "all",
     arsenalQuery: "",
+    selectedArsenalClassId: null,
+    selectedArsenalClassPathId: null,
+    selectedArsenalPathId: null,
     atlasParentId: null,
     atlasSelectedId: null,
     atlasZoom: 1,
@@ -2338,6 +2350,48 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     return DATA.mediaMap[id] || null;
   }
 
+  let activeLightbox = null;
+  function closeLightbox() {
+    if (!activeLightbox) return;
+    activeLightbox.remove();
+    activeLightbox = null;
+    document.body.classList.remove("lightbox-open");
+    document.removeEventListener("keydown", onLightboxKey);
+  }
+  function onLightboxKey(e) {
+    if (e.key === "Escape") closeLightbox();
+  }
+  function openLightbox(src, caption) {
+    if (!src) return;
+    closeLightbox();
+    document.body.classList.add("lightbox-open");
+    const overlay = el("div", {
+      class: "lightbox-overlay",
+      role: "dialog",
+      "aria-modal": "true",
+      "aria-label": caption || "Aperçu plein écran",
+      onclick: (e) => { if (e.target === overlay) closeLightbox(); }
+    }, [
+      el("div", { class: "lightbox-bar" }, [
+        el("span", { class: "lightbox-caption", text: caption || "" }),
+        el("button", { type: "button", class: "primary", text: "Fermer (×)", onclick: closeLightbox })
+      ]),
+      el("img", { class: "lightbox-img", src, alt: caption || "Illustration agrandie" })
+    ]);
+    activeLightbox = overlay;
+    document.body.appendChild(overlay);
+    document.addEventListener("keydown", onLightboxKey);
+  }
+  function zoomImg(cls, src, caption) {
+    return el("img", {
+      class: (cls ? cls + " " : "") + "zoomable-img",
+      src,
+      alt: caption || "Illustration",
+      title: "Cliquer pour agrandir",
+      onclick: () => openLightbox(src, caption || "Illustration")
+    });
+  }
+
   function resolveWikiTarget(label) {
     const key = norm(label);
     const art = DATA.codex.articles.find(a => norm(a.title) === key);
@@ -2361,7 +2415,17 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     } else if (target.kind === "chapter") {
       state.tab = "rules"; state.rulesMode = "chapters"; state.selectedChapterId = target.id;
     } else if (target.kind === "arsenal") {
-      state.tab = "rules"; state.rulesMode = "arsenal"; state.arsenalFilter = target.filter || "all"; state.arsenalQuery = target.query || "";
+      state.tab = "rules"; state.rulesMode = "arsenal"; state.arsenalFilter = target.filter || "all";
+      if (target.filter === "class" && target.id) {
+        state.selectedArsenalClassId = target.id;
+        state.selectedArsenalClassPathId = null;
+        state.arsenalQuery = "";
+      } else if (target.filter === "path" && target.id) {
+        state.selectedArsenalPathId = target.id;
+        state.arsenalQuery = "";
+      } else {
+        state.arsenalQuery = target.query || "";
+      }
     } else if (target.kind === "atlas") {
       state.tab = "atlas"; state.atlasParentId = target.parentId || null; state.atlasSelectedId = target.id;
       state.atlasZoom = 1; state.atlasPanX = 0; state.atlasPanY = 0;
@@ -2383,7 +2447,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
           const midMatch = im[2].match(/\/api\/media\/([a-f0-9-]{36})/i);
           const resolved = midMatch ? mediaSrc(midMatch[1]) : null;
           if (resolved) {
-            parent.appendChild(el("img", { src: resolved, alt: im[1] || "Illustration" }));
+            parent.appendChild(zoomImg("", resolved, im[1] || "Illustration"));
           }
         }
       } else if (tok.startsWith("[[")) {
@@ -2599,7 +2663,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       ));
       const detail = el("article", { class: "card" });
       const img = mediaSrc(selected.imageId);
-      if (img) detail.appendChild(el("img", { class: "media-16x9", src: img, alt: selected.name }));
+      if (img) detail.appendChild(zoomImg("media-16x9", img, selected.name));
       detail.appendChild(el("div", { class: "eyebrow", text: "PEUPLE DE CYRKIEL · V.8" }));
       detail.appendChild(el("h2", { text: selected.name }));
       if (selected.epithet) detail.appendChild(el("p", { class: "muted", text: selected.epithet }));
@@ -2695,7 +2759,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     const activeArt = DATA.codex.articles.find(a => a.id === state.selectedArticleId);
     if (activeArt) {
       const cover = mediaSrc(activeArt.coverMediaId);
-      if (cover) content.appendChild(el("img", { class: "media-16x9", src: cover, alt: activeArt.title }));
+      if (cover) content.appendChild(zoomImg("media-16x9", cover, activeArt.title));
       content.appendChild(el("div", { class: "eyebrow", text: "ARTICLE DU CODEX" }));
       content.appendChild(el("h2", { text: activeArt.title }));
       if (activeArt.subtitle) content.appendChild(el("p", { class: "muted", text: activeArt.subtitle }));
@@ -2821,6 +2885,220 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     }
 
     const q = norm(state.arsenalQuery);
+    const allClasses = DATA.rules.arsenal.filter(i => i.kind === "class");
+    const allPaths = DATA.rules.arsenal.filter(i => i.kind === "path");
+    const classByDefId = new Map(allClasses.map(c => [c.definitionId, c]));
+
+    function isPassiveAb(ac) {
+      const c = ac || {};
+      return String(c.kind || c.nature || "").toLowerCase() === "passive" || /passif/i.test(String(c.actionCost || ""));
+    }
+    function sortAbilitiesV8(links) {
+      return (links || []).filter(l => l.role === "ability").slice().sort((a, b) => {
+        const la = Number(a.level || 0);
+        const lb = Number(b.level || 0);
+        if (la !== lb) return la - lb;
+        return (isPassiveAb(a.targetContent) ? 1 : 0) - (isPassiveAb(b.targetContent) ? 1 : 0);
+      });
+    }
+    function renderPathAbilitiesPanel(pathItem) {
+      const sortedAbs = sortAbilitiesV8(pathItem.links);
+      const progPanel = el("div", { class: "pj-path-progress" }, [
+        el("div", { class: "pj-ability-head" }, [
+          el("h4", { text: "Progression complète de la sous-voie : " + pathItem.name }),
+          el("span", { class: "pj-ability-meta", text: sortedAbs.length + " capacités · Niv. 1 → 10" })
+        ])
+      ]);
+      if (pathItem.content && pathItem.content.companionRule) {
+        progPanel.appendChild(el("div", { class: "v8-box v8-box-gold" }, [
+          el("span", { class: "eyebrow", text: "COMPAGNON : BÊTE CATALYSEUR" }),
+          renderMarkdown(String(pathItem.content.companionRule))
+        ]));
+      }
+      const abList = el("div", { class: "pj-ability-list" });
+      for (const ab of sortedAbs) {
+        const ac = ab.targetContent || {};
+        const isPas = isPassiveAb(ac);
+        const lvlPrefix = ab.level ? (isPas ? "★" + ab.level : "N" + ab.level) : "—";
+        const metaText = [
+          isPas ? "Passif ★" : String(ac.actionCost || "Actif"),
+          ac.etherTag ? String(ac.etherTag) : "",
+          ac.range ? String(ac.range) : "",
+          ac.recharge ? ("Rech. " + ac.recharge) : ""
+        ].filter(Boolean).join(" · ");
+        abList.appendChild(el("div", { class: "pj-ability-item" }, [
+          el("div", { class: "pj-ability-head" }, [
+            el("span", { class: "pj-ability-title", text: lvlPrefix + " · " + (ab.targetName || "") }),
+            el("span", { class: "pj-ability-meta", text: metaText })
+          ]),
+          ac.description ? renderMarkdown(String(ac.description)) : null
+        ]));
+      }
+      progPanel.appendChild(abList);
+      return progPanel;
+    }
+
+    // VUE MAÎTRE-DÉTAIL 2 COLONNES : CLASSES (15)
+    if (state.arsenalFilter === "class") {
+      const filteredClasses = allClasses.filter(c => {
+        if (!q) return true;
+        const cPaths = allPaths.filter(p => p.parentId === c.definitionId);
+        const hay = norm(c.name + " " + JSON.stringify(c.content) + " " + JSON.stringify(c.links || []) + " " + cPaths.map(p => p.name).join(" "));
+        return hay.includes(q);
+      });
+      if (filteredClasses.length === 0) {
+        wrap.appendChild(el("p", { class: "muted", text: "Aucune classe ne correspond à votre filtre." }));
+        return wrap;
+      }
+      const selectedClass = filteredClasses.find(c => c.id === state.selectedArsenalClassId) || filteredClasses[0];
+      state.selectedArsenalClassId = selectedClass.id;
+      const classPaths = allPaths.filter(p => p.parentId === selectedClass.definitionId);
+      const selectedClassPath = classPaths.find(p => p.id === state.selectedArsenalClassPathId) || classPaths[0] || null;
+      state.selectedArsenalClassPathId = selectedClassPath ? selectedClassPath.id : null;
+
+      const layout = el("div", { class: "codex-layout" });
+      const leftPanel = el("div", { class: "tree-panel" }, filteredClasses.map(c =>
+        el("button", {
+          type: "button",
+          class: "tree-item",
+          "aria-current": c.id === selectedClass.id ? "page" : undefined,
+          text: c.name + (c.content && c.content.etherTag ? " " + c.content.etherTag : ""),
+          onclick: () => {
+            state.selectedArsenalClassId = c.id;
+            state.selectedArsenalClassPathId = null;
+            render();
+          }
+        })
+      ));
+
+      const detail = el("article", { class: "card" });
+      const cc = selectedClass.content || {};
+      const img = mediaSrc(selectedClass.imageId);
+      if (img) detail.appendChild(zoomImg("media-16x9", img, selectedClass.name));
+      detail.appendChild(el("div", { class: "eyebrow", text: "CLASSE DE CYRKIEL · V.8.1" }));
+      detail.appendChild(el("h2", { text: selectedClass.name }));
+      const meta = [];
+      if (cc.etherTag) meta.push(el("span", { class: "pill pill-ether", text: String(cc.etherTag) }));
+      if (cc.startingChair) meta.push(el("span", { class: "pill", text: "Chair " + cc.startingChair }));
+      if (cc.keyAttributes) meta.push(el("span", { class: "pill", text: "Caracs : " + cc.keyAttributes }));
+      if (cc.identityResourceLabel) meta.push(el("span", { class: "pill pill-ether", text: "Ressource : " + cc.identityResourceLabel + " (max " + (cc.identityResourceMax || "3") + ")" }));
+      if (meta.length) detail.appendChild(el("div", { class: "pill-row" }, meta));
+      if (cc.equipmentReference) detail.appendChild(renderMarkdown("**Dotation V.8.1 :** " + cc.equipmentReference));
+
+      if (cc.identityMechanicName) {
+        const idPills = [el("span", { class: "eyebrow", text: "★ MÉCANIQUE IDENTITAIRE (PASSIF)" })];
+        if (cc.identityMechanicEtherTag) idPills.push(el("span", { class: "pill pill-ether", text: String(cc.identityMechanicEtherTag) }));
+        detail.appendChild(el("div", { class: "v8-box v8-box-gold" }, [
+          el("div", { class: "pill-row" }, idPills),
+          el("strong", { text: String(cc.identityMechanicName) }),
+          cc.identityMechanicDescription ? renderMarkdown(String(cc.identityMechanicDescription)) : null
+        ]));
+      }
+
+      const sigLink = (selectedClass.links || []).find(l => l.role === "signature");
+      if (sigLink) {
+        const sc = sigLink.targetContent || {};
+        const sp = [el("span", { class: "eyebrow", text: "◈ APTITUDE SIGNATURE" })];
+        if (sc.actionCost) sp.push(el("span", { class: costPillClass(sc.actionCost, false), text: String(sc.actionCost) }));
+        if (sc.etherTag) sp.push(el("span", { class: "pill pill-ether", text: String(sc.etherTag) }));
+        if (sc.range) sp.push(el("span", { class: "pill", text: String(sc.range) }));
+        if (sc.recharge) sp.push(el("span", { class: "pill", text: String(sc.recharge) }));
+        detail.appendChild(el("div", { class: "v8-box v8-box-ether" }, [
+          el("div", { class: "pill-row" }, sp),
+          el("strong", { text: sigLink.targetName || "" }),
+          sc.description ? renderMarkdown(String(sc.description)) : null
+        ]));
+      }
+
+      if (classPaths.length) {
+        detail.appendChild(el("h3", { text: "Sous-voies (" + classPaths.length + ")" }));
+        detail.appendChild(el("div", { class: "pj-skill-grid" }, classPaths.map(p => {
+          const isSel = selectedClassPath && p.id === selectedClassPath.id;
+          return el("button", {
+            type: "button",
+            class: isSel ? "pj-skill-card pj-skill-card-on" : "pj-skill-card",
+            onclick: () => { state.selectedArsenalClassPathId = p.id; render(); }
+          }, [
+            el("strong", { text: p.name }),
+            p.content && p.content.description ? el("small", { class: "muted", text: String(p.content.description) }) : null
+          ]);
+        })));
+        if (selectedClassPath) {
+          if (selectedClassPath.content && selectedClassPath.content.description) {
+            detail.appendChild(el("p", { class: "muted", text: String(selectedClassPath.content.description) }));
+          }
+          detail.appendChild(renderPathAbilitiesPanel(selectedClassPath));
+        }
+      }
+
+      layout.appendChild(leftPanel);
+      layout.appendChild(detail);
+      wrap.appendChild(layout);
+      return wrap;
+    }
+
+    // VUE MAÎTRE-DÉTAIL 2 COLONNES : SOUS-VOIES (30)
+    if (state.arsenalFilter === "path") {
+      const filteredPaths = allPaths.filter(p => {
+        if (!q) return true;
+        const parentCls = classByDefId.get(p.parentId);
+        const hay = norm(p.name + " " + (parentCls ? parentCls.name : "") + " " + JSON.stringify(p.content) + " " + JSON.stringify(p.links || []));
+        return hay.includes(q);
+      });
+      if (filteredPaths.length === 0) {
+        wrap.appendChild(el("p", { class: "muted", text: "Aucune sous-voie ne correspond à votre filtre." }));
+        return wrap;
+      }
+      const selectedPath = filteredPaths.find(p => p.id === state.selectedArsenalPathId) || filteredPaths[0];
+      state.selectedArsenalPathId = selectedPath.id;
+      const parentClass = classByDefId.get(selectedPath.parentId) || null;
+
+      const layout = el("div", { class: "codex-layout" });
+      const leftPanel = el("div", { class: "tree-panel" }, filteredPaths.map(p => {
+        const pCls = classByDefId.get(p.parentId);
+        return el("button", {
+          type: "button",
+          class: "tree-item",
+          "aria-current": p.id === selectedPath.id ? "page" : undefined,
+          onclick: () => { state.selectedArsenalPathId = p.id; render(); }
+        }, [
+          document.createTextNode(p.name),
+          pCls ? el("span", { class: "tree-item-sub", text: pCls.name }) : null
+        ]);
+      }));
+
+      const detail = el("article", { class: "card" });
+      const headBar = el("div", { class: "pj-header-bar" }, [
+        el("div", null, [
+          el("div", { class: "eyebrow", text: "SOUS-VOIE V.8.1" + (parentClass ? " · " + parentClass.name.toUpperCase() : "") }),
+          el("h2", { text: selectedPath.name })
+        ]),
+        parentClass ? el("button", {
+          type: "button",
+          class: "primary",
+          text: "Voir la classe parente →",
+          onclick: () => {
+            state.arsenalFilter = "class";
+            state.selectedArsenalClassId = parentClass.id;
+            state.selectedArsenalClassPathId = selectedPath.id;
+            state.arsenalQuery = "";
+            render();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
+        }) : null
+      ]);
+      detail.appendChild(headBar);
+      if (selectedPath.content && selectedPath.content.description) {
+        detail.appendChild(el("p", { class: "muted", text: String(selectedPath.content.description) }));
+      }
+      detail.appendChild(renderPathAbilitiesPanel(selectedPath));
+
+      layout.appendChild(leftPanel);
+      layout.appendChild(detail);
+      wrap.appendChild(layout);
+      return wrap;
+    }
+
     const items = DATA.rules.arsenal.filter(item => {
       if (state.arsenalFilter !== "all" && item.kind !== state.arsenalFilter) return false;
       if (state.arsenalFilter === "consumable" && state.consumableFamily !== "all") {
@@ -2836,7 +3114,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     const grid = el("div", { class: "grid-cards" }, items.map(item => {
       const card = el("div", { class: "card" });
       const img = mediaSrc(item.imageId);
-      if (img) card.appendChild(el("img", { class: "media-16x9", src: img, alt: item.name }));
+      if (img) card.appendChild(zoomImg("media-16x9", img, item.name));
       const headRow = [el("span", { class: "eyebrow", text: item.kind.toUpperCase() })];
       if (item.content.etherTag) headRow.push(el("span", { class: "pill pill-ether", text: String(item.content.etherTag) }));
       if (item.content.handling) headRow.push(el("span", { class: "pill", text: String(item.content.handling) }));
@@ -2848,59 +3126,46 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
         const meta = [];
         if (item.content.startingChair) meta.push(el("span", { class: "pill", text: "Chair " + item.content.startingChair }));
         if (item.content.keyAttributes) meta.push(el("span", { class: "pill", text: "Caracs : " + item.content.keyAttributes }));
-        if (item.content.identityResourceLabel) meta.push(el("span", { class: "pill pill-ether", text: "Ressource : " + item.content.identityResourceLabel + " (max " + (item.content.identityResourceMax || "3") + ")" }));
         if (meta.length) card.appendChild(el("div", { class: "pill-row" }, meta));
-        if (item.content.equipmentReference) card.appendChild(renderMarkdown("**Dotation V.8 :** " + item.content.equipmentReference));
         if (item.content.identityMechanicName) {
-          const idPills = [el("span", { class: "eyebrow", text: "★ MÉCANIQUE IDENTITAIRE" })];
-          if (item.content.identityMechanicEtherTag) idPills.push(el("span", { class: "pill pill-ether", text: String(item.content.identityMechanicEtherTag) }));
-          card.appendChild(el("div", { class: "v8-box v8-box-gold" }, [
-            el("div", { class: "pill-row" }, idPills),
-            el("strong", { text: String(item.content.identityMechanicName) }),
-            item.content.identityMechanicDescription ? renderMarkdown(String(item.content.identityMechanicDescription)) : null
-          ]));
+          card.appendChild(el("p", { class: "muted", text: "★ " + String(item.content.identityMechanicName) }));
         }
-        const sigLink = (item.links || []).find(l => l.role === "signature");
-        if (sigLink) {
-          const sc = sigLink.targetContent || {};
-          const sp = [el("span", { class: "eyebrow", text: "⚡ APTITUDE SIGNATURE" })];
-          if (sc.actionCost) sp.push(el("span", { class: costPillClass(sc.actionCost, false), text: String(sc.actionCost) }));
-          if (sc.etherTag) sp.push(el("span", { class: "pill pill-ether", text: String(sc.etherTag) }));
-          if (sc.range) sp.push(el("span", { class: "pill", text: String(sc.range) }));
-          if (sc.recharge) sp.push(el("span", { class: "pill", text: String(sc.recharge) }));
-          card.appendChild(el("div", { class: "v8-box v8-box-ether" }, [
-            el("div", { class: "pill-row" }, sp),
-            el("strong", { text: sigLink.targetName || "" }),
-            sc.description ? renderMarkdown(String(sc.description)) : null
-          ]));
-        }
+        card.appendChild(el("div", { class: "row" }, [
+          el("button", {
+            type: "button",
+            class: "primary",
+            text: "Ouvrir la fiche complète →",
+            onclick: () => {
+              state.arsenalFilter = "class";
+              state.selectedArsenalClassId = item.id;
+              state.selectedArsenalClassPathId = null;
+              state.arsenalQuery = "";
+              render();
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+          })
+        ]));
         return card;
       }
 
       if (item.kind === "path") {
+        const parentCls = classByDefId.get(item.parentId);
+        if (parentCls) card.appendChild(el("span", { class: "pill", text: "Classe : " + parentCls.name }));
         if (item.content.description) card.appendChild(el("p", { class: "muted", text: String(item.content.description) }));
-        if (item.content.companionRule) {
-          card.appendChild(el("div", { class: "v8-box v8-box-gold" }, [
-            el("div", { class: "eyebrow", text: "COMPAGNON · BÊTE CATALYSEUR" }),
-            renderMarkdown(String(item.content.companionRule))
-          ]));
-        }
-        const abs = (item.links || []).filter(l => l.role === "ability").sort((a, b) => (a.level || 0) - (b.level || 0));
-        for (const ab of abs) {
-          const ac = ab.targetContent || {};
-          const isPas = String(ac.kind || "").toLowerCase() === "passive" || /passif/i.test(String(ac.actionCost || ""));
-          const abPills = [
-            el("strong", { text: (ab.level ? (isPas ? "★" + ab.level + " · " : "N" + ab.level + " · ") : "") + (ab.targetName || "") }),
-            el("span", { class: costPillClass(ac.actionCost, isPas), text: isPas ? "Passif ★" : String(ac.actionCost || "Actif") })
-          ];
-          if (ac.etherTag) abPills.push(el("span", { class: "pill pill-ether", text: String(ac.etherTag) }));
-          if (ac.range) abPills.push(el("span", { class: "pill", text: String(ac.range) }));
-          if (ac.recharge) abPills.push(el("span", { class: "pill", text: String(ac.recharge) }));
-          card.appendChild(el("div", { class: "v8-ab-row" }, [
-            el("div", { class: "pill-row" }, abPills),
-            ac.description ? el("small", { class: "muted", text: String(ac.description) }) : null
-          ]));
-        }
+        card.appendChild(el("div", { class: "row" }, [
+          el("button", {
+            type: "button",
+            class: "primary",
+            text: "Ouvrir la fiche complète →",
+            onclick: () => {
+              state.arsenalFilter = "path";
+              state.selectedArsenalPathId = item.id;
+              state.arsenalQuery = "";
+              render();
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+          })
+        ]));
         return card;
       }
 
@@ -2962,7 +3227,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     if (isSiteMode) {
       const siteCard = el("div", { class: "card" });
       const bg = mediaSrc(currentParent.mapMediaId) || mediaSrc(currentParent.coverMediaId);
-      if (bg) siteCard.appendChild(el("img", { class: "media-16x9", src: bg, alt: currentParent.title }));
+      if (bg) siteCard.appendChild(zoomImg("media-16x9", bg, currentParent.title));
       siteCard.appendChild(el("div", { class: "eyebrow", text: "SITE / QUARTIER" }));
       siteCard.appendChild(el("h2", { text: currentParent.title }));
       if (currentParent.summary) siteCard.appendChild(renderMarkdown(currentParent.summary));
@@ -2973,7 +3238,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
         for (const s of subs) {
           const sc = el("div", { class: "subplace-card" });
           const scImg = mediaSrc(s.coverMediaId);
-          if (scImg) sc.appendChild(el("img", { class: "media-16x9", src: scImg, alt: s.title }));
+          if (scImg) sc.appendChild(zoomImg("media-16x9", scImg, s.title));
           sc.appendChild(el("strong", { text: s.title + (s.kind ? " · " + s.kind : "") }));
           if (s.subtitle) sc.appendChild(el("small", { class: "muted", text: s.subtitle }));
           if (s.bodyMarkdown) sc.appendChild(renderMarkdown(s.bodyMarkdown));
@@ -2988,12 +3253,21 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     }
 
     const stageCol = el("div", { class: "card" });
-    stageCol.appendChild(el("div", { class: "atlas-toolbar" }, [
+    const bgSrc = currentParent ? mediaSrc(currentParent.mapMediaId) : mediaSrc(DATA.atlas.rootMapMediaId);
+    const atlasToolbarBtns = [
       el("button", { type: "button", text: "−", onclick: () => { state.atlasZoom = Math.max(0.6, +(state.atlasZoom - 0.2).toFixed(2)); render(); } }),
       el("span", { class: "pill", text: Math.round(state.atlasZoom * 100) + "%" }),
       el("button", { type: "button", text: "+", onclick: () => { state.atlasZoom = Math.min(3, +(state.atlasZoom + 0.2).toFixed(2)); render(); } }),
       el("button", { type: "button", text: "Recentrer", onclick: () => { state.atlasZoom = 1; state.atlasPanX = 0; state.atlasPanY = 0; render(); } })
-    ]));
+    ];
+    if (bgSrc) {
+      atlasToolbarBtns.push(el("button", {
+        type: "button",
+        text: "⤢ Agrandir la carte",
+        onclick: () => openLightbox(bgSrc, currentParent ? currentParent.title : "Atlas Cosmique")
+      }));
+    }
+    stageCol.appendChild(el("div", { class: "atlas-toolbar" }, atlasToolbarBtns));
 
     const vbW = 1000 / state.atlasZoom;
     const vbH = 600 / state.atlasZoom;
@@ -3001,7 +3275,6 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     const vbY = (600 - vbH) / 2 - state.atlasPanY;
 
     const svg = svgEl("svg", { class: "atlas-svg", viewBox: vbX + " " + vbY + " " + vbW + " " + vbH, role: "img", "aria-label": currentParent ? "Carte de " + currentParent.title : "Carte racine de l’Atlas" });
-    const bgSrc = currentParent ? mediaSrc(currentParent.mapMediaId) : mediaSrc(DATA.atlas.rootMapMediaId);
     if (bgSrc) {
       svg.appendChild(svgEl("image", { href: bgSrc, x: 0, y: 0, width: 1000, height: 600, preserveAspectRatio: "xMidYMid slice" }));
     } else {
@@ -3066,7 +3339,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     const drawer = el("aside", { class: "atlas-drawer" });
     if (selected) {
       const cov = mediaSrc(selected.coverMediaId);
-      if (cov) drawer.appendChild(el("img", { class: "media-16x9", src: cov, alt: selected.title }));
+      if (cov) drawer.appendChild(zoomImg("media-16x9", cov, selected.title));
       drawer.appendChild(el("div", { class: "eyebrow", text: (DATA.scaleLabels[selected.scale] || selected.scale).toUpperCase() }));
       drawer.appendChild(el("h2", { text: selected.title }));
       if (selected.subtitle) drawer.appendChild(el("p", { class: "muted", text: selected.subtitle }));
@@ -3122,7 +3395,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       if (norm(c.title + " " + c.summary + " " + c.bodyMarkdown).includes(k)) hits.push({ label: "Ch. " + c.number + " · " + c.title, meta: "Règles V.8", target: { kind: "chapter", id: c.id } });
     }
     for (const item of DATA.rules.arsenal) {
-      if (norm(item.name + " " + JSON.stringify(item.content)).includes(k)) hits.push({ label: item.name, meta: "Arsenal V.8 · " + item.kind, target: { kind: "arsenal", filter: item.kind, query: item.name } });
+      if (norm(item.name + " " + JSON.stringify(item.content)).includes(k)) hits.push({ label: item.name, meta: "Arsenal V.8 · " + item.kind, target: { kind: "arsenal", filter: item.kind, id: item.id, query: item.name } });
     }
     for (const n of DATA.atlas.nodes) {
       if (norm(n.title + " " + n.summary).includes(k)) hits.push({ label: n.title, meta: "Atlas · " + (DATA.scaleLabels[n.scale] || n.scale), target: { kind: "atlas", id: n.id, parentId: n.parentId } });
@@ -3133,7 +3406,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
   let pjRuntime = null;
   function getPjRuntime() {
     if (!pjRuntime && typeof window.__CYRKIEL_PJ_RUNTIME__ === "function") {
-      pjRuntime = window.__CYRKIEL_PJ_RUNTIME__({ DATA, state, el, renderMarkdown, mediaSrc, norm, costPillClass, render });
+      pjRuntime = window.__CYRKIEL_PJ_RUNTIME__({ DATA, state, el, renderMarkdown, mediaSrc, norm, costPillClass, render, openLightbox });
     }
     return pjRuntime;
   }
