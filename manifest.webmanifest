@@ -1,0 +1,9 @@
+{
+  "name": "Cyrkiel V.8.1 — Portail Joueur Hors Ligne",
+  "short_name": "Cyrkiel",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#06080c",
+  "theme_color": "#06080c",
+  "lang": "fr"
+}

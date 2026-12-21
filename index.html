@@ -1,0 +1,2885 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#06080c" />
+  <title>Cyrkiel V.8.1 — Portail Joueur Hors Ligne</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <style>
+:root{
+  --bg:#06080c;--bg-card:#0e1218;--bg-elev:#141a22;--line:#242c37;--line-gold:rgba(201,169,102,.38);
+  --ether:#0a3d2f;--ether-hi:#529e84;--gold:#c9a966;--gold-hi:#e7d4a6;--silver:#c8d0da;--muted:#8d97a4;
+  --blood:#8c1c1c;--blood-bg:rgba(92,14,14,.32);--radius:12px;--font-serif:Georgia,"Times New Roman",serif;
+  --font-sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-mono:ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:radial-gradient(ellipse 80% 45% at 50% 0%,rgba(10,61,47,.25),transparent 65%),var(--bg);color:var(--silver);font-family:var(--font-sans);line-height:1.55;min-height:100vh;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:var(--font-serif);font-weight:400;color:#f3f5f8;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--bg-elev);border:1px solid var(--line);border-radius:8px;padding:7px 12px;color:var(--silver);transition:border-color .15s,background .15s}
+button:hover{border-color:var(--gold);color:#fff}
+button.primary,button[aria-selected="true"],button[aria-pressed="true"]{background:linear-gradient(180deg,#0f5240 0%,var(--ether) 100%);border-color:var(--gold-hi);color:#fff}
+input[type="text"]{background:#090c11;border:1px solid var(--line);border-radius:8px;padding:8px 11px;color:#fff;width:100%}
+input[type="text"]:focus{outline:none;border-color:var(--ether-hi)}
+.app-shell{display:flex;flex-direction:column;min-height:100vh;padding-bottom:68px}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 14px;background:rgba(6,8,12,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:8px;min-width:0;flex-shrink:1}
+.brand img{height:32px;width:auto;border-radius:6px;border:1px solid var(--line-gold);object-fit:contain;flex-shrink:0}
+.brand-text{min-width:0;overflow:hidden}
+.brand-title{font-family:var(--font-serif);font-size:15px;letter-spacing:.06em;color:var(--gold-hi);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-sub{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.nav-desktop{display:none;gap:6px;margin-left:14px}
+.search-wrap{margin-left:auto;width:165px;flex-shrink:0;position:relative}
+.search-results{position:absolute;right:0;top:calc(100% + 6px);width:min(92vw,380px);max-height:60vh;overflow:auto;background:#0b0f15;border:1px solid var(--line-gold);border-radius:10px;padding:8px;display:grid;gap:6px;box-shadow:0 16px 40px rgba(0,0,0,.78);z-index:30}
+.search-hit{text-align:left;padding:8px 10px;display:grid;gap:2px;background:#10151d}
+.search-hit small{font-size:11px;color:var(--gold)}
+.main-wrap{width:100%;max-width:1180px;margin:0 auto;padding:14px;flex:1;display:grid;gap:14px;align-content:start}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:25;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:rgba(7,9,13,.96);border-top:1px solid var(--line);backdrop-filter:blur(10px)}
+.bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 4px;font-size:11px;border-radius:8px;border:1px solid transparent;background:transparent}
+.bottom-nav button[aria-selected="true"]{background:rgba(10,61,47,.65);border-color:var(--line-gold);color:var(--gold-hi)}
+.card{background:linear-gradient(170deg,#121720 0%,#090c11 100%);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:grid;gap:12px}
+.hero{text-align:center;padding:22px 16px;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(10,61,47,.36),transparent 70%),linear-gradient(175deg,#121720 0%,#080a0f 100%);border:1px solid var(--line-gold)}
+.hero-logo{max-width:min(340px,84%);height:auto;border-radius:10px;border:1px solid var(--line-gold);margin:0 auto 8px;display:block}
+.eyebrow{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-family:var(--font-mono)}
+.stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat-box{background:rgba(7,10,14,.75);border:1px solid var(--line);border-top:2px solid var(--ether-hi);border-radius:10px;padding:12px;text-align:left}
+.stat-box strong{display:block;font-size:22px;font-family:var(--font-serif);color:#fff}
+.stat-box span{font-size:12px;color:var(--muted)}
+.pill-row{display:flex;flex-wrap:wrap;gap:6px}
+.pill{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:11.5px;border:1px solid var(--line);background:#0c1118;color:var(--gold-hi)}
+.pill-ether{border-color:rgba(82,158,132,.62);background:rgba(10,61,47,.42);color:#aef0d8}
+.pill-off{border-color:rgba(196,75,75,.55);background:rgba(92,14,14,.32);color:#f5bcbc}
+.pill-tech{border-color:rgba(82,158,132,.55);background:rgba(10,61,47,.32);color:#bcebd9}
+.pill-reac{border-color:rgba(201,169,102,.6);background:rgba(96,74,26,.3);color:#f3dca8}
+.pill-passive{border-color:rgba(157,120,196,.55);background:rgba(66,40,94,.3);color:#e4d2f8}
+.v8-box{border:1px solid var(--line);border-radius:10px;padding:11px 13px;background:rgba(8,12,18,.82);display:grid;gap:6px}
+.v8-box-gold{border-color:var(--line-gold);border-left:3px solid var(--gold)}
+.v8-box-ether{border-color:rgba(82,158,132,.48);border-left:3px solid var(--ether-hi)}
+.v8-ab-row{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:rgba(10,14,20,.75);display:grid;gap:4px}
+.v8-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.v8-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.v8-table th{background:#0b1017;color:var(--gold-hi);font-family:var(--font-serif);text-align:left;padding:8px;border-bottom:1px solid var(--line-gold);white-space:nowrap}
+.v8-table td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.subtabs{display:flex;flex-wrap:wrap;gap:8px}
+.grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.item-card{text-align:left;padding:0;overflow:hidden;display:flex;flex-direction:column;background:linear-gradient(170deg,#121720 0%,#090c11 100%);border:1px solid var(--line);border-radius:var(--radius)}
+.item-card:hover{border-color:var(--ether-hi)}
+.item-card-img{width:100%;height:150px;object-fit:cover;display:block;background:#070a0e}
+.item-card-body{padding:12px 14px;display:grid;gap:4px}
+.item-card-body strong{font-family:var(--font-serif);font-size:17px;color:#fff}
+.item-card-body small{color:var(--muted);font-size:12.5px}
+.banner-img{width:100%;max-height:360px;object-fit:cover;border-radius:10px;border:1px solid var(--line-gold);display:block;background:#070a0e}
+.race-banner-img{width:100%;max-height:420px;object-fit:contain;border-radius:10px;border:1px solid var(--line-gold);display:block;background:#070a0e}
+.codex-layout{display:grid;gap:14px}
+.tree-panel{display:grid;gap:10px;align-content:start}
+.tree-cat{border:1px solid var(--line);border-radius:10px;padding:10px;background:rgba(8,11,16,.75);display:grid;gap:6px}
+.tree-cat-btn{text-align:left;font-family:var(--font-serif);font-size:15.5px;color:var(--gold-hi);background:transparent;border:0;padding:4px 6px}
+.tree-list{display:grid;gap:4px;padding-left:8px}
+.tree-item{text-align:left;padding:6px 10px;font-size:13px;background:rgba(16,21,29,.7);border:1px solid transparent}
+.tree-item[aria-current="page"]{border-color:var(--gold-hi);background:rgba(10,61,47,.55);color:#fff}
+.adult-box{border:1px solid rgba(196,68,68,.55);border-left:4px solid #c94646;background:var(--blood-bg);border-radius:10px;padding:14px;display:grid;gap:8px}
+.adult-box .eyebrow{color:#f2b5b0}
+.md{display:grid;gap:10px;font-size:14.5px}
+.md p{margin:0}
+.md h2{font-size:20px;color:var(--gold-hi);margin-top:6px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.md h3{font-size:17px;color:#e7edf5;margin-top:4px}
+.md ul,.md ol{margin:0;padding-left:20px;display:grid;gap:4px}
+.md blockquote{margin:0;padding:8px 12px;border-left:3px solid var(--gold);background:rgba(201,169,102,.08);color:#e7dcbf;border-radius:0 8px 8px 0}
+.md code{font-family:var(--font-mono);font-size:12.5px;background:#101620;padding:1px 5px;border-radius:4px;border:1px solid var(--line)}
+.md img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);display:block;margin:6px auto}
+.md-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+.md table{width:100%;border-collapse:collapse;font-size:13px}
+.md th{background:#0b1017;color:var(--gold-hi);font-family:var(--font-serif);text-align:left;padding:8px;border-bottom:1px solid var(--line-gold)}
+.md td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.wiki-link{display:inline;padding:1px 6px;border-radius:4px;border:1px solid rgba(82,158,132,.45);background:rgba(10,61,47,.35);color:#bcebd9;font-size:inherit}
+.atlas-toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.atlas-breadcrumbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.atlas-stage-wrap{position:relative;border:1px solid var(--line-gold);border-radius:var(--radius);overflow:hidden;background:#040609;touch-action:none}
+.atlas-svg{width:100%;aspect-ratio:10/6.8;height:auto;min-height:240px;max-height:520px;display:block;user-select:none}
+.atlas-node-g{cursor:pointer}
+.atlas-label{font-family:var(--font-sans);font-size:14px;fill:#eef3f8;text-anchor:middle;paint-order:stroke;stroke:#05070b;stroke-width:3.6px;stroke-linejoin:round;pointer-events:none}
+.atlas-drawer{background:linear-gradient(175deg,#131923 0%,#080b10 100%);border:1px solid var(--line-gold);border-radius:var(--radius);padding:14px;display:grid;gap:10px}
+.subplace-card{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:rgba(8,11,16,.8);display:grid;gap:8px}
+.subplace-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--muted);font-size:13px}
+.hidden{display:none!important}
+@media(min-width:768px){
+  .app-shell{padding-bottom:24px}
+  .brand-title{font-size:18px}
+  .search-wrap{width:230px}
+  .nav-desktop{display:flex}
+  .bottom-nav{display:none}
+  .stats-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .codex-layout{grid-template-columns:280px minmax(0,1fr);align-items:start}
+  .atlas-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(290px,1fr);gap:14px;align-items:start}
+}
+
+
+.bottom-nav{grid-template-columns:repeat(5,1fr)}
+.pj-header-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.pj-list-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.pj-card{background:linear-gradient(170deg,#121720 0%,#090c11 100%);border:1px solid var(--line);border-radius:var(--radius);padding:14px;display:grid;gap:10px}
+.pj-card:hover{border-color:var(--line-gold)}
+.pj-card-head{display:flex;gap:12px;align-items:center}
+.pj-avatar{width:54px;height:54px;border-radius:10px;object-fit:cover;border:1px solid var(--line-gold);background:#070a0e;flex-shrink:0}
+.pj-gauge-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pj-notch-row{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.pj-notch{width:28px;height:26px;padding:0;border-radius:6px;font-size:12px;font-family:var(--font-mono);display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:#0a0e14;color:var(--muted)}
+.pj-notch-chair-on{background:linear-gradient(180deg,#8c2222 0%,#5c1010 100%);border-color:#d86a6a;color:#fff}
+.pj-notch-armor-on{background:linear-gradient(180deg,#4c5868 0%,#2b333e 100%);border-color:#b8c4d2;color:#fff}
+.pj-notch-shield-on{background:linear-gradient(180deg,#116850 0%,#0a3d2f 100%);border-color:#68cca8;color:#fff}
+.pj-notch-res-on{background:linear-gradient(180deg,#8a6d2e 0%,#523f18 100%);border-color:#e7d4a6;color:#fff}
+.pj-stepper{display:flex;flex-wrap:wrap;gap:6px}
+.pj-step-btn{font-size:12.5px;padding:6px 10px}
+.pj-two-col{display:grid;gap:12px}
+.pj-attr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:8px}
+.pj-attr-row{background:#0b1017;border:1px solid var(--line);border-radius:9px;padding:9px 10px;display:grid;gap:6px}
+.pj-attr-controls{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.pj-attr-controls button{padding:4px 7px;font-size:12px}
+.pj-attr-val{min-width:34px;text-align:center;font-family:var(--font-mono);font-size:15px;font-weight:700;color:#fff}
+.pj-skill-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:8px}
+.pj-skill-card{text-align:left;padding:10px 12px;display:grid;gap:4px;background:#0c1118;border:1px solid var(--line);border-radius:10px}
+.pj-skill-card-on{border-color:var(--gold-hi);background:rgba(10,61,47,.42);color:#fff}
+.pj-check-grid{display:flex;flex-wrap:wrap;gap:6px}
+.pj-check-pill{font-size:12.5px;padding:6px 10px;border-radius:8px;text-align:left}
+.pj-check-pill-on{border-color:var(--gold-hi);background:rgba(10,61,47,.52);color:#fff}
+.pj-block{background:linear-gradient(170deg,#121720 0%,#090c11 100%);border:1px solid var(--line);border-radius:var(--radius);padding:14px;display:grid;gap:12px}
+.pj-block-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.pj-field-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px}
+.pj-field{display:grid;gap:4px;font-size:12.5px;color:var(--muted)}
+.pj-field input,.pj-field select,.pj-field textarea{background:#090c11;border:1px solid var(--line);border-radius:8px;padding:7px 10px;color:#fff;width:100%;font:inherit}
+.pj-field textarea{resize:vertical;min-height:66px}
+.pj-alert-danger{border:1px solid rgba(208,78,78,.65);border-left:4px solid #d44d4d;background:rgba(96,16,16,.38);border-radius:10px;padding:11px 13px;display:grid;gap:4px;color:#ffd8d6}
+.pj-alert-ok{border:1px solid rgba(82,158,132,.6);border-left:4px solid var(--ether-hi);background:rgba(10,61,47,.32);border-radius:10px;padding:9px 12px;color:#d6f7ec;font-size:13px}
+.pj-alert-warn{border:1px solid var(--line-gold);border-left:4px solid var(--gold);background:rgba(92,70,22,.28);border-radius:10px;padding:9px 12px;color:#f5e5bd;font-size:13px}
+.pj-roll-banner{border:1px solid var(--line-gold);border-radius:10px;padding:10px 12px;background:#0c121a;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.pj-roll-crit{border-color:#e7d4a6;background:rgba(116,92,34,.32)}
+.pj-roll-success{border-color:#529e84;background:rgba(10,61,47,.36)}
+.pj-roll-graze{border-color:#8fa6bd;background:rgba(36,52,70,.38)}
+.pj-roll-fail{border-color:#687482;background:rgba(28,34,42,.55)}
+.pj-roll-fumble{border-color:#d44d4d;background:rgba(98,16,16,.44)}
+.pj-states-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px}
+.pj-state-group{border:1px solid var(--line);border-radius:9px;padding:9px;background:#0a0e14;display:grid;gap:6px;align-content:start}
+.pj-state-btn{font-size:12px;padding:5px 8px;border-radius:7px}
+.pj-state-btn-on{border-color:#e7d4a6;background:rgba(140,28,28,.45);color:#fff}
+.pj-weapon-card{border:1px solid var(--line);border-radius:10px;padding:11px;background:#0a0f16;display:grid;gap:8px}
+.pj-mode-box{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#0e141d;display:grid;gap:5px}
+.pj-power-card{border:1px solid var(--line);border-radius:10px;padding:11px;background:#0b1017;display:grid;gap:6px}
+.pj-power-spent{opacity:.68;border-color:rgba(141,151,164,.3)}
+.pj-danger-btn{border-color:rgba(196,75,75,.55);color:#f5bcbc}
+.pj-danger-btn:hover{border-color:#e06868;background:rgba(110,18,18,.45);color:#fff}
+.pj-saved-badge{font-size:11.5px;color:#aef0d8;border:1px solid rgba(82,158,132,.5);background:rgba(10,61,47,.35);padding:3px 9px;border-radius:999px}
+.pj-sheet-stack{display:grid;gap:14px;min-width:0;max-width:100%}
+.main-wrap,.pj-sheet-stack>*,.pj-block,.pj-block>*,.pj-weapon-card,.pj-weapon-card>*,.pj-power-card,.pj-power-card>*,.v8-ab-row,.v8-box,.v8-table-wrap{min-width:0;max-width:100%}
+.pj-block select,.pj-weapon-card select,.card select{background:#090c11;border:1px solid var(--line);border-radius:8px;padding:7px 10px;color:#fff;max-width:100%;min-width:0;width:100%;text-overflow:ellipsis}
+.v8-table input[type="number"]{width:58px;background:#090c11;border:1px solid var(--line);border-radius:6px;padding:4px 6px;color:#fff;font-family:var(--font-mono)}
+@media(min-width:768px){
+  .pj-two-col{grid-template-columns:280px minmax(0,1fr);align-items:start}
+}
+</style>
+</head>
+<body>
+  <div id="app"></div>
+  <script src="./data.js"></script>
+  <script>
+window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
+  "use strict";
+  const { DATA, state, el, renderMarkdown, mediaSrc, norm, costPillClass, render } = ctx;
+  const STORAGE_KEY = "cyrkiel_player_pjs_v8";
+  const ATTRS_META = [
+    { code: "VIG", name: "Vigueur" },
+    { code: "AGI", name: "Agilité" },
+    { code: "DEX", name: "Dextérité" },
+    { code: "PER", name: "Perspicacité" },
+    { code: "ERU", name: "Érudition" },
+    { code: "S-F", name: "Sang-Froid" },
+    { code: "PRE", name: "Présence" },
+    { code: "RUS", name: "Ruse" }
+  ];
+  const WANTED_LABELS = {
+    none: "Aucun (Inconnu)",
+    signale: "Signalé",
+    recherche: "Recherché",
+    prime_active: "Prime active",
+    cible_prioritaire: "Cible prioritaire"
+  };
+  const COVER_LABELS = {
+    none: "Aucun",
+    partial: "Partiel (−1 cran)",
+    heavy: "Lourd (−2 crans)"
+  };
+  const CONS_FAMILIES = ["Survie", "Offensif", "Contrôle", "Tempo", "Éther"];
+
+  const rulesData = DATA.rules || {};
+  const arsenal = rulesData.arsenal || [];
+  const races = (DATA.codex && DATA.codex.races) || [];
+  const classes = arsenal.filter(i => i.kind === "class");
+  const paths = arsenal.filter(i => i.kind === "path");
+  const weaponsCat = arsenal.filter(i => i.kind === "weapon");
+  const protectionsCat = arsenal.filter(i => i.kind === "protection");
+  const armorsCat = protectionsCat.filter(i => !norm(i.content && i.content.category).includes("bouclier") && parseLeadingInt(i.content && i.content.protection, 0) >= 1);
+  const shieldsCat = protectionsCat.filter(i => norm(i.content && i.content.category).includes("bouclier"));
+  const consumablesCat = arsenal.filter(i => i.kind === "consumable");
+  const tacticalStates = rulesData.tacticalStates || [];
+  const tacticalStateGroups = rulesData.tacticalStateGroups || [];
+  const dynamicDefenses = rulesData.dynamicDefenses || [];
+  const sequelaePresets = rulesData.sequelaePresets || [];
+  const weaponQualities = rulesData.weaponQualities || [];
+  const weaponPropertyEffects = rulesData.weaponPropertyEffects || {};
+  const skillsV8 = rulesData.skillsV8 || [];
+  const secondaryFallbacks = rulesData.secondaryWeaponFallbacks || {};
+
+  function uid(prefix) {
+    return (prefix || "id") + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+  }
+  function parseLeadingInt(raw, fallback) {
+    const m = String(raw == null ? "" : raw).match(/\d+/);
+    return m ? Number(m[0]) : (fallback || 0);
+  }
+  function clampInt(val, min, max, fallback) {
+    const n = Number(val);
+    if (!Number.isFinite(n)) return fallback;
+    return Math.max(min, Math.min(max, Math.trunc(n)));
+  }
+  function slugifyPath(name) {
+    return String(name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+  function isBelluaire(pathName) {
+    return norm(pathName).includes("belluaire");
+  }
+  function levelCapFor(level) {
+    if (level >= 10) return 85;
+    if (level >= 7) return 80;
+    if (level >= 4) return 75;
+    return 70;
+  }
+  function expectedChairV8(startingChair, level) {
+    const b = clampInt(startingChair, 4, 12, 5);
+    const l = clampInt(level, 1, 10, 1);
+    return b + (l >= 3 ? 1 : 0) + (l >= 7 ? 1 : 0);
+  }
+  function beastStats(level, attrs) {
+    const l = clampInt(level, 1, 10, 1);
+    const chairMax = 4 + Math.floor(l / 3);
+    const armorMax = l >= 5 ? 2 : 1;
+    const scoreOf = (code) => {
+      const a = (attrs || []).find(x => x.code === code);
+      return a ? Math.max(0, (Number(a.base) || 0) + (Number(a.bonus) || 0)) : 40;
+    };
+    const pre = scoreOf("PRE");
+    const vig = scoreOf("VIG");
+    return pre >= vig
+      ? { chairMax, armorMax, movement: 4, attackScore: pre, attackCode: "PRE" }
+      : { chairMax, armorMax, movement: 4, attackScore: vig, attackCode: "VIG" };
+  }
+  function pouchCapV8(protections, pathName, level) {
+    let cap = 3;
+    if (norm(protections && protections.armorName).includes("gilet composite")) cap += 1;
+    const p = norm(pathName);
+    const l = clampInt(level, 1, 10, 1);
+    if (p.includes("vectoriste") && l >= 4) cap += 1;
+    if (p.includes("armurier de fortune") && l >= 6) cap += 2;
+    if (p.includes("sutureur") && l >= 6) cap += 2;
+    return cap;
+  }
+  function qualityDef(id) {
+    return weaponQualities.find(q => q.id === id) || weaponQualities[0] || { id: "serie", label: "De série", bonus: 0, armorBonus: 0, shieldBonus: 0 };
+  }
+  function describeProps(rawProps) {
+    return String(rawProps || "").split(/[,;/\n]+/).map(s => s.trim()).filter(Boolean).map(name => {
+      const k = norm(name).replace(/^\[|\]$/g, "");
+      let effect = "";
+      for (const [pk, desc] of Object.entries(weaponPropertyEffects)) {
+        if (k === pk || k.startsWith(pk + " ") || k.includes(pk)) { effect = desc; break; }
+      }
+      return { name, effect };
+    });
+  }
+  function evaluateD100(roll, target, isDefense) {
+    const r = clampInt(roll, 1, 100, 50);
+    const critT = target > 0 ? Math.floor(target / 4) : 0;
+    if (r >= 96) return { kind: "fumble", label: "Échec critique (Fumble 96–100)" };
+    if (target > 0 && r <= critT) return { kind: "crit", label: isDefense ? "Réussite critique · Coup annulé + Réaction rendue" : "Réussite critique" };
+    if (r <= target) return { kind: "success", label: "Réussite" };
+    if (!isDefense && r <= Math.min(95, target + 10)) return { kind: "graze", label: "Coup rasant (1 cran brut fixe)" };
+    return { kind: "fail", label: "Échec ordinaire" };
+  }
+  function detectCooldown(text, isPassive, isAwakening, explicitRecharge) {
+    const exp = String(explicitRecharge || "").trim();
+    if (exp && exp !== "—") {
+      const n = norm(exp);
+      if (/(1\s*\/\s*(combat|cbt)|par combat)/.test(n)) return { kind: "scene", rounds: 0, label: "1 / combat" };
+      const m = n.match(/(\d+)\s*(tour|t\b)/);
+      if (m) { const r = clampInt(m[1], 1, 10, 1); return { kind: "rounds", rounds: r, label: "Recharge " + r + "t" }; }
+    }
+    if (isPassive) return { kind: "passive", rounds: 0, label: "Passif ★" };
+    if (isAwakening) return { kind: "scene", rounds: 0, label: "1 / combat" };
+    const n = norm(text);
+    if (/(1\s*\/\s*(combat|cbt)|par combat)/.test(n)) return { kind: "scene", rounds: 0, label: "1 / combat" };
+    const m = n.match(/(?:recharge|rech\.?|cd)\s*(?::|de)?\s*(\d+)\s*(?:tour|t\b)/);
+    if (m) { const r = clampInt(m[1], 1, 10, 1); return { kind: "rounds", rounds: r, label: "Recharge " + r + "t" }; }
+    return { kind: "free", rounds: 0, label: "Actif" };
+  }
+  function normalizeUseEntry(raw, det) {
+    if (raw && typeof raw === "object") {
+      const rem = clampInt(raw.remainingRounds, 0, 20, 0);
+      return { kind: raw.kind || det.kind, maxRounds: clampInt(raw.maxRounds, 0, 20, det.rounds), remainingRounds: rem, spent: Boolean(raw.spent) || rem > 0 };
+    }
+    const sp = Boolean(raw);
+    return { kind: det.kind, maxRounds: det.rounds, remainingRounds: sp && det.kind === "rounds" ? det.rounds : 0, spent: sp };
+  }
+
+  function buildWeaponFromCatalog(item, qualityId) {
+    const c = item.content || {};
+    const modes = (item.links || []).filter(l => l.role === "mode").map((m, idx) => {
+      const mc = m.targetContent || {};
+      const dmgText = String(mc.damage || "2 crans");
+      return {
+        name: m.targetName || ("Mode " + (idx + 1)),
+        characteristic: String(mc.characteristic || "VIG"),
+        range: String(mc.range || "Contact"),
+        baseDamage: parseLeadingInt(dmgText, 2),
+        damageText: dmgText,
+        properties: String(mc.properties || "")
+      };
+    });
+    return {
+      id: uid("wpn"),
+      name: item.name,
+      handling: String(c.handling || "1M"),
+      quality: qualityId || "serie",
+      etherTag: String(c.etherTag || ""),
+      modes: modes.length ? modes : [{ name: "Standard", characteristic: "VIG", range: "Contact", baseDamage: 2, damageText: "2 crans", properties: "" }],
+      notes: String(c.description || "")
+    };
+  }
+  function buildConsumableFromCatalog(item, doses) {
+    const c = item.content || {};
+    const qty = clampInt(doses, 1, 20, 1);
+    return {
+      id: uid("cons"),
+      name: item.name,
+      doses: qty,
+      maxDoses: qty,
+      effect: String(c.effect || c.description || "")
+    };
+  }
+  function recomputeProtections(prot) {
+    const armorItem = armorsCat.find(a => norm(a.name) === norm(prot.armorName));
+    const shieldItem = shieldsCat.find(s => norm(s.name) === norm(prot.shieldName));
+    const aq = qualityDef(prot.armorQuality || "serie");
+    const sq = qualityDef(prot.shieldQuality || "serie");
+    let armorMax = 0;
+    let shieldMax = 0;
+    const next = Object.assign({}, prot);
+    if (armorItem) {
+      const ac = armorItem.content || {};
+      const baseBld = parseLeadingInt(ac.protection, 1);
+      const baseSh = parseLeadingInt(ac.shield, 0);
+      next.armorBaseCrans = baseBld;
+      next.armorShieldCrans = baseSh;
+      next.armorAgility = String(ac.agility || "0");
+      next.armorEtherTag = String(ac.etherTag || "");
+      next.armorRule = [ac.movement ? "Dépl " + ac.movement : "", ac.specialRule || ""].filter(Boolean).join(" · ");
+      armorMax = baseBld + (aq.armorBonus || 0);
+      shieldMax += baseSh + (aq.id === "relique" ? 1 : 0);
+    } else {
+      next.armorBaseCrans = 0;
+      next.armorShieldCrans = 0;
+      next.armorRule = prot.armorName ? (prot.armorRule || "") : "";
+    }
+    if (shieldItem) {
+      const sc = shieldItem.content || {};
+      const baseSh = parseLeadingInt(sc.protection, 1);
+      next.shieldBaseCrans = baseSh;
+      next.shieldAgility = String(sc.agility || "0");
+      next.shieldEtherTag = String(sc.etherTag || "");
+      next.shieldRule = String(sc.specialRule || "");
+      shieldMax += baseSh + (sq.shieldBonus || 0);
+    } else {
+      next.shieldBaseCrans = 0;
+      next.shieldRule = prot.shieldName ? (prot.shieldRule || "") : "";
+    }
+    shieldMax = Math.min(3, shieldMax);
+    return { protections: next, armorMax, shieldMax };
+  }
+
+  function defaultAttrsForClass(cls) {
+    const map = {};
+    const list = (cls && cls.content && Array.isArray(cls.content.attributes)) ? cls.content.attributes : [];
+    for (const a of ATTRS_META) {
+      const f = list.find(x => x && x.label === a.code);
+      map[a.code] = f ? clampInt(f.value, 20, 70, 48) : 48;
+    }
+    const sum = Object.values(map).reduce((s, v) => s + v, 0);
+    if (sum !== 385) map.VIG = clampInt((map.VIG || 48) + (385 - sum), 20, 70, 48);
+    return map;
+  }
+
+  function findRace(name) {
+    return races.find(r => norm(r.name) === norm(name)) || null;
+  }
+  function findClass(name) {
+    return classes.find(c => norm(c.name) === norm(name)) || null;
+  }
+  function findPath(name, cls) {
+    if (cls) {
+      const byParent = paths.find(p => p.parentId === cls.definitionId && norm(p.name) === norm(name));
+      if (byParent) return byParent;
+    }
+    return paths.find(p => norm(p.name) === norm(name)) || null;
+  }
+
+  // Persistance localStorage avec repli mémoire sécurisé
+  let memoryPjs = [];
+  function loadPjs() {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          memoryPjs = parsed;
+          return memoryPjs;
+        }
+      }
+    } catch {}
+    return memoryPjs;
+  }
+  function savePjs(list) {
+    memoryPjs = list;
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    } catch {}
+  }
+
+  const pjState = {
+    mode: "list", // "list" | "create" | "sheet"
+    activeId: null,
+    deleteConfirmId: null,
+    feedback: "",
+    error: "",
+    powerFilter: "unlocked", // "unlocked" | "all"
+    lastRoll: null,
+    // État du Créateur V.8.1 en 5 étapes
+    step: 1,
+    cRaceId: races[0] ? races[0].definitionId : "",
+    cClassId: classes[0] ? classes[0].id : "",
+    cPathId: "",
+    cAttrs: defaultAttrsForClass(classes[0]),
+    cSkillNames: [],
+    cName: "",
+    cIdentityNote: "",
+    cArmorId: "",
+    cShieldId: "",
+    cWeaponIds: [],
+    cConsumableIds: []
+  };
+
+  function syncCreatorDefaultsForClass(cls, pathItem) {
+    if (!cls) return;
+    const eqLinks = (cls.links || []).filter(l => l.role === "equipment");
+    const findArsenalTarget = (link) => {
+      if (link.targetId) {
+        const byId = arsenal.find(a => a.id === link.targetId);
+        if (byId) return byId;
+      }
+      return arsenal.find(a => a.kind === link.targetKind && norm(a.name) === norm(link.targetName)) || null;
+    };
+    const linkedArmors = eqLinks.filter(l => l.targetKind === "protection" && !norm(l.targetContent && l.targetContent.category).includes("bouclier")).map(findArsenalTarget).filter(Boolean);
+    const linkedShields = eqLinks.filter(l => l.targetKind === "protection" && norm(l.targetContent && l.targetContent.category).includes("bouclier")).map(findArsenalTarget).filter(Boolean);
+    const linkedWeapons = eqLinks.filter(l => l.targetKind === "weapon").map(findArsenalTarget).filter(Boolean).slice(0, 2);
+
+    pjState.cArmorId = linkedArmors[0] ? linkedArmors[0].id : (armorsCat[0] ? armorsCat[0].id : "");
+    pjState.cShieldId = linkedShields[0] ? linkedShields[0].id : "";
+
+    const wIds = linkedWeapons.map(w => w.id);
+    // Double armement garanti sur 30/30 sous-voies
+    if (wIds.length === 1 && weaponsCat.length > 1) {
+      const primaryId = wIds[0];
+      const primaryW = weaponsCat.find(w => w.id === primaryId) || linkedWeapons[0];
+      const pSlug = slugifyPath(pathItem ? pathItem.name : "");
+      let fbName = secondaryFallbacks[pSlug];
+      if (!fbName) {
+        const isEth = Boolean(primaryW && primaryW.content && String(primaryW.content.etherTag || "").trim());
+        const ranges = ((primaryW && primaryW.links) || []).filter(l => l.role === "mode").map(l => norm(l.targetContent && l.targetContent.range)).join(" ");
+        if (isEth) fbName = "Déchargeur d'Éther saturé";
+        else if (ranges.includes("moyenne") || ranges.includes("longue")) fbName = "Pistolet de duel à aiguilles";
+        else fbName = "Pistolet pneumatique à clous";
+      }
+      const fbW = weaponsCat.find(w => w.id !== primaryId && norm(w.name) === norm(fbName)) || weaponsCat.find(w => w.id !== primaryId);
+      if (fbW) wIds.push(fbW.id);
+    }
+    pjState.cWeaponIds = wIds.length ? wIds : weaponsCat.slice(0, 2).map(w => w.id);
+    if (pjState.cConsumableIds.length === 0 && consumablesCat.length > 0) {
+      const caut = consumablesCat.find(c => norm(c.name).includes("cautere"));
+      const rest = consumablesCat.filter(c => !caut || c.id !== caut.id);
+      pjState.cConsumableIds = [caut, rest[0]].filter(Boolean).slice(0, 2).map(c => c.id);
+    }
+  }
+
+  function startCreator() {
+    const firstClass = classes[0] || null;
+    const clsPaths = firstClass ? paths.filter(p => p.parentId === firstClass.definitionId) : [];
+    const firstPath = clsPaths[0] || null;
+    pjState.mode = "create";
+    pjState.step = 1;
+    pjState.feedback = "";
+    pjState.error = "";
+    pjState.cRaceId = races[0] ? races[0].definitionId : "";
+    pjState.cClassId = firstClass ? firstClass.id : "";
+    pjState.cPathId = firstPath ? firstPath.id : "";
+    pjState.cAttrs = defaultAttrsForClass(firstClass);
+    pjState.cSkillNames = [];
+    pjState.cName = "";
+    pjState.cIdentityNote = "";
+    pjState.cConsumableIds = [];
+    syncCreatorDefaultsForClass(firstClass, firstPath);
+    render();
+  }
+
+  function toExportBundle(rec) {
+    return {
+      format: "cyrkiel-pj-v8",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      character: {
+        name: rec.character.name,
+        identityNote: rec.character.identityNote || "",
+        raceName: rec.character.raceName || "",
+        className: rec.character.className || "",
+        pathName: rec.character.pathName || ""
+      },
+      live: Object.assign({}, rec.live)
+    };
+  }
+
+  function downloadJsonFile(filename, dataObj) {
+    const blob = new Blob([JSON.stringify(dataObj, null, 2)], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function safeSlugFile(name) {
+    return (slugifyPath(name) || "personnage").slice(0, 48);
+  }
+
+  function normalizeImportedPj(obj) {
+    if (!obj || typeof obj !== "object") return null;
+    const ch = obj.character && typeof obj.character === "object" ? obj.character : null;
+    const lv = obj.live && typeof obj.live === "object" ? obj.live : null;
+    if (!ch || !lv || !String(ch.name || "").trim()) return null;
+    const validStateIds = new Set(tacticalStates.map(s => s.id));
+    const shieldMax = clampInt(lv.shieldMax, 0, 3, 0);
+    const chairMax = clampInt(lv.chairMax, 1, 30, 5);
+    const armorMax = clampInt(lv.armorMax, 0, 20, 0);
+    const attrs = ATTRS_META.map(a => {
+      const found = Array.isArray(lv.attributes) ? lv.attributes.find(x => x && x.code === a.code) : null;
+      return { code: a.code, base: clampInt(found && found.base, 1, 100, 45), bonus: clampInt(found && found.bonus, -50, 50, 0) };
+    });
+    return {
+      localId: uid("pj"),
+      updatedAt: new Date().toISOString(),
+      character: {
+        name: String(ch.name).trim().slice(0, 120),
+        identityNote: String(ch.identityNote || "").slice(0, 10000),
+        raceName: String(ch.raceName || "").trim(),
+        className: String(ch.className || "").trim(),
+        pathName: String(ch.pathName || "").trim()
+      },
+      live: {
+        level: clampInt(lv.level, 1, 10, 1),
+        karats: clampInt(lv.karats, -999999, 9999999, 50),
+        wantedLevel: WANTED_LABELS[lv.wantedLevel] ? lv.wantedLevel : "none",
+        wantedBounty: clampInt(lv.wantedBounty, 0, 99999999, 0),
+        wantedNote: String(lv.wantedNote || "").slice(0, 500),
+        roleTag: String(lv.roleTag || "").slice(0, 120),
+        affiliation: String(lv.affiliation || "").slice(0, 120),
+        chairCurrent: clampInt(lv.chairCurrent, 0, chairMax, chairMax),
+        chairMax,
+        armorCurrent: clampInt(lv.armorCurrent, 0, armorMax, armorMax),
+        armorMax,
+        shieldCurrent: clampInt(lv.shieldCurrent, 0, shieldMax, shieldMax),
+        shieldMax,
+        seriousWound: Boolean(lv.seriousWound),
+        classResourceLabel: String(lv.classResourceLabel || "").slice(0, 120),
+        classResourceCurrent: clampInt(lv.classResourceCurrent, 0, 99, 0),
+        classResourceMax: clampInt(lv.classResourceMax, 0, 99, 0),
+        coverPosture: COVER_LABELS[lv.coverPosture] ? lv.coverPosture : "none",
+        sequelae: Array.isArray(lv.sequelae) ? lv.sequelae.filter(s => s && (s.name || s.impact)).map(s => ({ id: String(s.id || uid("seq")), name: String(s.name || "Séquelle"), impact: String(s.impact || "") })) : [],
+        tacticalStates: Array.isArray(lv.tacticalStates) ? lv.tacticalStates.filter(s => validStateIds.has(s)) : [],
+        attributes: attrs,
+        skills: Array.isArray(lv.skills) ? lv.skills.filter(s => s && s.name).map(s => ({ name: String(s.name), characteristics: String(s.characteristics || ""), note: String(s.note || "") })) : [],
+        weapons: Array.isArray(lv.weapons) ? lv.weapons.filter(w => w && w.name).map(w => ({
+          id: String(w.id || uid("wpn")),
+          name: String(w.name),
+          handling: String(w.handling || "1M"),
+          quality: qualityDef(w.quality).id,
+          etherTag: String(w.etherTag || ""),
+          modes: Array.isArray(w.modes) && w.modes.length ? w.modes.map(m => ({
+            name: String(m.name || "Mode"),
+            characteristic: String(m.characteristic || "VIG"),
+            range: String(m.range || "Contact"),
+            baseDamage: clampInt(m.baseDamage, 0, 20, 2),
+            damageText: String(m.damageText || (String(m.baseDamage || 2) + " crans")),
+            properties: String(m.properties || "")
+          })) : [{ name: "Standard", characteristic: "VIG", range: "Contact", baseDamage: 2, damageText: "2 crans", properties: "" }],
+          notes: String(w.notes || "")
+        })) : [],
+        protections: Object.assign({ armorName: "", armorRule: "", armorQuality: "serie", shieldName: "", shieldRule: "", shieldQuality: "serie" }, lv.protections || {}),
+        consumables: Array.isArray(lv.consumables) ? lv.consumables.filter(c => c && c.name).map(c => ({
+          id: String(c.id || uid("cons")),
+          name: String(c.name),
+          doses: clampInt(c.doses, 0, 99, 1),
+          maxDoses: clampInt(c.maxDoses, 1, 99, 1),
+          effect: String(c.effect || "")
+        })) : [],
+        abilityUses: (lv.abilityUses && typeof lv.abilityUses === "object") ? Object.assign({}, lv.abilityUses) : {},
+        companion: (lv.companion && lv.companion.enabled) ? Object.assign({}, lv.companion) : null,
+        inventoryNotes: String(lv.inventoryNotes || ""),
+        playerNotes: String(lv.playerNotes || "")
+      }
+    };
+  }
+
+  function handleImportFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || ""));
+        const incoming = [];
+        if (parsed && parsed.format === "cyrkiel-pj-v8") {
+          const one = normalizeImportedPj(parsed);
+          if (one) incoming.push(one);
+        } else if (parsed && Array.isArray(parsed.characters)) {
+          for (const item of parsed.characters) {
+            const one = normalizeImportedPj(item);
+            if (one) incoming.push(one);
+          }
+        } else if (Array.isArray(parsed)) {
+          for (const item of parsed) {
+            const one = normalizeImportedPj(item);
+            if (one) incoming.push(one);
+          }
+        }
+        if (incoming.length === 0) {
+          pjState.error = "Fichier JSON invalide : format attendu cyrkiel-pj-v8 (.cyrkiel-pj.json).";
+          pjState.feedback = "";
+          render();
+          return;
+        }
+        const list = loadPjs().slice();
+        for (const rec of incoming) list.unshift(rec);
+        savePjs(list);
+        pjState.error = "";
+        pjState.feedback = incoming.length === 1
+          ? ("Fiche importée : " + incoming[0].character.name + ".")
+          : (incoming.length + " fiches PJ importées dans votre navigateur.");
+        if (incoming.length === 1) {
+          pjState.activeId = incoming[0].localId;
+          pjState.mode = "sheet";
+        }
+        render();
+      } catch {
+        pjState.error = "Impossible de lire ce fichier JSON.";
+        pjState.feedback = "";
+        render();
+      }
+    };
+    reader.readAsText(file, "utf-8");
+  }
+
+  function updateActivePj(mutator) {
+    const list = loadPjs().slice();
+    const idx = list.findIndex(p => p.localId === pjState.activeId);
+    if (idx < 0) return;
+    const copy = JSON.parse(JSON.stringify(list[idx]));
+    mutator(copy);
+    copy.updatedAt = new Date().toISOString();
+    list[idx] = copy;
+    savePjs(list);
+    render();
+  }
+
+  function rollD100(label, target, isDefense) {
+    const roll = Math.floor(Math.random() * 100) + 1;
+    const v = evaluateD100(roll, target, isDefense);
+    pjState.lastRoll = { label, roll, target, isDefense: Boolean(isDefense), kind: v.kind, verdict: v.label };
+    render();
+  }
+
+  function renderPjList() {
+    const list = loadPjs();
+    const wrap = el("div", { class: "card" });
+    const fileInput = el("input", {
+      type: "file",
+      accept: ".json,.cyrkiel-pj.json,application/json",
+      class: "hidden",
+      onchange: (e) => {
+        const f = e.target.files && e.target.files[0];
+        e.target.value = "";
+        handleImportFile(f);
+      }
+    });
+    wrap.appendChild(fileInput);
+
+    const headerBtns = [
+      el("button", { type: "button", class: "primary", text: "+ Créer un PJ V.8.1", onclick: startCreator }),
+      el("button", { type: "button", text: "Importer une fiche (.cyrkiel-pj.json)", onclick: () => fileInput.click() })
+    ];
+    if (list.length > 0) {
+      headerBtns.push(el("button", {
+        type: "button",
+        text: "Exporter tous mes PJ (.json)",
+        onclick: () => {
+          downloadJsonFile("cyrkiel-mes-pj-v81.json", {
+            format: "cyrkiel-pj-v8-pack",
+            version: 1,
+            exportedAt: new Date().toISOString(),
+            characters: list.map(toExportBundle)
+          });
+          pjState.feedback = "Sauvegarde groupée téléchargée (" + list.length + " PJ).";
+          render();
+        }
+      }));
+    }
+
+    wrap.appendChild(el("div", { class: "pj-header-bar" }, [
+      el("div", null, [
+        el("div", { class: "eyebrow", text: "PORTAIL JOUEUR HORS LIGNE · V.8.1" }),
+        el("h2", { text: "Mes personnages (" + list.length + ")" }),
+        el("small", { class: "muted", text: "Stockés localement dans ce navigateur · Échangeables avec le MJ via .cyrkiel-pj.json" })
+      ]),
+      el("div", { class: "row" }, headerBtns)
+    ]));
+
+    if (pjState.feedback) wrap.appendChild(el("div", { class: "pj-alert-ok", role: "status", text: pjState.feedback }));
+    if (pjState.error) wrap.appendChild(el("div", { class: "pj-alert-danger", role: "alert", text: pjState.error }));
+
+    if (list.length === 0) {
+      wrap.appendChild(el("div", { class: "v8-box v8-box-gold" }, [
+        el("strong", { text: "Aucun personnage encore enregistré sur cet appareil." }),
+        el("p", { class: "muted", text: "Créez votre PJ Cyrkiel V.8.1 en 5 étapes (24 Peuples, 15 Classes, 30 Sous-voies, 385 pts, 2/12 Savoir-faire, double armement) ou importez une fiche .cyrkiel-pj.json." }),
+        el("div", { class: "row" }, [
+          el("button", { type: "button", class: "primary", text: "+ Créer mon premier PJ V.8.1", onclick: startCreator })
+        ])
+      ]));
+      return wrap;
+    }
+
+    const grid = el("div", { class: "pj-list-grid" });
+    for (const rec of list) {
+      const cls = findClass(rec.character.className);
+      const rc = findRace(rec.character.raceName);
+      const portrait = mediaSrc((cls && cls.imageId) || (rc && rc.imageId));
+      const confirming = pjState.deleteConfirmId === rec.localId;
+      const card = el("div", { class: "pj-card" }, [
+        el("div", { class: "pj-card-head" }, [
+          portrait ? el("img", { class: "pj-avatar", src: portrait, alt: rec.character.name }) : null,
+          el("div", null, [
+            el("strong", { text: rec.character.name }),
+            el("div", { class: "muted", text: [rec.character.raceName, rec.character.className, rec.character.pathName].filter(Boolean).join(" · ") })
+          ])
+        ]),
+        el("div", { class: "pill-row" }, [
+          el("span", { class: "pill", text: "Niv. " + rec.live.level }),
+          el("span", { class: "pill", text: "Chair " + rec.live.chairCurrent + "/" + rec.live.chairMax }),
+          el("span", { class: "pill", text: "Bld " + rec.live.armorCurrent + "/" + rec.live.armorMax }),
+          el("span", { class: "pill pill-ether", text: "Bouc " + rec.live.shieldCurrent + "/" + rec.live.shieldMax }),
+          el("span", { class: "pill", text: rec.live.karats + " Ꝅ" })
+        ]),
+        el("div", { class: "row" }, [
+          el("button", { type: "button", class: "primary", text: "Ouvrir", onclick: () => { pjState.activeId = rec.localId; pjState.mode = "sheet"; pjState.lastRoll = null; pjState.deleteConfirmId = null; render(); } }),
+          el("button", { type: "button", text: "Exporter (.cyrkiel-pj.json)", onclick: () => {
+            downloadJsonFile(safeSlugFile(rec.character.name) + ".cyrkiel-pj.json", toExportBundle(rec));
+            pjState.feedback = "Fiche exportée : " + rec.character.name + ".cyrkiel-pj.json";
+            render();
+          } }),
+          el("button", { type: "button", text: "Dupliquer", onclick: () => {
+            const copy = JSON.parse(JSON.stringify(rec));
+            copy.localId = uid("pj");
+            copy.character.name = rec.character.name + " (copie)";
+            copy.updatedAt = new Date().toISOString();
+            const next = loadPjs().slice();
+            next.unshift(copy);
+            savePjs(next);
+            pjState.feedback = "Fiche dupliquée : " + copy.character.name;
+            render();
+          } }),
+          confirming
+            ? el("button", { type: "button", class: "pj-danger-btn", text: "Confirmer suppression", onclick: () => {
+                savePjs(loadPjs().filter(x => x.localId !== rec.localId));
+                pjState.deleteConfirmId = null;
+                pjState.feedback = "Fiche supprimée : " + rec.character.name;
+                render();
+              } })
+            : el("button", { type: "button", class: "pj-danger-btn", text: "Supprimer", onclick: () => { pjState.deleteConfirmId = rec.localId; render(); } })
+        ])
+      ]);
+      grid.appendChild(card);
+    }
+    wrap.appendChild(grid);
+    return wrap;
+  }
+
+  function renderCreator() {
+    const wrap = el("div", { class: "card" });
+    const selectedRace = races.find(r => r.definitionId === pjState.cRaceId) || races[0] || null;
+    const selectedClass = classes.find(c => c.id === pjState.cClassId) || classes[0] || null;
+    const classPaths = selectedClass ? paths.filter(p => p.parentId === selectedClass.definitionId) : [];
+    const selectedPath = classPaths.find(p => p.id === pjState.cPathId) || classPaths[0] || null;
+    if (selectedPath && pjState.cPathId !== selectedPath.id) pjState.cPathId = selectedPath.id;
+
+    wrap.appendChild(el("div", { class: "pj-header-bar" }, [
+      el("div", null, [
+        el("div", { class: "eyebrow", text: "CYRKIEL V.8.1 · CRÉATION HORS LIGNE" }),
+        el("h2", { text: "Créateur de PJ V.8.1 (385 pts · 50 Ꝅ · 2 Savoir-faire)" })
+      ]),
+      el("button", { type: "button", text: "← Retour à Mes PJ", onclick: () => { pjState.mode = "list"; render(); } })
+    ]));
+
+    const steps = [
+      [1, "1. Peuple (" + races.length + ")"],
+      [2, "2. Classe & Sous-voie"],
+      [3, "3. Caractéristiques (385 pts)"],
+      [4, "4. Savoir-faire (2 / 12)"],
+      [5, "5. Identité & Dotation V.8.1"]
+    ];
+    wrap.appendChild(el("div", { class: "pj-stepper" }, steps.map(([num, lbl]) =>
+      el("button", {
+        type: "button",
+        class: "pj-step-btn",
+        "aria-pressed": pjState.step === num,
+        text: lbl,
+        onclick: () => { pjState.step = num; render(); }
+      })
+    )));
+
+    if (pjState.error) wrap.appendChild(el("div", { class: "pj-alert-danger", role: "alert", text: pjState.error }));
+
+    // ÉTAPE 1 : PEUPLE
+    if (pjState.step === 1) {
+      const cols = el("div", { class: "pj-two-col" });
+      const list = el("div", { class: "tree-panel" }, races.map(r =>
+        el("button", {
+          type: "button",
+          class: "tree-item",
+          "aria-current": selectedRace && r.definitionId === selectedRace.definitionId ? "page" : undefined,
+          text: r.name,
+          onclick: () => { pjState.cRaceId = r.definitionId; render(); }
+        })
+      ));
+      const detail = el("div", { class: "card" });
+      if (selectedRace) {
+        const img = mediaSrc(selectedRace.imageId);
+        if (img) detail.appendChild(el("img", { class: "race-banner-img", src: img, alt: selectedRace.name }));
+        detail.appendChild(el("h3", { text: selectedRace.name }));
+        if (selectedRace.epithet) detail.appendChild(el("p", { class: "muted", text: selectedRace.epithet }));
+        if (selectedRace.trait) {
+          detail.appendChild(el("div", { class: "v8-box v8-box-gold" }, [
+            el("span", { class: "eyebrow", text: "★ ATOUT PHYSIOLOGIQUE (PASSIF)" }),
+            renderMarkdown(selectedRace.trait)
+          ]));
+        }
+        if (selectedRace.awakening) {
+          detail.appendChild(el("div", { class: "v8-box v8-box-ether" }, [
+            el("span", { class: "eyebrow", text: "⚡ ÉVEIL RACIAL (" + (selectedRace.awakeningRecharge || "1/combat") + ")" }),
+            renderMarkdown(selectedRace.awakening)
+          ]));
+        }
+      }
+      cols.appendChild(list);
+      cols.appendChild(detail);
+      wrap.appendChild(cols);
+      wrap.appendChild(el("div", { class: "row" }, [
+        el("button", { type: "button", class: "primary", text: "Étape 2 : Classe & Sous-voie →", onclick: () => { pjState.step = 2; render(); } })
+      ]));
+      return wrap;
+    }
+
+    // ÉTAPE 2 : CLASSE & SOUS-VOIE
+    if (pjState.step === 2) {
+      const cols = el("div", { class: "pj-two-col" });
+      const list = el("div", { class: "tree-panel" }, classes.map(c =>
+        el("button", {
+          type: "button",
+          class: "tree-item",
+          "aria-current": selectedClass && c.id === selectedClass.id ? "page" : undefined,
+          text: c.name + (c.content && c.content.etherTag ? " " + c.content.etherTag : ""),
+          onclick: () => {
+            pjState.cClassId = c.id;
+            const np = paths.filter(p => p.parentId === c.definitionId)[0] || null;
+            pjState.cPathId = np ? np.id : "";
+            pjState.cAttrs = defaultAttrsForClass(c);
+            syncCreatorDefaultsForClass(c, np);
+            render();
+          }
+        })
+      ));
+      const detail = el("div", { class: "card" });
+      if (selectedClass) {
+        const cc = selectedClass.content || {};
+        const img = mediaSrc(selectedClass.imageId);
+        if (img) detail.appendChild(el("img", { class: "banner-img", src: img, alt: selectedClass.name }));
+        detail.appendChild(el("h3", { text: selectedClass.name }));
+        const pills = [];
+        if (cc.etherTag) pills.push(el("span", { class: "pill pill-ether", text: String(cc.etherTag) }));
+        if (cc.startingChair) pills.push(el("span", { class: "pill", text: "Chair " + cc.startingChair }));
+        if (cc.keyAttributes) pills.push(el("span", { class: "pill", text: "Caracs : " + cc.keyAttributes }));
+        if (cc.identityResourceLabel) pills.push(el("span", { class: "pill pill-ether", text: "Ressource : " + cc.identityResourceLabel + " (max " + (cc.identityResourceMax || "3") + ")" }));
+        if (pills.length) detail.appendChild(el("div", { class: "pill-row" }, pills));
+        if (cc.equipmentReference) detail.appendChild(renderMarkdown("**Dotation V.8.1 :** " + cc.equipmentReference));
+        if (cc.identityMechanicName) {
+          detail.appendChild(el("div", { class: "v8-box v8-box-gold" }, [
+            el("span", { class: "eyebrow", text: "★ MÉCANIQUE IDENTITAIRE (PASSIF)" }),
+            el("strong", { text: String(cc.identityMechanicName) }),
+            cc.identityMechanicDescription ? renderMarkdown(String(cc.identityMechanicDescription)) : null
+          ]));
+        }
+        const sigLink = (selectedClass.links || []).find(l => l.role === "signature");
+        if (sigLink) {
+          detail.appendChild(el("div", { class: "v8-box v8-box-ether" }, [
+            el("span", { class: "eyebrow", text: "◈ APTITUDE SIGNATURE" }),
+            el("strong", { text: sigLink.targetName || "" }),
+            sigLink.targetContent && sigLink.targetContent.description ? renderMarkdown(String(sigLink.targetContent.description)) : null
+          ]));
+        }
+        detail.appendChild(el("h4", { text: "Choisir la Sous-voie (A ou B)" }));
+        const pGrid = el("div", { class: "pj-skill-grid" }, classPaths.map(p => {
+          const isSel = selectedPath && p.id === selectedPath.id;
+          const abs = (p.links || []).filter(l => l.role === "ability").sort((a, b) => (a.level || 0) - (b.level || 0));
+          const previewAb = abs[0];
+          return el("button", {
+            type: "button",
+            class: isSel ? "pj-skill-card pj-skill-card-on" : "pj-skill-card",
+            onclick: () => {
+              pjState.cPathId = p.id;
+              syncCreatorDefaultsForClass(selectedClass, p);
+              render();
+            }
+          }, [
+            el("strong", { text: p.name }),
+            p.content && p.content.description ? el("small", { class: "muted", text: String(p.content.description) }) : null,
+            isBelluaire(p.name) ? el("span", { class: "pill pill-ether", text: "Compagnon : Bête Catalyseur" }) : null,
+            previewAb ? el("small", { class: "muted", text: "N1 : " + previewAb.targetName }) : null
+          ]);
+        }));
+        detail.appendChild(pGrid);
+        if (selectedPath && selectedPath.content && selectedPath.content.companionRule) {
+          detail.appendChild(el("div", { class: "v8-box v8-box-gold" }, [
+            el("span", { class: "eyebrow", text: "COMPAGNON : BÊTE CATALYSEUR" }),
+            renderMarkdown(String(selectedPath.content.companionRule))
+          ]));
+        }
+      }
+      cols.appendChild(list);
+      cols.appendChild(detail);
+      wrap.appendChild(cols);
+      wrap.appendChild(el("div", { class: "row" }, [
+        el("button", { type: "button", text: "← Peuple", onclick: () => { pjState.step = 1; render(); } }),
+        el("button", { type: "button", class: "primary", text: "Étape 3 : Caractéristiques (385 pts) →", onclick: () => { pjState.step = 3; render(); } })
+      ]));
+      return wrap;
+    }
+
+    // ÉTAPE 3 : CARACTÉRISTIQUES (385 PTS, PLAFOND 70)
+    if (pjState.step === 3) {
+      const total = ATTRS_META.reduce((s, a) => s + (Number(pjState.cAttrs[a.code]) || 0), 0);
+      const valid = total === 385 && ATTRS_META.every(a => { const v = Number(pjState.cAttrs[a.code]) || 0; return v >= 20 && v <= 70; });
+      wrap.appendChild(el("div", { class: "pj-header-bar" }, [
+        el("div", null, [
+          el("h3", { text: "Répartition des 8 Caractéristiques (Budget 385 pts · Plafond 70)" }),
+          el("small", { class: "muted", text: "Min 20 · Max 70 au Niv. 1 · Reste à répartir : " + (385 - total) + " pts" })
+        ]),
+        el("div", { class: "row" }, [
+          el("span", { class: valid ? "pill pill-ether" : "pill pill-off", text: total + " / 385 pts" }),
+          el("button", { type: "button", text: "Profil conseillé", onclick: () => { pjState.cAttrs = defaultAttrsForClass(selectedClass); render(); } })
+        ])
+      ]));
+      const grid = el("div", { class: "pj-attr-grid" });
+      for (const a of ATTRS_META) {
+        const val = clampInt(pjState.cAttrs[a.code], 20, 70, 45);
+        const nudge = (d) => { pjState.cAttrs[a.code] = clampInt(val + d, 20, 70, val); render(); };
+        grid.appendChild(el("div", { class: "pj-attr-row" }, [
+          el("div", { class: "row" }, [el("strong", { text: a.code }), el("small", { class: "muted", text: a.name })]),
+          el("div", { class: "pj-attr-controls" }, [
+            el("button", { type: "button", text: "−5", disabled: val <= 20, onclick: () => nudge(-5) }),
+            el("button", { type: "button", text: "−1", disabled: val <= 20, onclick: () => nudge(-1) }),
+            el("span", { class: "pj-attr-val", text: String(val) }),
+            el("button", { type: "button", text: "+1", disabled: val >= 70, onclick: () => nudge(1) }),
+            el("button", { type: "button", text: "+5", disabled: val >= 70, onclick: () => nudge(5) })
+          ]),
+          el("small", { class: "muted", text: "Crit ≤ " + Math.floor(val / 4) + " · Rasant " + (val + 1) + "–" + Math.min(95, val + 10) })
+        ]));
+      }
+      wrap.appendChild(grid);
+      wrap.appendChild(el("div", { class: "row" }, [
+        el("button", { type: "button", text: "← Classe & Sous-voie", onclick: () => { pjState.step = 2; render(); } }),
+        el("button", { type: "button", class: "primary", disabled: !valid, text: "Étape 4 : Savoir-faire (2 / 12) →", onclick: () => { pjState.step = 4; render(); } })
+      ]));
+      return wrap;
+    }
+
+    // ÉTAPE 4 : SAVOIR-FAIRE (2 / 12)
+    if (pjState.step === 4) {
+      wrap.appendChild(el("div", { class: "pj-header-bar" }, [
+        el("div", null, [
+          el("h3", { text: "Choisir 2 Savoir-faire civils (parmi 12)" }),
+          el("small", { class: "muted", text: "Succès de routine hors menace · +20 sous tension · 3e savoir-faire débloqué au Niv. 5." })
+        ]),
+        el("span", { class: pjState.cSkillNames.length === 2 ? "pill pill-ether" : "pill pill-off", text: pjState.cSkillNames.length + " / 2 sélectionnés" })
+      ]));
+      const grid = el("div", { class: "pj-skill-grid" }, skillsV8.map(sk => {
+        const on = pjState.cSkillNames.includes(sk.name);
+        return el("button", {
+          type: "button",
+          class: on ? "pj-skill-card pj-skill-card-on" : "pj-skill-card",
+          disabled: !on && pjState.cSkillNames.length >= 2,
+          onclick: () => {
+            if (on) pjState.cSkillNames = pjState.cSkillNames.filter(n => n !== sk.name);
+            else if (pjState.cSkillNames.length < 2) pjState.cSkillNames = [...pjState.cSkillNames, sk.name];
+            render();
+          }
+        }, [
+          el("div", { class: "row" }, [el("strong", { text: sk.name }), el("span", { class: "pill", text: sk.characteristics })]),
+          el("small", { class: "muted", text: sk.description })
+        ]);
+      }));
+      wrap.appendChild(grid);
+      wrap.appendChild(el("div", { class: "row" }, [
+        el("button", { type: "button", text: "← Caractéristiques", onclick: () => { pjState.step = 3; render(); } }),
+        el("button", { type: "button", class: "primary", disabled: pjState.cSkillNames.length !== 2, text: "Étape 5 : Identité & Dotation V.8.1 →", onclick: () => { pjState.step = 5; render(); } })
+      ]));
+      return wrap;
+    }
+
+    // ÉTAPE 5 : IDENTITÉ, DOTATION V.8.1 & CRÉATION
+    const totalAttr = ATTRS_META.reduce((s, a) => s + (Number(pjState.cAttrs[a.code]) || 0), 0);
+    const attrsOk = totalAttr === 385 && ATTRS_META.every(a => pjState.cAttrs[a.code] >= 20 && pjState.cAttrs[a.code] <= 70);
+
+    wrap.appendChild(el("div", { class: "pj-field-grid" }, [
+      el("label", { class: "pj-field" }, [
+        el("span", { text: "Nom du personnage *" }),
+        el("input", {
+          type: "text",
+          placeholder: "Ex. Kaelen de la Brèche",
+          value: pjState.cName,
+          oninput: (e) => { pjState.cName = e.target.value; }
+        })
+      ]),
+      el("label", { class: "pj-field" }, [
+        el("span", { text: "Armure V.8.1 (≥ 1 Blindage)" }),
+        el("select", {
+          onchange: (e) => { pjState.cArmorId = e.target.value; render(); }
+        }, armorsCat.map(a => {
+          const ac = a.content || {};
+          const sh = ac.shield && String(ac.shield) !== "0" ? (" + " + ac.shield + " Bouc") : "";
+          const opt = el("option", { value: a.id, text: a.name + " (" + (ac.protection || "1 Bld") + sh + (ac.etherTag ? " · " + ac.etherTag : "") + ")" });
+          if (a.id === pjState.cArmorId) opt.selected = true;
+          return opt;
+        }))
+      ]),
+      el("label", { class: "pj-field" }, [
+        el("span", { text: "Bouclier optionnel V.8.1" }),
+        el("select", {
+          onchange: (e) => { pjState.cShieldId = e.target.value; render(); }
+        }, [
+          el("option", { value: "", text: "Aucun bouclier" }),
+          ...shieldsCat.map(s => {
+            const sc = s.content || {};
+            const opt = el("option", { value: s.id, text: s.name + " (" + (sc.protection || "+1 Bouc") + (sc.etherTag ? " · " + sc.etherTag : "") + ")" });
+            if (s.id === pjState.cShieldId) opt.selected = true;
+            return opt;
+          })
+        ])
+      ])
+    ]));
+
+    wrap.appendChild(el("label", { class: "pj-field" }, [
+      el("span", { text: "Note d’identité / Historique" }),
+      el("textarea", {
+        placeholder: "Origine, serment, cicatrices ou lien d’escouade…",
+        value: pjState.cIdentityNote,
+        oninput: (e) => { pjState.cIdentityNote = e.target.value; }
+      })
+    ]));
+
+    wrap.appendChild(el("div", { class: "pill-row" }, [
+      el("span", { class: "pill", text: "Peuple : " + (selectedRace ? selectedRace.name : "—") }),
+      el("span", { class: "pill pill-ether", text: "Classe : " + (selectedClass ? selectedClass.name : "—") }),
+      el("span", { class: "pill", text: "Voie : " + (selectedPath ? selectedPath.name : "—") }),
+      el("span", { class: "pill", text: "50 Ꝅ de départ" }),
+      el("span", { class: "pill", text: "Chair " + ((selectedClass && selectedClass.content && selectedClass.content.startingChair) || "5") })
+    ]));
+
+    wrap.appendChild(el("h4", { text: "Armes de départ V.8.1 (" + pjState.cWeaponIds.length + " / 3 sélectionnées — double armement pré-sélectionné)" }));
+    wrap.appendChild(el("div", { class: "pj-check-grid" }, weaponsCat.map(w => {
+      const on = pjState.cWeaponIds.includes(w.id);
+      return el("button", {
+        type: "button",
+        class: on ? "pj-check-pill pj-check-pill-on" : "pj-check-pill",
+        onclick: () => {
+          if (on) {
+            if (pjState.cWeaponIds.length > 1) pjState.cWeaponIds = pjState.cWeaponIds.filter(id => id !== w.id);
+          } else if (pjState.cWeaponIds.length < 3) {
+            pjState.cWeaponIds = [...pjState.cWeaponIds, w.id];
+          }
+          render();
+        }
+      }, [
+        w.name + (w.content && w.content.etherTag ? " " + w.content.etherTag : "")
+      ]);
+    })));
+
+    wrap.appendChild(el("h4", { text: "2 Consommables V.8.1 de départ (" + pjState.cConsumableIds.length + " / 2)" }));
+    for (const fam of CONS_FAMILIES) {
+      const fItems = consumablesCat.filter(c => norm(c.content && c.content.category) === norm(fam));
+      if (!fItems.length) continue;
+      wrap.appendChild(el("div", { class: "v8-ab-row" }, [
+        el("span", { class: "eyebrow", text: fam }),
+        el("div", { class: "pj-check-grid" }, fItems.map(c => {
+          const on = pjState.cConsumableIds.includes(c.id);
+          return el("button", {
+            type: "button",
+            class: on ? "pj-check-pill pj-check-pill-on" : "pj-check-pill",
+            disabled: !on && pjState.cConsumableIds.length >= 2,
+            onclick: () => {
+              if (on) pjState.cConsumableIds = pjState.cConsumableIds.filter(id => id !== c.id);
+              else if (pjState.cConsumableIds.length < 2) pjState.cConsumableIds = [...pjState.cConsumableIds, c.id];
+              render();
+            }
+          }, c.name);
+        }))
+      ]));
+    }
+
+    function finalizeCreate() {
+      const cleanName = pjState.cName.trim();
+      if (!cleanName) { pjState.error = "Veuillez renseigner le nom du personnage."; render(); return; }
+      if (!attrsOk) { pjState.error = "Les 8 caractéristiques doivent totaliser exactement 385 points (20–70)."; render(); return; }
+      if (pjState.cSkillNames.length !== 2) { pjState.error = "Choisissez exactement 2 savoir-faire civils à l’étape 4."; render(); return; }
+      const armorItem = armorsCat.find(a => a.id === pjState.cArmorId) || armorsCat[0];
+      const shieldItem = shieldsCat.find(s => s.id === pjState.cShieldId) || null;
+      const protRes = recomputeProtections({
+        armorName: armorItem ? armorItem.name : "",
+        armorRule: "",
+        armorQuality: "serie",
+        shieldName: shieldItem ? shieldItem.name : "",
+        shieldRule: "",
+        shieldQuality: "serie"
+      });
+      const cc = (selectedClass && selectedClass.content) || {};
+      const startChair = clampInt(cc.startingChair, 4, 12, 5);
+      const attrsArr = ATTRS_META.map(a => ({ code: a.code, base: clampInt(pjState.cAttrs[a.code], 20, 70, 45), bonus: 0 }));
+      const chosenSkills = pjState.cSkillNames.map(sn => {
+        const def = skillsV8.find(x => x.name === sn);
+        return { name: sn, characteristics: def ? def.characteristics : "", note: def ? def.description : "" };
+      });
+      const chosenWeapons = pjState.cWeaponIds.map(id => weaponsCat.find(w => w.id === id)).filter(Boolean).map(w => buildWeaponFromCatalog(w, "serie"));
+      const chosenCons = pjState.cConsumableIds.map(id => consumablesCat.find(c => c.id === id)).filter(Boolean).map(c => buildConsumableFromCatalog(c, 1));
+      const comp = selectedPath && isBelluaire(selectedPath.name)
+        ? (() => {
+            const st = beastStats(1, attrsArr);
+            return { enabled: true, name: "Bête Catalyseur", chairCurrent: st.chairMax, chairMax: st.chairMax, armorCurrent: st.armorMax, armorMax: st.armorMax, shieldCurrent: 0, shieldMax: 0, deployed: true, notes: "" };
+          })()
+        : null;
+      const newRec = {
+        localId: uid("pj"),
+        updatedAt: new Date().toISOString(),
+        character: {
+          name: cleanName,
+          identityNote: pjState.cIdentityNote.trim(),
+          raceName: selectedRace ? selectedRace.name : "",
+          className: selectedClass ? selectedClass.name : "",
+          pathName: selectedPath ? selectedPath.name : ""
+        },
+        live: {
+          level: 1,
+          karats: 50,
+          wantedLevel: "none",
+          wantedBounty: 0,
+          wantedNote: "",
+          roleTag: String(cc.keyAttributes || ""),
+          affiliation: "",
+          chairCurrent: startChair,
+          chairMax: startChair,
+          armorCurrent: protRes.armorMax,
+          armorMax: protRes.armorMax,
+          shieldCurrent: protRes.shieldMax,
+          shieldMax: protRes.shieldMax,
+          seriousWound: false,
+          classResourceLabel: String(cc.identityResourceLabel || ""),
+          classResourceCurrent: 0,
+          classResourceMax: clampInt(cc.identityResourceMax, 0, 99, 0),
+          coverPosture: "none",
+          sequelae: [],
+          tacticalStates: [],
+          attributes: attrsArr,
+          skills: chosenSkills,
+          weapons: chosenWeapons,
+          protections: protRes.protections,
+          consumables: chosenCons,
+          abilityUses: {},
+          companion: comp,
+          inventoryNotes: String(cc.equipmentReference || ""),
+          playerNotes: pjState.cIdentityNote.trim()
+        }
+      };
+      const next = loadPjs().slice();
+      next.unshift(newRec);
+      savePjs(next);
+      pjState.activeId = newRec.localId;
+      pjState.mode = "sheet";
+      pjState.error = "";
+      pjState.feedback = "Fiche PJ V.8.1 créée et enregistrée localement !";
+      pjState.lastRoll = null;
+      render();
+    }
+
+    wrap.appendChild(el("div", { class: "row" }, [
+      el("button", { type: "button", text: "← Savoir-faire", onclick: () => { pjState.step = 4; render(); } }),
+      el("button", { type: "button", class: "primary", text: "Créer et ouvrir ma fiche PJ", onclick: finalizeCreate })
+    ]));
+    return wrap;
+  }
+
+  function renderNotchGauge(label, current, max, onClass, onSetCurrent, onChangeMax, capMax) {
+    const row = el("div", { class: "v8-ab-row" });
+    const headBtns = [
+      el("strong", { text: label + " : " + current + " / " + max }),
+      el("button", { type: "button", text: "−1", onclick: () => onSetCurrent(Math.max(0, current - 1)) }),
+      el("button", { type: "button", text: "+1", onclick: () => onSetCurrent(Math.min(max, current + 1)) })
+    ];
+    if (onChangeMax) {
+      headBtns.push(el("button", { type: "button", text: "Max −", onclick: () => onChangeMax(Math.max(0, max - 1)) }));
+      headBtns.push(el("button", { type: "button", text: "Max +", onclick: () => onChangeMax(Math.min(capMax || 30, max + 1)) }));
+    }
+    row.appendChild(el("div", { class: "pj-gauge-bar" }, headBtns));
+    const notches = el("div", { class: "pj-notch-row" });
+    const count = Math.min(20, Math.max(0, max));
+    for (let i = 1; i <= count; i++) {
+      const filled = i <= current;
+      notches.appendChild(el("button", {
+        type: "button",
+        class: filled ? ("pj-notch " + onClass) : "pj-notch",
+        text: String(i),
+        onclick: () => onSetCurrent(i === current ? i - 1 : i)
+      }));
+    }
+    row.appendChild(notches);
+    return row;
+  }
+
+  function renderSheet() {
+    const list = loadPjs();
+    const rec = list.find(p => p.localId === pjState.activeId);
+    if (!rec) { pjState.mode = "list"; return renderPjList(); }
+
+    const lv = rec.live;
+    const ch = rec.character;
+    const raceObj = findRace(ch.raceName);
+    const classObj = findClass(ch.className);
+    const pathObj = findPath(ch.pathName, classObj);
+    const cc = (classObj && classObj.content) || {};
+    const portrait = mediaSrc((classObj && classObj.imageId) || (raceObj && raceObj.imageId));
+    const container = el("div", { class: "pj-sheet-stack" });
+
+    // Barre supérieure
+    container.appendChild(el("div", { class: "card" }, [
+      el("div", { class: "pj-header-bar" }, [
+        el("div", { class: "pj-card-head" }, [
+          el("button", { type: "button", text: "← Mes PJ", onclick: () => { pjState.mode = "list"; pjState.feedback = ""; render(); } }),
+          portrait ? el("img", { class: "pj-avatar", src: portrait, alt: ch.name }) : null,
+          el("div", null, [
+            el("h2", { text: ch.name }),
+            el("small", { class: "muted", text: [ch.raceName, ch.className, ch.pathName].filter(Boolean).join(" · ") })
+          ])
+        ]),
+        el("div", { class: "row" }, [
+          el("span", { class: "pj-saved-badge", text: "Enregistré localement" }),
+          el("button", { type: "button", class: "primary", text: "Exporter .cyrkiel-pj.json", onclick: () => {
+            downloadJsonFile(safeSlugFile(ch.name) + ".cyrkiel-pj.json", toExportBundle(rec));
+            pjState.feedback = "Fiche exportée au format cyrkiel-pj-v8 !";
+            render();
+          } })
+        ])
+      ]),
+      pjState.feedback ? el("div", { class: "pj-alert-ok", role: "status", text: pjState.feedback }) : null
+    ]));
+
+    // ========== BLOC I : IDENTITÉ, NIVEAU, KARATS, RECHERCHE & SAVOIR-FAIRE ==========
+    const startChair = clampInt(cc.startingChair, 4, 12, 5);
+    const expChair = expectedChairV8(startChair, lv.level);
+    const skillCapHint = lv.level >= 5 ? 3 : 2;
+    const bloc1 = el("section", { class: "pj-block" });
+    bloc1.appendChild(el("div", { class: "pj-block-head" }, [
+      el("h3", { text: "Bloc I — Identité, Niveau, Karats & Savoir-faire" }),
+      el("span", { class: "pill", text: "Niv. " + lv.level + " · Plafond carac " + levelCapFor(lv.level) })
+    ]));
+    bloc1.appendChild(el("div", { class: "pj-field-grid" }, [
+      el("label", { class: "pj-field" }, [
+        el("span", { text: "Niveau (1–10)" }),
+        el("div", { class: "row" }, [
+          el("button", { type: "button", text: "−", disabled: lv.level <= 1, onclick: () => updateActivePj(p => { p.live.level = Math.max(1, p.live.level - 1); }) }),
+          el("strong", { text: "Niv. " + lv.level }),
+          el("button", { type: "button", text: "+", disabled: lv.level >= 10, onclick: () => updateActivePj(p => { p.live.level = Math.min(10, p.live.level + 1); }) })
+        ])
+      ]),
+      el("label", { class: "pj-field" }, [
+        el("span", { text: "Karats (Ꝅ)" }),
+        el("div", { class: "row" }, [
+          el("button", { type: "button", text: "−10", onclick: () => updateActivePj(p => { p.live.karats -= 10; }) }),
+          el("input", { type: "number", value: String(lv.karats), onchange: (e) => updateActivePj(p => { p.live.karats = clampInt(e.target.value, -999999, 9999999, p.live.karats); }) }),
+          el("button", { type: "button", text: "+10", onclick: () => updateActivePj(p => { p.live.karats += 10; }) })
+        ])
+      ]),
+      el("label", { class: "pj-field" }, [
+        el("span", { text: "Niveau de Recherche" }),
+        el("select", { onchange: (e) => updateActivePj(p => { p.live.wantedLevel = e.target.value; }) },
+          Object.entries(WANTED_LABELS).map(([k, lbl]) => {
+            const o = el("option", { value: k, text: lbl });
+            if (lv.wantedLevel === k) o.selected = true;
+            return o;
+          })
+        )
+      ]),
+      el("label", { class: "pj-field" }, [
+        el("span", { text: "Prime active (Ꝅ)" }),
+        el("input", { type: "number", min: "0", value: String(lv.wantedBounty || 0), onchange: (e) => updateActivePj(p => { p.live.wantedBounty = clampInt(e.target.value, 0, 99999999, 0); }) })
+      ]),
+      el("label", { class: "pj-field" }, [
+        el("span", { text: "Rôle tactique" }),
+        el("input", { type: "text", value: lv.roleTag || "", onchange: (e) => updateActivePj(p => { p.live.roleTag = e.target.value; }) })
+      ]),
+      el("label", { class: "pj-field" }, [
+        el("span", { text: "Affiliation / Ordre" }),
+        el("input", { type: "text", value: lv.affiliation || "", onchange: (e) => updateActivePj(p => { p.live.affiliation = e.target.value; }) })
+      ])
+    ]));
+
+    if (lv.chairMax < expChair) {
+      bloc1.appendChild(el("div", { class: "pj-alert-warn" }, [
+        el("span", { text: "Palier de Chair V.8.1 (+1 au Niv. 3 et +1 au Niv. 7) : votre Chair max attendue est de " + expChair + " crans. " }),
+        el("button", { type: "button", text: "Appliquer Chair max = " + expChair, onclick: () => updateActivePj(p => { p.live.chairMax = expChair; p.live.chairCurrent = Math.min(expChair, p.live.chairCurrent + (expChair - lv.chairMax)); }) })
+      ]));
+    }
+    if (lv.level >= 5 && lv.skills.length < 3) {
+      bloc1.appendChild(el("div", { class: "pj-alert-ok", text: "Niveau 5+ atteint : un 3e Savoir-faire civil est débloqué ! Ajoutez-le ci-dessous." }));
+    }
+
+    bloc1.appendChild(el("h4", { text: "Savoir-faire civils (" + lv.skills.length + " / " + skillCapHint + ")" }));
+    bloc1.appendChild(el("div", { class: "pill-row" }, lv.skills.map((sk, idx) =>
+      el("span", { class: "pill pill-ether" }, [
+        sk.name + (sk.characteristics ? " (" + sk.characteristics + ")" : "") + " ",
+        el("button", { type: "button", text: "×", onclick: () => updateActivePj(p => { p.live.skills.splice(idx, 1); }) })
+      ])
+    )));
+    const availSkills = skillsV8.filter(s => !lv.skills.some(x => norm(x.name) === norm(s.name)));
+    if (availSkills.length) {
+      const skSelect = el("select", null, [
+        el("option", { value: "", text: "+ Ajouter un savoir-faire V.8.1 (12)…" }),
+        ...availSkills.map(s => el("option", { value: s.name, text: s.name + " (" + s.characteristics + ")" }))
+      ]);
+      skSelect.addEventListener("change", () => {
+        const picked = skillsV8.find(s => s.name === skSelect.value);
+        if (!picked) return;
+        updateActivePj(p => { p.live.skills.push({ name: picked.name, characteristics: picked.characteristics, note: picked.description }); });
+      });
+      bloc1.appendChild(el("div", { class: "pj-field" }, skSelect));
+    }
+    container.appendChild(bloc1);
+
+    // ========== BLOC II : VITALITÉ, PROTECTIONS, RESSOURCE, COMPAGNON, SÉQUELLES & ÉTATS ==========
+    const bloc2 = el("section", { class: "pj-block" });
+    bloc2.appendChild(el("div", { class: "pj-block-head" }, [
+      el("h3", { text: "Bloc II — Vitalité, Protections, Ressources & États Tactiques" }),
+      el("div", { class: "row" }, [
+        el("button", { type: "button", text: "Restaurer Chair", onclick: () => updateActivePj(p => { p.live.chairCurrent = p.live.chairMax; }) }),
+        el("button", { type: "button", text: "Restaurer Protections", onclick: () => updateActivePj(p => { p.live.armorCurrent = p.live.armorMax; p.live.shieldCurrent = p.live.shieldMax; }) }),
+        el("button", { type: "button", class: "primary", text: "Repos complet", onclick: () => updateActivePj(p => {
+          p.live.chairCurrent = p.live.chairMax;
+          p.live.armorCurrent = p.live.armorMax;
+          p.live.shieldCurrent = p.live.shieldMax;
+          p.live.seriousWound = false;
+          p.live.tacticalStates = [];
+          p.live.abilityUses = {};
+          p.live.classResourceCurrent = 0;
+          if (p.live.companion && p.live.companion.enabled) {
+            p.live.companion.chairCurrent = p.live.companion.chairMax;
+            p.live.companion.armorCurrent = p.live.companion.armorMax;
+            p.live.companion.shieldCurrent = p.live.companion.shieldMax;
+          }
+        }) })
+      ])
+    ]));
+
+    if (lv.chairCurrent <= 0) {
+      bloc2.appendChild(el("div", { class: "pj-alert-danger", role: "alert" }, [
+        el("strong", { text: "AGONIE (3 rounds avant expiration) — Relevage strict V.8.1" }),
+        el("span", { text: "Aucun relevage gratuit en Action Tech générique : utilisez un Injecteur « Cautère-Noir » ou une compétence de soin/relevage dédiée (repart à 2 Chair + Blessure grave −10 AGI). Défaite en TPK uniquement." }),
+        el("div", { class: "row" }, [
+          el("button", { type: "button", text: "Relever d’Agonie (2 Chair + Blessure grave)", onclick: () => updateActivePj(p => { p.live.chairCurrent = Math.min(p.live.chairMax, 2); p.live.seriousWound = true; }) })
+        ])
+      ]));
+    }
+
+    bloc2.appendChild(renderNotchGauge("Chair biologique", lv.chairCurrent, lv.chairMax, "pj-notch-chair-on",
+      v => updateActivePj(p => { p.live.chairCurrent = v; }),
+      m => updateActivePj(p => { p.live.chairMax = Math.max(1, m); p.live.chairCurrent = Math.min(p.live.chairCurrent, p.live.chairMax); }),
+      20
+    ));
+    bloc2.appendChild(renderNotchGauge("Blindage ablatif", lv.armorCurrent, lv.armorMax, "pj-notch-armor-on",
+      v => updateActivePj(p => { p.live.armorCurrent = v; }),
+      m => updateActivePj(p => { p.live.armorMax = m; p.live.armorCurrent = Math.min(p.live.armorCurrent, m); }),
+      12
+    ));
+    bloc2.appendChild(renderNotchGauge("Bouclier / Égide (max 3 · recharge auto)", lv.shieldCurrent, lv.shieldMax, "pj-notch-shield-on",
+      v => updateActivePj(p => { p.live.shieldCurrent = v; }),
+      m => updateActivePj(p => { p.live.shieldMax = Math.min(3, m); p.live.shieldCurrent = Math.min(p.live.shieldCurrent, p.live.shieldMax); }),
+      3
+    ));
+
+    bloc2.appendChild(el("div", { class: "row" }, [
+      el("button", {
+        type: "button",
+        "aria-pressed": Boolean(lv.seriousWound),
+        text: lv.seriousWound ? "Blessure grave active (−10 AGI)" : "Blessure grave (−10 AGI) : Non",
+        onclick: () => updateActivePj(p => { p.live.seriousWound = !p.live.seriousWound; })
+      }),
+      ...Object.entries(COVER_LABELS).map(([k, lbl]) =>
+        el("button", {
+          type: "button",
+          "aria-pressed": lv.coverPosture === k,
+          text: "Couvert : " + lbl,
+          onclick: () => updateActivePj(p => { p.live.coverPosture = k; })
+        })
+      )
+    ]));
+
+    // Jauge ressource interne de classe (si applicable)
+    const effectiveResMax = norm(ch.pathName).includes("buveur de remanence") && lv.level >= 10
+      ? Math.max(5, lv.classResourceMax || 0)
+      : (lv.classResourceMax || 0);
+    if (lv.classResourceLabel && effectiveResMax > 0) {
+      bloc2.appendChild(renderNotchGauge(
+        "Ressource de classe · " + lv.classResourceLabel,
+        lv.classResourceCurrent || 0,
+        effectiveResMax,
+        "pj-notch-res-on",
+        v => updateActivePj(p => { p.live.classResourceCurrent = v; }),
+        null,
+        effectiveResMax
+      ));
+    }
+
+    // Carte Compagnon : Bête Catalyseur (Belluaire du Sommet)
+    if (isBelluaire(ch.pathName) || (lv.companion && lv.companion.enabled)) {
+      const bst = beastStats(lv.level, lv.attributes);
+      const comp = lv.companion && lv.companion.enabled
+        ? lv.companion
+        : { enabled: true, name: "Bête Catalyseur", chairCurrent: bst.chairMax, chairMax: bst.chairMax, armorCurrent: bst.armorMax, armorMax: bst.armorMax, shieldCurrent: 0, shieldMax: 0, deployed: true, notes: "" };
+      const compBox = el("div", { class: "v8-box v8-box-gold" });
+      compBox.appendChild(el("div", { class: "pj-header-bar" }, [
+        el("div", null, [
+          el("span", { class: "eyebrow", text: "COMPAGNON · BÊTE CATALYSEUR" }),
+          el("strong", { text: " " + comp.name + " · Attaque " + bst.attackCode + " " + bst.attackScore + " · Dépl " + bst.movement })
+        ]),
+        el("div", { class: "row" }, [
+          el("button", { type: "button", "aria-pressed": comp.deployed, text: comp.deployed ? "Sur le terrain" : "Hors combat", onclick: () => updateActivePj(p => {
+            if (!p.live.companion || !p.live.companion.enabled) p.live.companion = Object.assign({}, comp);
+            p.live.companion.deployed = !p.live.companion.deployed;
+          }) }),
+          el("button", { type: "button", text: "Rappeler (2 Chair)", onclick: () => updateActivePj(p => {
+            if (!p.live.companion || !p.live.companion.enabled) p.live.companion = Object.assign({}, comp);
+            p.live.companion.chairCurrent = Math.min(bst.chairMax, 2);
+            p.live.companion.deployed = true;
+          }) }),
+          el("button", { type: "button", text: "Repos (100 %)", onclick: () => updateActivePj(p => {
+            p.live.companion = Object.assign({}, comp, { enabled: true, chairMax: bst.chairMax, chairCurrent: bst.chairMax, armorMax: bst.armorMax, armorCurrent: bst.armorMax, shieldCurrent: comp.shieldMax || 0 });
+          }) })
+        ])
+      ]));
+      compBox.appendChild(renderNotchGauge("Chair Bête", Math.min(comp.chairCurrent, bst.chairMax), bst.chairMax, "pj-notch-chair-on",
+        v => updateActivePj(p => {
+          if (!p.live.companion || !p.live.companion.enabled) p.live.companion = Object.assign({}, comp);
+          p.live.companion.chairMax = bst.chairMax;
+          p.live.companion.chairCurrent = v;
+        }), null, bst.chairMax));
+      compBox.appendChild(renderNotchGauge("Blindage Bête", Math.min(comp.armorCurrent, bst.armorMax), bst.armorMax, "pj-notch-armor-on",
+        v => updateActivePj(p => {
+          if (!p.live.companion || !p.live.companion.enabled) p.live.companion = Object.assign({}, comp);
+          p.live.companion.armorMax = bst.armorMax;
+          p.live.companion.armorCurrent = v;
+        }), null, bst.armorMax));
+      bloc2.appendChild(compBox);
+    }
+
+    // Séquelles corporelles 1d6 V.8.1
+    const seqSelect = el("select", null, [
+      el("option", { value: "", text: "+ Ajouter une séquelle permanente (1d6 V.8.1)…" }),
+      ...sequelaePresets.map((sq, idx) => el("option", { value: String(idx), text: (idx + 1) + " · " + sq.name + " — " + sq.impact }))
+    ]);
+    seqSelect.addEventListener("change", () => {
+      const sq = sequelaePresets[Number(seqSelect.value)];
+      if (!sq) return;
+      updateActivePj(p => { p.live.sequelae.push({ id: uid("seq"), name: sq.name, impact: sq.impact }); });
+    });
+    bloc2.appendChild(el("div", { class: "v8-ab-row" }, [
+      el("strong", { text: "Séquelles corporelles permanentes (" + lv.sequelae.length + ")" }),
+      lv.sequelae.length
+        ? el("div", { class: "pill-row" }, lv.sequelae.map((sq, idx) =>
+            el("span", { class: "pill pill-off" }, [
+              sq.name + (sq.impact ? " : " + sq.impact : "") + " ",
+              el("button", { type: "button", text: "×", onclick: () => updateActivePj(p => { p.live.sequelae.splice(idx, 1); }) })
+            ])
+          ))
+        : el("small", { class: "muted", text: "Aucune séquelle active." }),
+      seqSelect
+    ]));
+
+    // Palette 14+2 États tactiques en 4 groupes
+    bloc2.appendChild(el("h4", { text: "États Tactiques V.8.1 (14 + 2)" }));
+    const statesGrid = el("div", { class: "pj-states-grid" });
+    for (const grp of tacticalStateGroups) {
+      const gStates = tacticalStates.filter(s => s.group === grp.id);
+      statesGrid.appendChild(el("div", { class: "pj-state-group" }, [
+        el("span", { class: "eyebrow", text: grp.label }),
+        el("div", { class: "pill-row" }, gStates.map(st => {
+          const on = lv.tacticalStates.includes(st.id);
+          return el("button", {
+            type: "button",
+            class: on ? "pj-state-btn pj-state-btn-on" : "pj-state-btn",
+            title: st.effect,
+            "aria-pressed": on,
+            text: st.label,
+            onclick: () => updateActivePj(p => {
+              if (p.live.tacticalStates.includes(st.id)) p.live.tacticalStates = p.live.tacticalStates.filter(x => x !== st.id);
+              else p.live.tacticalStates.push(st.id);
+            })
+          });
+        }))
+      ]));
+    }
+    bloc2.appendChild(statesGrid);
+    container.appendChild(bloc2);
+
+    // ========== BLOC III : 8 CARACTÉRISTIQUES, LANCEUR D100 & 5 DÉFENSES DYNAMIQUES ==========
+    const bloc3 = el("section", { class: "pj-block" });
+    const attrTotalSum = lv.attributes.reduce((s, a) => s + (Number(a.base) || 0) + (Number(a.bonus) || 0), 0);
+    const capLvl = levelCapFor(lv.level);
+    bloc3.appendChild(el("div", { class: "pj-block-head" }, [
+      el("h3", { text: "Bloc III — Caractéristiques, Lanceur d100 & 5 Défenses Dynamiques" }),
+      el("span", { class: "pill", text: "Total : " + attrTotalSum + " pts · Plafond Niv. " + lv.level + " : " + capLvl })
+    ]));
+
+    if (pjState.lastRoll) {
+      const r = pjState.lastRoll;
+      bloc3.appendChild(el("div", { class: "pj-roll-banner pj-roll-" + r.kind, role: "status" }, [
+        el("div", null, [
+          el("strong", { text: r.label + " — Jet d100 : " + r.roll + " / " + r.target }),
+          el("div", { text: r.verdict })
+        ]),
+        el("button", { type: "button", text: "Effacer", onclick: () => { pjState.lastRoll = null; render(); } })
+      ]));
+    }
+
+    const attrTable = el("table", { class: "v8-table" }, [
+      el("thead", null, el("tr", null, [
+        el("th", { text: "Carac." }),
+        el("th", { text: "Base" }),
+        el("th", { text: "Bonus +" }),
+        el("th", { text: "Total" }),
+        el("th", { text: "Crit / Rasant" }),
+        el("th", { text: "Jet d100" })
+      ])),
+      el("tbody", null, ATTRS_META.map(meta => {
+        const a = lv.attributes.find(x => x.code === meta.code) || { code: meta.code, base: 45, bonus: 0 };
+        const woundPen = meta.code === "AGI" && lv.seriousWound ? -10 : 0;
+        const tot = Math.max(0, (Number(a.base) || 0) + (Number(a.bonus) || 0) + woundPen);
+        return el("tr", null, [
+          el("td", null, [el("strong", { text: meta.code }), el("small", { class: "muted", text: " " + meta.name })]),
+          el("td", null, el("input", { type: "number", min: "1", max: "100", value: String(a.base), onchange: (e) => updateActivePj(p => {
+            const it = p.live.attributes.find(x => x.code === meta.code);
+            if (it) it.base = clampInt(e.target.value, 1, 100, it.base);
+          }) })),
+          el("td", null, el("input", { type: "number", min: "-50", max: "50", value: String(a.bonus), onchange: (e) => updateActivePj(p => {
+            const it = p.live.attributes.find(x => x.code === meta.code);
+            if (it) it.bonus = clampInt(e.target.value, -50, 50, it.bonus);
+          }) })),
+          el("td", null, el("strong", { text: String(tot) + (woundPen ? " (−10)" : "") })),
+          el("td", { text: "≤ " + Math.floor(tot / 4) + " · " + (tot + 1) + "–" + Math.min(95, tot + 10) }),
+          el("td", null, el("button", { type: "button", text: "Lancer", onclick: () => rollD100(meta.code + " (" + meta.name + ")", tot, false) }))
+        ]);
+      }))
+    ]);
+    bloc3.appendChild(el("div", { class: "v8-table-wrap" }, attrTable));
+
+    bloc3.appendChild(el("h4", { text: "Les 5 Défenses Dynamiques V.8.1 (1 Réaction · 1d100)" }));
+    const defGrid = el("div", { class: "pj-skill-grid" }, dynamicDefenses.map(def => {
+      const a = lv.attributes.find(x => x.code === def.code) || { base: 45, bonus: 0 };
+      const woundPen = def.code === "AGI" && lv.seriousWound ? -10 : 0;
+      const tot = Math.max(0, (Number(a.base) || 0) + (Number(a.bonus) || 0) + woundPen);
+      return el("div", { class: "v8-ab-row" }, [
+        el("div", { class: "pj-header-bar" }, [
+          el("strong", { text: def.name + " (" + def.code + " " + tot + ")" }),
+          el("button", { type: "button", text: "Lancer", onclick: () => rollD100("Défense : " + def.name, tot, true) })
+        ]),
+        el("small", { class: "muted", text: def.condition }),
+        el("small", { text: def.effect })
+      ]);
+    }));
+    bloc3.appendChild(defGrid);
+    bloc3.appendChild(el("div", { class: "v8-box v8-box-ether" }, [
+      el("small", { text: "Rappels V.8.1 : Garde défensive (1 Tech) = +1 Réaction bonus OU −1 cran jusqu’au prochain tour · Meute : +1 cran max au Tier 1 (+2 aux Tiers 2–4), 0 malus défensif · Compétences Réac : uniquement en interruption sur assaut subi." })
+    ]));
+    container.appendChild(bloc3);
+
+    // ========== BLOC IV : ARSENAL BI-MODES, PROTECTIONS AUTO & CEINTURON TACTIQUE ==========
+    const bloc4 = el("section", { class: "pj-block" });
+    bloc4.appendChild(el("div", { class: "pj-block-head" }, [
+      el("h3", { text: "Bloc IV — Arsenal bi-modes, Protections & Ceinturon Tactique" })
+    ]));
+
+    // Armes
+    for (let wi = 0; wi < lv.weapons.length; wi++) {
+      const w = lv.weapons[wi];
+      const qd = qualityDef(w.quality);
+      const wCard = el("div", { class: "pj-weapon-card" });
+      const qSel = el("select", { onchange: (e) => updateActivePj(p => { p.live.weapons[wi].quality = e.target.value; }) },
+        weaponQualities.map(q => {
+          const o = el("option", { value: q.id, text: q.label + " (" + q.weaponSummary + ")" });
+          if (q.id === w.quality) o.selected = true;
+          return o;
+        })
+      );
+      wCard.appendChild(el("div", { class: "pj-header-bar" }, [
+        el("div", { class: "pill-row" }, [
+          el("strong", { text: w.name }),
+          el("span", { class: "pill", text: w.handling }),
+          w.etherTag ? el("span", { class: "pill pill-ether", text: w.etherTag }) : null
+        ]),
+        el("div", { class: "row" }, [
+          qSel,
+          el("button", { type: "button", class: "pj-danger-btn", text: "Retirer", onclick: () => updateActivePj(p => { p.live.weapons.splice(wi, 1); }) })
+        ])
+      ]));
+      for (const m of (w.modes || [])) {
+        const effDmg = (Number(m.baseDamage) || 0) + (qd.bonus || 0);
+        const charCode = ATTRS_META.find(a => norm(m.characteristic).includes(norm(a.code)));
+        const score = charCode ? (() => {
+          const at = lv.attributes.find(x => x.code === charCode.code);
+          return at ? Math.max(0, (Number(at.base) || 0) + (Number(at.bonus) || 0)) : 45;
+        })() : 45;
+        const propList = describeProps(m.properties);
+        wCard.appendChild(el("div", { class: "pj-mode-box" }, [
+          el("div", { class: "pj-header-bar" }, [
+            el("strong", { text: m.name + " · " + m.characteristic + " · " + m.range + " · " + effDmg + " crans" }),
+            el("button", { type: "button", text: "Lancer d100 (" + score + ")", onclick: () => rollD100(w.name + " — " + m.name, score, false) })
+          ]),
+          propList.length ? el("div", { class: "pill-row" }, propList.map(pr => el("span", { class: "pill", title: pr.effect, text: pr.name + (pr.effect ? " : " + pr.effect : "") }))) : null
+        ]));
+      }
+      bloc4.appendChild(wCard);
+    }
+
+    const addWpnSel = el("select", null, [
+      el("option", { value: "", text: "+ Ajouter une arme depuis l’Arsenal V.8.1 (20)…" }),
+      ...weaponsCat.map(w => el("option", { value: w.id, text: w.name + " (" + ((w.content && w.content.handling) || "1M") + ")" }))
+    ]);
+    addWpnSel.addEventListener("change", () => {
+      const picked = weaponsCat.find(w => w.id === addWpnSel.value);
+      if (!picked) return;
+      updateActivePj(p => { p.live.weapons.push(buildWeaponFromCatalog(picked, "serie")); });
+    });
+    bloc4.appendChild(el("div", { class: "row" }, [
+      addWpnSel,
+      el("button", { type: "button", text: "+ Arme libre", onclick: () => updateActivePj(p => {
+        p.live.weapons.push({ id: uid("wpn"), name: "Arme personnalisée", handling: "1M", quality: "serie", etherTag: "", modes: [{ name: "Standard", characteristic: "VIG", range: "Contact", baseDamage: 2, damageText: "2 crans", properties: "" }], notes: "" });
+      }) })
+    ]));
+
+    // Protections corporelles automatisées V.8.1
+    bloc4.appendChild(el("h4", { text: "Protections corporelles automatisées V.8.1" }));
+    const applyProtChange = (patch) => updateActivePj(p => {
+      const merged = Object.assign({}, p.live.protections, patch);
+      const res = recomputeProtections(merged);
+      p.live.protections = res.protections;
+      p.live.armorMax = res.armorMax;
+      p.live.armorCurrent = Math.min(res.armorMax, p.live.armorCurrent === 0 ? res.armorMax : p.live.armorCurrent);
+      p.live.shieldMax = res.shieldMax;
+      p.live.shieldCurrent = Math.min(res.shieldMax, p.live.shieldCurrent === 0 ? res.shieldMax : p.live.shieldCurrent);
+    });
+    bloc4.appendChild(el("div", { class: "pj-field-grid" }, [
+      el("label", { class: "pj-field" }, [
+        el("span", { text: "Armure V.8.1" }),
+        el("select", { onchange: (e) => applyProtChange({ armorName: e.target.value }) }, [
+          el("option", { value: "", text: "Sans armure (0 Blindage)" }),
+          ...armorsCat.map(a => {
+            const o = el("option", { value: a.name, text: a.name + " (" + ((a.content && a.content.protection) || "1 Bld") + ")" });
+            if (norm(a.name) === norm(lv.protections.armorName)) o.selected = true;
+            return o;
+          })
+        ])
+      ]),
+      el("label", { class: "pj-field" }, [
+        el("span", { text: "Facture Armure" }),
+        el("select", { onchange: (e) => applyProtChange({ armorQuality: e.target.value }) },
+          weaponQualities.map(q => {
+            const o = el("option", { value: q.id, text: q.label + " (" + q.armorSummary + ")" });
+            if (q.id === (lv.protections.armorQuality || "serie")) o.selected = true;
+            return o;
+          })
+        )
+      ]),
+      el("label", { class: "pj-field" }, [
+        el("span", { text: "Bouclier V.8.1 (cap 3 crans)" }),
+        el("select", { onchange: (e) => applyProtChange({ shieldName: e.target.value }) }, [
+          el("option", { value: "", text: "Aucun bouclier" }),
+          ...shieldsCat.map(s => {
+            const o = el("option", { value: s.name, text: s.name + " (" + ((s.content && s.content.protection) || "+1 Bouc") + ")" });
+            if (norm(s.name) === norm(lv.protections.shieldName)) o.selected = true;
+            return o;
+          })
+        ])
+      ]),
+      el("label", { class: "pj-field" }, [
+        el("span", { text: "Facture Bouclier" }),
+        el("select", { onchange: (e) => applyProtChange({ shieldQuality: e.target.value }) },
+          weaponQualities.map(q => {
+            const o = el("option", { value: q.id, text: q.label + " (" + q.shieldSummary + ")" });
+            if (q.id === (lv.protections.shieldQuality || "serie")) o.selected = true;
+            return o;
+          })
+        )
+      ])
+    ]));
+
+    // Ceinturon tactique
+    const totalDoses = lv.consumables.reduce((s, c) => s + (Number(c.doses) || 0), 0);
+    const pCap = pouchCapV8(lv.protections, ch.pathName, lv.level);
+    bloc4.appendChild(el("div", { class: "pj-header-bar" }, [
+      el("h4", { text: "Ceinturon tactique (" + totalDoses + " / " + pCap + " poches)" }),
+      totalDoses > pCap ? el("span", { class: "pill pill-off", text: "Surplus au-delà de " + pCap + " poches" }) : null
+    ]));
+    for (let ci = 0; ci < lv.consumables.length; ci++) {
+      const c = lv.consumables[ci];
+      bloc4.appendChild(el("div", { class: "v8-ab-row" }, [
+        el("div", { class: "pj-header-bar" }, [
+          el("strong", { text: c.name + " (" + c.doses + " / " + c.maxDoses + ")" }),
+          el("div", { class: "row" }, [
+            el("button", { type: "button", disabled: c.doses <= 0, text: "Utiliser (−1)", onclick: () => updateActivePj(p => { p.live.consumables[ci].doses = Math.max(0, p.live.consumables[ci].doses - 1); }) }),
+            el("button", { type: "button", text: "+1", onclick: () => updateActivePj(p => { p.live.consumables[ci].doses += 1; p.live.consumables[ci].maxDoses = Math.max(p.live.consumables[ci].maxDoses, p.live.consumables[ci].doses); }) }),
+            el("button", { type: "button", class: "pj-danger-btn", text: "×", onclick: () => updateActivePj(p => { p.live.consumables.splice(ci, 1); }) })
+          ])
+        ]),
+        c.effect ? el("small", { class: "muted", text: c.effect }) : null
+      ]));
+    }
+    const addConsSel = el("select", null, [
+      el("option", { value: "", text: "+ Ajouter un consommable V.8.1 (18)…" }),
+      ...CONS_FAMILIES.flatMap(fam => {
+        const items = consumablesCat.filter(c => norm(c.content && c.content.category) === norm(fam));
+        return items.map(c => el("option", { value: c.id, text: "[" + fam + "] " + c.name }));
+      })
+    ]);
+    addConsSel.addEventListener("change", () => {
+      const picked = consumablesCat.find(c => c.id === addConsSel.value);
+      if (!picked) return;
+      updateActivePj(p => { p.live.consumables.push(buildConsumableFromCatalog(picked, 1)); });
+    });
+    bloc4.appendChild(addConsSel);
+    bloc4.appendChild(el("label", { class: "pj-field" }, [
+      el("span", { text: "Notes d’inventaire & matériel" }),
+      el("textarea", { value: lv.inventoryNotes || "", onchange: (e) => updateActivePj(p => { p.live.inventoryNotes = e.target.value; }) })
+    ]));
+    container.appendChild(bloc4);
+
+    // ========== BLOC V : POUVOIRS V.8.1, RECHARGES & TEMPO 2 BOUTONS ==========
+    const bloc5 = el("section", { class: "pj-block" });
+    bloc5.appendChild(el("div", { class: "pj-block-head" }, [
+      el("h3", { text: "Bloc V — Pouvoirs V.8.1, Recharges & Tempo" }),
+      el("div", { class: "row" }, [
+        el("button", { type: "button", "aria-pressed": pjState.powerFilter === "unlocked", text: "Débloquées (Niv. ≤ " + lv.level + ")", onclick: () => { pjState.powerFilter = "unlocked"; render(); } }),
+        el("button", { type: "button", "aria-pressed": pjState.powerFilter === "all", text: "Toutes", onclick: () => { pjState.powerFilter = "all"; render(); } }),
+        el("button", { type: "button", text: "Tour suivant", onclick: () => updateActivePj(p => {
+          const nextUses = {};
+          for (const [k, v] of Object.entries(p.live.abilityUses || {})) {
+            if (v && typeof v === "object" && v.kind === "rounds" && v.remainingRounds > 0) {
+              const rem = Math.max(0, v.remainingRounds - 1);
+              if (rem > 0) nextUses[k] = Object.assign({}, v, { remainingRounds: rem, spent: true });
+            } else if (v && (v === true || v.spent)) {
+              nextUses[k] = v;
+            }
+          }
+          p.live.abilityUses = nextUses;
+        }) }),
+        el("button", { type: "button", class: "primary", text: "Nouveau combat", onclick: () => updateActivePj(p => {
+          p.live.abilityUses = {};
+          p.live.shieldCurrent = p.live.shieldMax;
+          p.live.classResourceCurrent = 0;
+          if (p.live.companion && p.live.companion.enabled) {
+            p.live.companion.chairCurrent = p.live.companion.chairMax;
+            p.live.companion.armorCurrent = p.live.companion.armorMax;
+            p.live.companion.shieldCurrent = p.live.companion.shieldMax;
+          }
+        }) })
+      ])
+    ]));
+
+    function renderUseButton(key, det) {
+      if (det.kind === "passive") return el("span", { class: "pill pill-passive", text: "Passif ★" });
+      const entry = normalizeUseEntry(lv.abilityUses[key], det);
+      if (entry.spent) {
+        const lbl = entry.kind === "rounds" && entry.remainingRounds > 0
+          ? ("Rech. " + entry.remainingRounds + "t (Réinitialiser)")
+          : "Utilisée (Réinitialiser)";
+        return el("button", { type: "button", text: lbl, onclick: () => updateActivePj(p => { delete p.live.abilityUses[key]; }) });
+      }
+      return el("button", { type: "button", class: "primary", text: "Utiliser (" + det.label + ")", onclick: () => updateActivePj(p => {
+        p.live.abilityUses[key] = { kind: det.kind, maxRounds: det.rounds, remainingRounds: det.kind === "rounds" ? det.rounds : 0, spent: true };
+      }) });
+    }
+
+    if (cc.identityMechanicName) {
+      bloc5.appendChild(el("div", { class: "v8-box v8-box-gold" }, [
+        el("div", { class: "pill-row" }, [
+          el("span", { class: "eyebrow", text: "★ MÉCANIQUE IDENTITAIRE (PASSIF)" }),
+          cc.identityMechanicEtherTag ? el("span", { class: "pill pill-ether", text: String(cc.identityMechanicEtherTag) }) : null
+        ]),
+        el("strong", { text: String(cc.identityMechanicName) }),
+        cc.identityMechanicDescription ? renderMarkdown(String(cc.identityMechanicDescription)) : null
+      ]));
+    }
+    if (raceObj && raceObj.trait) {
+      bloc5.appendChild(el("div", { class: "v8-box v8-box-gold" }, [
+        el("span", { class: "eyebrow", text: "★ ATOUT PHYSIOLOGIQUE · " + raceObj.name }),
+        renderMarkdown(raceObj.trait)
+      ]));
+    }
+    if (raceObj && raceObj.awakening) {
+      const awDet = detectCooldown(raceObj.awakening, false, true, raceObj.awakeningRecharge || "1/combat");
+      const awSpent = normalizeUseEntry(lv.abilityUses.awakening, awDet).spent;
+      bloc5.appendChild(el("div", { class: awSpent ? "pj-power-card pj-power-spent" : "v8-box v8-box-ether" }, [
+        el("div", { class: "pj-header-bar" }, [
+          el("span", { class: "eyebrow", text: "⚡ ÉVEIL RACIAL (1/COMBAT) · " + raceObj.name }),
+          renderUseButton("awakening", awDet)
+        ]),
+        renderMarkdown(raceObj.awakening)
+      ]));
+    }
+    const sigLink = classObj && (classObj.links || []).find(l => l.role === "signature");
+    if (sigLink) {
+      const sc = sigLink.targetContent || {};
+      const sigDet = detectCooldown(sc.description || "", false, false, sc.recharge);
+      const sigSpent = normalizeUseEntry(lv.abilityUses.signature, sigDet).spent;
+      bloc5.appendChild(el("div", { class: sigSpent ? "pj-power-card pj-power-spent" : "v8-box v8-box-ether" }, [
+        el("div", { class: "pj-header-bar" }, [
+          el("div", { class: "pill-row" }, [
+            el("span", { class: "eyebrow", text: "◈ APTITUDE SIGNATURE" }),
+            el("strong", { text: sigLink.targetName || "" }),
+            sc.actionCost ? el("span", { class: costPillClass(sc.actionCost, false), text: String(sc.actionCost) }) : null,
+            sc.etherTag ? el("span", { class: "pill pill-ether", text: String(sc.etherTag) }) : null,
+            sc.range ? el("span", { class: "pill", text: String(sc.range) }) : null
+          ]),
+          renderUseButton("signature", sigDet)
+        ]),
+        sc.description ? renderMarkdown(String(sc.description)) : null
+      ]));
+    }
+
+    const pathAbs = ((pathObj && pathObj.links) || []).filter(l => l.role === "ability").sort((a, b) => (a.level || 0) - (b.level || 0));
+    const visibleAbs = pathAbs.filter(ab => pjState.powerFilter === "all" || (ab.level || 1) <= lv.level);
+    for (let idx = 0; idx < visibleAbs.length; idx++) {
+      const ab = visibleAbs[idx];
+      const ac = ab.targetContent || {};
+      const isPas = String(ac.kind || ac.nature || "").toLowerCase() === "passive" || /passif/i.test(String(ac.actionCost || ""));
+      const det = detectCooldown(ac.description || "", isPas, false, ac.recharge);
+      const abKey = "path:" + (ab.level || "x") + ":" + (ab.targetName || "") + ":" + idx;
+      const spent = !isPas && normalizeUseEntry(lv.abilityUses[abKey], det).spent;
+      bloc5.appendChild(el("div", { class: spent ? "pj-power-card pj-power-spent" : "pj-power-card" }, [
+        el("div", { class: "pj-header-bar" }, [
+          el("div", { class: "pill-row" }, [
+            el("strong", { text: (ab.level ? (isPas ? "★" + ab.level + " · " : "N" + ab.level + " · ") : "") + (ab.targetName || "") }),
+            el("span", { class: costPillClass(ac.actionCost, isPas), text: isPas ? "Passif ★" : String(ac.actionCost || "Actif") }),
+            ac.etherTag ? el("span", { class: "pill pill-ether", text: String(ac.etherTag) }) : null,
+            ac.range ? el("span", { class: "pill", text: String(ac.range) }) : null,
+            ac.recharge ? el("span", { class: "pill", text: String(ac.recharge) }) : null
+          ]),
+          renderUseButton(abKey, det)
+        ]),
+        ac.description ? renderMarkdown(String(ac.description)) : null
+      ]));
+    }
+
+    bloc5.appendChild(el("label", { class: "pj-field" }, [
+      el("span", { text: "Notes du joueur" }),
+      el("textarea", { value: lv.playerNotes || "", onchange: (e) => updateActivePj(p => { p.live.playerNotes = e.target.value; }) })
+    ]));
+    container.appendChild(bloc5);
+    return container;
+  }
+
+  return {
+    getCount: () => loadPjs().length,
+    renderPjTab: () => {
+      if (pjState.mode === "create") return renderCreator();
+      if (pjState.mode === "sheet") return renderSheet();
+      return renderPjList();
+    }
+  };
+};
+
+
+(function(){
+  "use strict";
+  const DATA = window.__CYRKIEL_SHOWCASE__;
+  if (!DATA) return;
+
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const state = {
+    tab: "home",
+    codexMode: "races",
+    selectedRaceId: DATA.codex.races[0] ? DATA.codex.races[0].definitionId : null,
+    selectedCategoryId: DATA.codex.categories[0] ? DATA.codex.categories[0].id : null,
+    selectedFolderId: null,
+    selectedArticleId: null,
+    rulesMode: "chapters",
+    selectedChapterId: DATA.rules.chapters[0] ? DATA.rules.chapters[0].id : null,
+    arsenalFilter: "all",
+    consumableFamily: "all",
+    arsenalQuery: "",
+    atlasParentId: null,
+    atlasSelectedId: null,
+    atlasZoom: 1,
+    atlasPanX: 0,
+    atlasPanY: 0,
+    searchQuery: ""
+  };
+
+  function norm(s) {
+    return String(s || "").trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  }
+
+  function el(tag, attrs, children) {
+    const node = document.createElement(tag);
+    if (attrs) {
+      for (const [k, v] of Object.entries(attrs)) {
+        if (v === undefined || v === null || v === false) continue;
+        if (k === "class") node.className = String(v);
+        else if (k === "text") node.textContent = String(v);
+        else if (k.startsWith("on") && typeof v === "function") node.addEventListener(k.slice(2), v);
+        else node.setAttribute(k, String(v));
+      }
+    }
+    if (children) {
+      for (const c of Array.isArray(children) ? children : [children]) {
+        if (c === null || c === undefined || c === false) continue;
+        node.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+      }
+    }
+    return node;
+  }
+
+  function svgEl(tag, attrs, children) {
+    const node = document.createElementNS(SVG_NS, tag);
+    if (attrs) {
+      for (const [k, v] of Object.entries(attrs)) {
+        if (v !== undefined && v !== null) node.setAttribute(k, String(v));
+      }
+    }
+    if (children) {
+      for (const c of Array.isArray(children) ? children : [children]) {
+        if (c) node.appendChild(c);
+      }
+    }
+    return node;
+  }
+
+  function mediaSrc(id) {
+    if (!id) return null;
+    return DATA.mediaMap[id] || null;
+  }
+
+  function resolveWikiTarget(label) {
+    const key = norm(label);
+    const art = DATA.codex.articles.find(a => norm(a.title) === key);
+    if (art) return { kind: "article", id: art.id };
+    const race = DATA.codex.races.find(r => norm(r.name) === key);
+    if (race) return { kind: "race", id: race.definitionId };
+    const chap = DATA.rules.chapters.find(c => norm(c.title) === key || norm(c.slug) === key);
+    if (chap) return { kind: "chapter", id: chap.id };
+    const node = DATA.atlas.nodes.find(n => n.discovered && norm(n.title) === key);
+    if (node) return { kind: "atlas", id: node.id, parentId: node.parentId };
+    return null;
+  }
+
+  function openTarget(target) {
+    if (!target) return;
+    state.searchQuery = "";
+    if (target.kind === "article") {
+      state.tab = "codex"; state.codexMode = "tree"; state.selectedArticleId = target.id;
+    } else if (target.kind === "race") {
+      state.tab = "codex"; state.codexMode = "races"; state.selectedRaceId = target.id;
+    } else if (target.kind === "chapter") {
+      state.tab = "rules"; state.rulesMode = "chapters"; state.selectedChapterId = target.id;
+    } else if (target.kind === "arsenal") {
+      state.tab = "rules"; state.rulesMode = "arsenal"; state.arsenalFilter = target.filter || "all"; state.arsenalQuery = target.query || "";
+    } else if (target.kind === "atlas") {
+      state.tab = "atlas"; state.atlasParentId = target.parentId || null; state.atlasSelectedId = target.id;
+      state.atlasZoom = 1; state.atlasPanX = 0; state.atlasPanY = 0;
+    }
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function appendInlineMarkdown(parent, text) {
+    const tokenRe = /(!\[[^\]]*\]\([^)]+\)|\[\[[^\]]+\]\]|\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g;
+    let last = 0;
+    let m;
+    while ((m = tokenRe.exec(text)) !== null) {
+      if (m.index > last) parent.appendChild(document.createTextNode(text.slice(last, m.index)));
+      const tok = m[0];
+      if (tok.startsWith("![")) {
+        const im = tok.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+        if (im) {
+          const midMatch = im[2].match(/\/api\/media\/([a-f0-9-]{36})/i);
+          const resolved = midMatch ? mediaSrc(midMatch[1]) : null;
+          if (resolved) {
+            parent.appendChild(el("img", { src: resolved, alt: im[1] || "Illustration" }));
+          }
+        }
+      } else if (tok.startsWith("[[")) {
+        const inner = tok.slice(2, -2).trim();
+        const parts = inner.split("|");
+        const targetLabel = parts[0].trim();
+        const display = (parts[1] || parts[0]).trim();
+        const target = resolveWikiTarget(targetLabel);
+        if (target) {
+          parent.appendChild(el("button", { type: "button", class: "wiki-link", text: display, onclick: () => openTarget(target) }));
+        } else {
+          parent.appendChild(el("span", { class: "pill", text: display }));
+        }
+      } else if (tok.startsWith("**")) {
+        parent.appendChild(el("strong", { text: tok.slice(2, -2) }));
+      } else if (tok.startsWith("*")) {
+        parent.appendChild(el("em", { text: tok.slice(1, -1) }));
+      } else if (tok.startsWith("`")) {
+        parent.appendChild(el("code", { text: tok.slice(1, -1) }));
+      }
+      last = m.index + tok.length;
+    }
+    if (last < text.length) parent.appendChild(document.createTextNode(text.slice(last)));
+  }
+
+  function renderMarkdown(markdown) {
+    const box = el("div", { class: "md" });
+    const lines = String(markdown || "").replace(/\r\n?/g, "\n").split("\n");
+    let i = 0;
+    while (i < lines.length) {
+      const line = lines[i].trimEnd();
+      if (!line.trim()) { i++; continue; }
+      if (/^#{1,3}\s+/.test(line)) {
+        const level = line.match(/^(#{1,3})/)[1].length;
+        const h = el(level === 1 ? "h2" : level === 2 ? "h2" : "h3");
+        appendInlineMarkdown(h, line.replace(/^#{1,3}\s+/, ""));
+        box.appendChild(h);
+        i++; continue;
+      }
+      if (line.startsWith(">")) {
+        const bq = el("blockquote");
+        const quoteLines = [];
+        while (i < lines.length && lines[i].trim().startsWith(">")) {
+          quoteLines.push(lines[i].trim().replace(/^>\s?/, ""));
+          i++;
+        }
+        appendInlineMarkdown(bq, quoteLines.join(" "));
+        box.appendChild(bq);
+        continue;
+      }
+      // Table detection
+      if (line.includes("|") && i + 1 < lines.length && /^\|?[\s:-]+\|[\s|:-]+$/.test(lines[i + 1].trim())) {
+        const parseRow = (r) => r.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(c => c.trim());
+        const headers = parseRow(line);
+        i += 2;
+        const rows = [];
+        while (i < lines.length && lines[i].includes("|") && lines[i].trim()) {
+          rows.push(parseRow(lines[i]));
+          i++;
+        }
+        const thead = el("thead", null, el("tr", null, headers.map(h => { const th = el("th"); appendInlineMarkdown(th, h); return th; })));
+        const tbody = el("tbody", null, rows.map(r => el("tr", null, headers.map((_, idx) => { const td = el("td"); appendInlineMarkdown(td, r[idx] || ""); return td; }))));
+        box.appendChild(el("div", { class: "md-table-wrap" }, el("table", null, [thead, tbody])));
+        continue;
+      }
+      if (/^[-*]\s+/.test(line.trim())) {
+        const ul = el("ul");
+        while (i < lines.length && /^[-*]\s+/.test(lines[i].trim())) {
+          const li = el("li");
+          appendInlineMarkdown(li, lines[i].trim().replace(/^[-*]\s+/, ""));
+          ul.appendChild(li);
+          i++;
+        }
+        box.appendChild(ul);
+        continue;
+      }
+      const p = el("p");
+      const para = [];
+      while (i < lines.length && lines[i].trim() && !/^#{1,3}\s+/.test(lines[i]) && !lines[i].trim().startsWith(">") && !/^[-*]\s+/.test(lines[i].trim())) {
+        para.push(lines[i].trim());
+        i++;
+      }
+      appendInlineMarkdown(p, para.join(" "));
+      box.appendChild(p);
+    }
+    return box;
+  }
+
+  function markerColors(style, hex) {
+    const presets = {
+      ether: { stroke: "#529e84", fill: "#0a2a21", dot: "#d9f5ec" },
+      gold: { stroke: "#c9a966", fill: "#2b2212", dot: "#f7ebd0" },
+      silver: { stroke: "#b8c2cc", fill: "#1e242c", dot: "#eef3f8" },
+      crimson: { stroke: "#c44b4b", fill: "#2e0d0d", dot: "#f9dada" },
+      amethyst: { stroke: "#9d78c4", fill: "#22162e", dot: "#eadcf8" }
+    };
+    if (hex && /^#[0-9a-f]{6}$/i.test(hex)) {
+      return { stroke: hex, fill: "#121820", dot: "#f2f5f8" };
+    }
+    return presets[style] || presets.ether;
+  }
+
+  function effectiveIcon(icon, scale) {
+    if (icon && icon !== "auto") return icon;
+    if (scale === "universe" || scale === "galaxy") return "galaxy";
+    if (scale === "sector") return "sector";
+    if (scale === "system") return "star";
+    if (scale === "world") return "ringed_planet";
+    return "pin";
+  }
+
+  function buildSvgIcon(icon, scale, colors, size) {
+    const scales = { xs: 0.68, sm: 0.84, md: 1, lg: 1.28, xl: 1.58 };
+    const f = scales[size] || 1;
+    const g = svgEl("g", f === 1 ? {} : { transform: "scale(" + f + ")" });
+    const k = effectiveIcon(icon, scale);
+    const s = { fill: colors.fill, stroke: colors.stroke, "stroke-width": "1.6" };
+    const d = { fill: "none", stroke: colors.stroke, "stroke-width": "1.3" };
+    const dot = { fill: colors.dot };
+    if (k === "galaxy") {
+      g.appendChild(svgEl("ellipse", { cx: 0, cy: 0, rx: 11, ry: 5, transform: "rotate(-26)", ...s }));
+      g.appendChild(svgEl("circle", { cx: 0, cy: 0, r: 2.8, ...dot }));
+    } else if (k === "sector") {
+      g.appendChild(svgEl("polygon", { points: "0,-12 10.5,-6 10.5,6 0,12 -10.5,6 -10.5,-6", ...s }));
+      g.appendChild(svgEl("circle", { cx: 0, cy: 0, r: 2.5, ...dot }));
+    } else if (k === "star") {
+      g.appendChild(svgEl("polygon", { points: "0,-13 3.4,-3.8 13,0 3.4,3.8 0,13 -3.4,3.8 -13,0 -3.4,-3.8", ...s }));
+    } else if (k === "planet") {
+      g.appendChild(svgEl("circle", { cx: 0, cy: 0, r: 9.5, ...s }));
+      g.appendChild(svgEl("path", { d: "M -8 -2 Q 0 -5 8 -2 M -8 3 Q 0 6 8 3", ...d }));
+    } else if (k === "ringed_planet") {
+      g.appendChild(svgEl("ellipse", { cx: 0, cy: 0, rx: 14, ry: 4.5, transform: "rotate(-20)", ...d }));
+      g.appendChild(svgEl("circle", { cx: 0, cy: 0, r: 8.2, ...s }));
+    } else if (k === "moon") {
+      g.appendChild(svgEl("path", { d: "M 4 -10.5 A 10.5 10.5 0 1 0 9.5 6.8 A 8 8 0 1 1 4 -10.5 Z", ...s }));
+    } else if (k === "ocean" || k === "river" || k === "mist" || k === "gas_ocean") {
+      g.appendChild(svgEl("circle", { cx: 0, cy: 0, r: 10.5, ...s }));
+      g.appendChild(svgEl("path", { d: "M -7.5 -3 Q -3.5 -6.5 0 -3 T 7.5 -3 M -8 2.5 Q -4 -1 0 2.5 T 8 2.5", ...d }));
+    } else if (k === "mountain" || k === "volcano" || k === "glacier" || k === "fjord" || k === "archipelago") {
+      g.appendChild(svgEl("polygon", { points: "-11.5,9.5 -3,-10.5 3,1 6,-5 11.5,9.5", ...s }));
+      g.appendChild(svgEl("circle", { cx: -3, cy: -6.5, r: 1.6, ...dot }));
+    } else if (k === "forest" || k === "world_tree" || k === "oasis" || k === "swamp") {
+      g.appendChild(svgEl("circle", { cx: 0, cy: -3.5, r: 7.5, ...s }));
+      g.appendChild(svgEl("path", { d: "M 0 3 L 0 11 M -5 11 L 5 11", ...d }));
+      g.appendChild(svgEl("circle", { cx: 0, cy: -3.5, r: 2, ...dot }));
+    } else if (k === "city" || k === "sky_city" || k === "citadel" || k === "palace" || k === "tower" || k === "temple" || k === "academy") {
+      g.appendChild(svgEl("path", { d: "M -10 10 L -10 -3 L -5 -3 L -5 -10 L 0 -13 L 5 -10 L 5 -3 L 10 -3 L 10 10 Z", ...s }));
+      g.appendChild(svgEl("circle", { cx: 0, cy: -4, r: 1.8, ...dot }));
+    } else if (k === "vessel") {
+      g.appendChild(svgEl("polygon", { points: "0,-12 4,-3 11,5 0,9 -11,5 -4,-3", ...s }));
+    } else if (k === "forge" || k === "mine" || k === "vault" || k === "arsenal" || k === "arena" || k === "lab" || k === "observatory" || k === "opera") {
+      g.appendChild(svgEl("polygon", { points: "-5,-10.5 5,-10.5 10.5,-5 10.5,5 5,10.5 -5,10.5 -10.5,5 -10.5,-5", ...s }));
+      g.appendChild(svgEl("circle", { cx: 0, cy: 0, r: 3.2, ...dot }));
+    } else {
+      g.appendChild(svgEl("polygon", { points: "0,-12 8.5,-2 0,12 -8.5,-2", ...s }));
+      g.appendChild(svgEl("circle", { cx: 0, cy: -2, r: 2.5, ...dot }));
+    }
+    return g;
+  }
+
+  function renderHome() {
+    const heroChildren = [];
+    if (DATA.logo) heroChildren.push(el("img", { class: "hero-logo", src: DATA.logo, alt: "Cyrkiel" }));
+    heroChildren.push(el("div", { class: "eyebrow", text: DATA.view === "adult_18" ? "CYRKIEL V.8.1 · PORTAIL JOUEUR HORS LIGNE · VUE +18" : "CYRKIEL V.8.1 · PORTAIL JOUEUR HORS LIGNE · VUE PUBLIC" }));
+    heroChildren.push(el("h1", { text: "Cyrkiel V.8.1 — Portail Joueur Hors Ligne" }));
+    heroChildren.push(el("p", { class: "muted", text: "Encyclopédie, Atlas & Fiches PJ autonomes hors ligne · Zéro Secret MJ ni Bestiaire." }));
+
+    const stats = el("div", { class: "stats-grid" }, [
+      el("div", { class: "stat-box" }, [el("strong", { text: DATA.codex.races.length }), el("span", { text: "Peuples V.8.1" })]),
+      el("div", { class: "stat-box" }, [el("strong", { text: DATA.codex.articles.length }), el("span", { text: "Articles du Codex" })]),
+      el("div", { class: "stat-box" }, [el("strong", { text: DATA.rules.chapters.length + " / " + DATA.rules.arsenal.length }), el("span", { text: "Chapitres & Arsenal V.8.1" })]),
+      el("div", { class: "stat-box" }, [el("strong", { text: DATA.atlas.nodes.length }), el("span", { text: "Lieux de l’Atlas" })])
+    ]);
+
+    const actions = el("div", { class: "row" }, [
+      el("button", { type: "button", class: "primary", text: "Mes PJ (Créer / Jouer)", onclick: () => { state.tab = "pj"; render(); } }),
+      el("button", { type: "button", text: "Explorer le Codex", onclick: () => { state.tab = "codex"; render(); } }),
+      el("button", { type: "button", text: "Ouvrir l’Atlas Cosmique", onclick: () => { state.tab = "atlas"; render(); } }),
+      el("button", { type: "button", text: "Livret de Règles V.8.1", onclick: () => { state.tab = "rules"; state.rulesMode = "chapters"; render(); } }),
+      el("button", { type: "button", text: "Arsenal & Classes V.8.1", onclick: () => { state.tab = "rules"; state.rulesMode = "arsenal"; render(); } })
+    ]);
+
+    return el("div", { class: "card hero" }, [...heroChildren, stats, actions]);
+  }
+
+  function renderCodex() {
+    const wrap = el("div", { class: "card" });
+    const tabs = el("div", { class: "subtabs" }, [
+      el("button", { type: "button", "aria-selected": state.codexMode === "races", text: "Peuples (" + DATA.codex.races.length + ")", onclick: () => { state.codexMode = "races"; render(); } }),
+      el("button", { type: "button", "aria-selected": state.codexMode === "tree", text: "Articles & Dossiers (" + DATA.codex.articles.length + ")", onclick: () => { state.codexMode = "tree"; render(); } })
+    ]);
+    wrap.appendChild(tabs);
+
+    if (state.codexMode === "races") {
+      const selected = DATA.codex.races.find(r => r.definitionId === state.selectedRaceId) || DATA.codex.races[0];
+      if (!selected) {
+        wrap.appendChild(el("p", { class: "muted", text: "Aucun peuple publié." }));
+        return wrap;
+      }
+      const grid = el("div", { class: "codex-layout" });
+      const list = el("div", { class: "tree-panel" }, DATA.codex.races.map(r =>
+        el("button", {
+          type: "button",
+          class: "tree-item",
+          "aria-current": r.definitionId === selected.definitionId ? "page" : undefined,
+          text: r.name,
+          onclick: () => { state.selectedRaceId = r.definitionId; render(); }
+        })
+      ));
+      const detail = el("article", { class: "card" });
+      const img = mediaSrc(selected.imageId);
+      if (img) detail.appendChild(el("img", { class: "race-banner-img", src: img, alt: selected.name }));
+      detail.appendChild(el("div", { class: "eyebrow", text: "PEUPLE DE CYRKIEL · V.8" }));
+      detail.appendChild(el("h2", { text: selected.name }));
+      if (selected.epithet) detail.appendChild(el("p", { class: "muted", text: selected.epithet }));
+      if (selected.trait) {
+        detail.appendChild(el("div", { class: "v8-box v8-box-gold" }, [
+          el("div", { class: "eyebrow", text: "★ ATOUT PHYSIOLOGIQUE (PASSIF)" }),
+          renderMarkdown(selected.trait)
+        ]));
+      }
+      if (selected.awakening) {
+        const awPills = [];
+        if (selected.awakeningActionCost) awPills.push(el("span", { class: "pill pill-tech", text: selected.awakeningActionCost }));
+        if (selected.awakeningEtherTag) awPills.push(el("span", { class: "pill pill-ether", text: selected.awakeningEtherTag }));
+        if (selected.awakeningRange) awPills.push(el("span", { class: "pill", text: selected.awakeningRange }));
+        awPills.push(el("span", { class: "pill", text: selected.awakeningRecharge || "1/combat" }));
+        detail.appendChild(el("div", { class: "v8-box v8-box-ether" }, [
+          el("div", { class: "row" }, [
+            el("span", { class: "eyebrow", text: "⚡ ÉVEIL RACIAL (1/COMBAT)" }),
+            ...awPills
+          ]),
+          renderMarkdown(selected.awakening)
+        ]));
+      }
+      for (const [label, val] of [["Physiologie", selected.physiology], ["Société", selected.society]]) {
+        if (!val) continue;
+        detail.appendChild(el("h3", { text: label }));
+        detail.appendChild(renderMarkdown(val));
+      }
+      if (selected.extendedLore) {
+        detail.appendChild(el("h3", { text: "Chroniques & Lore étendu" }));
+        detail.appendChild(renderMarkdown(selected.extendedLore));
+      }
+      if (DATA.view === "adult_18" && selected.adultNote) {
+        detail.appendChild(el("div", { class: "adult-box" }, [
+          el("div", { class: "eyebrow", text: "CONTENU +18" }),
+          renderMarkdown(selected.adultNote)
+        ]));
+      }
+      grid.appendChild(list);
+      grid.appendChild(detail);
+      wrap.appendChild(grid);
+      return wrap;
+    }
+
+    // Arborescence Catégories -> Dossiers -> Articles
+    const layout = el("div", { class: "codex-layout" });
+    const treePanel = el("div", { class: "tree-panel" });
+    for (const cat of DATA.codex.categories) {
+      const catFolders = DATA.codex.folders.filter(f => f.categoryId === cat.id);
+      const catArticles = DATA.codex.articles.filter(a => a.categoryId === cat.id);
+      const catBox = el("div", { class: "tree-cat" }, [
+        el("button", {
+          type: "button",
+          class: "tree-cat-btn",
+          text: cat.title + " (" + catArticles.length + ")",
+          onclick: () => { state.selectedCategoryId = cat.id; state.selectedFolderId = null; state.selectedArticleId = null; render(); }
+        })
+      ]);
+      const list = el("div", { class: "tree-list" });
+      for (const folder of catFolders) {
+        const fArts = catArticles.filter(a => a.folderId === folder.id);
+        list.appendChild(el("button", {
+          type: "button",
+          class: "tree-item",
+          "aria-current": !state.selectedArticleId && state.selectedFolderId === folder.id ? "page" : undefined,
+          text: "▸ " + folder.title + " (" + fArts.length + ")",
+          onclick: () => { state.selectedCategoryId = cat.id; state.selectedFolderId = folder.id; state.selectedArticleId = null; render(); }
+        }));
+        for (const a of fArts) {
+          list.appendChild(el("button", {
+            type: "button",
+            class: "tree-item",
+            "aria-current": state.selectedArticleId === a.id ? "page" : undefined,
+            text: "   " + a.title,
+            onclick: () => { state.selectedArticleId = a.id; render(); }
+          }));
+        }
+      }
+      for (const a of catArticles.filter(x => !x.folderId)) {
+        list.appendChild(el("button", {
+          type: "button",
+          class: "tree-item",
+          "aria-current": state.selectedArticleId === a.id ? "page" : undefined,
+          text: a.title,
+          onclick: () => { state.selectedArticleId = a.id; render(); }
+        }));
+      }
+      catBox.appendChild(list);
+      treePanel.appendChild(catBox);
+    }
+
+    const content = el("article", { class: "card" });
+    const activeArt = DATA.codex.articles.find(a => a.id === state.selectedArticleId);
+    if (activeArt) {
+      const cover = mediaSrc(activeArt.coverMediaId);
+      if (cover) content.appendChild(el("img", { class: "banner-img", src: cover, alt: activeArt.title }));
+      content.appendChild(el("div", { class: "eyebrow", text: "ARTICLE DU CODEX" }));
+      content.appendChild(el("h2", { text: activeArt.title }));
+      if (activeArt.subtitle) content.appendChild(el("p", { class: "muted", text: activeArt.subtitle }));
+      if (activeArt.tags.length) content.appendChild(el("div", { class: "pill-row" }, activeArt.tags.map(t => el("span", { class: "pill", text: t }))));
+      content.appendChild(renderMarkdown(activeArt.bodyMarkdown));
+      if (DATA.view === "adult_18" && activeArt.adultMarkdown) {
+        content.appendChild(el("div", { class: "adult-box" }, [
+          el("div", { class: "eyebrow", text: "ENCART +18" }),
+          renderMarkdown(activeArt.adultMarkdown)
+        ]));
+      }
+    } else if (state.selectedFolderId) {
+      const folder = DATA.codex.folders.find(f => f.id === state.selectedFolderId);
+      if (folder) {
+        content.appendChild(el("div", { class: "eyebrow", text: "DOSSIER" }));
+        content.appendChild(el("h2", { text: folder.title }));
+        if (folder.description) content.appendChild(renderMarkdown(folder.description));
+        const arts = DATA.codex.articles.filter(a => a.folderId === folder.id);
+        content.appendChild(el("div", { class: "grid-cards" }, arts.map(a => el("button", {
+          type: "button", class: "item-card", onclick: () => { state.selectedArticleId = a.id; render(); }
+        }, [
+          mediaSrc(a.coverMediaId) ? el("img", { class: "item-card-img", src: mediaSrc(a.coverMediaId), alt: a.title }) : null,
+          el("div", { class: "item-card-body" }, [el("strong", { text: a.title }), a.subtitle ? el("small", { text: a.subtitle }) : null])
+        ]))));
+      }
+    } else {
+      const cat = DATA.codex.categories.find(c => c.id === state.selectedCategoryId) || DATA.codex.categories[0];
+      if (cat) {
+        content.appendChild(el("div", { class: "eyebrow", text: "CATÉGORIE" }));
+        content.appendChild(el("h2", { text: cat.title }));
+        if (cat.description) content.appendChild(renderMarkdown(cat.description));
+        const arts = DATA.codex.articles.filter(a => a.categoryId === cat.id);
+        content.appendChild(el("div", { class: "grid-cards" }, arts.map(a => el("button", {
+          type: "button", class: "item-card", onclick: () => { state.selectedArticleId = a.id; render(); }
+        }, [
+          mediaSrc(a.coverMediaId) ? el("img", { class: "item-card-img", src: mediaSrc(a.coverMediaId), alt: a.title }) : null,
+          el("div", { class: "item-card-body" }, [el("strong", { text: a.title }), a.subtitle ? el("small", { text: a.subtitle }) : null])
+        ]))));
+      }
+    }
+
+    layout.appendChild(treePanel);
+    layout.appendChild(content);
+    wrap.appendChild(layout);
+    return wrap;
+  }
+
+  function costPillClass(cost, isPassive) {
+    if (isPassive || /passif/i.test(String(cost || ""))) return "pill pill-passive";
+    if (/off/i.test(String(cost || ""))) return "pill pill-off";
+    if (/r[ée]ac/i.test(String(cost || ""))) return "pill pill-reac";
+    return "pill pill-tech";
+  }
+
+  function renderRules() {
+    const wrap = el("div", { class: "card" });
+    wrap.appendChild(el("div", { class: "subtabs" }, [
+      el("button", { type: "button", "aria-selected": state.rulesMode === "chapters", text: "Livret de Règles V.8.1 (" + DATA.rules.chapters.length + ")", onclick: () => { state.rulesMode = "chapters"; render(); } }),
+      el("button", { type: "button", "aria-selected": state.rulesMode === "arsenal", text: "Arsenal & Classes V.8.1 (" + DATA.rules.arsenal.length + ")", onclick: () => { state.rulesMode = "arsenal"; render(); } })
+    ]));
+
+    if (state.rulesMode === "chapters") {
+      const selected = DATA.rules.chapters.find(c => c.id === state.selectedChapterId) || DATA.rules.chapters[0];
+      const layout = el("div", { class: "codex-layout" });
+      const list = el("div", { class: "tree-panel" }, DATA.rules.chapters.map(c =>
+        el("button", {
+          type: "button",
+          class: "tree-item",
+          "aria-current": selected && c.id === selected.id ? "page" : undefined,
+          text: String(c.number).padStart(2, "0") + " · " + c.title,
+          onclick: () => { state.selectedChapterId = c.id; render(); }
+        })
+      ));
+      const detail = el("article", { class: "card" });
+      if (selected) {
+        detail.appendChild(el("div", { class: "eyebrow", text: "CHAPITRE " + String(selected.number).padStart(2, "0") + " · RÉFÉRENTIEL V.8" }));
+        detail.appendChild(el("h2", { text: selected.title }));
+        if (selected.summary) detail.appendChild(el("p", { class: "muted", text: selected.summary }));
+        detail.appendChild(renderMarkdown(selected.bodyMarkdown));
+      }
+      layout.appendChild(list);
+      layout.appendChild(detail);
+      wrap.appendChild(layout);
+      return wrap;
+    }
+
+    // Arsenal & Classes V.8 explorer
+    const kinds = [
+      ["all", "Tout"],
+      ["weapon", "Armes"],
+      ["protection", "Protections"],
+      ["consumable", "Consommables"],
+      ["property", "Propriétés"],
+      ["quality", "Factures"],
+      ["skill", "Savoir-faire"],
+      ["class", "Classes"],
+      ["path", "Sous-voies"]
+    ];
+    const bar = el("div", { class: "row" }, [
+      ...kinds.map(([k, lbl]) => el("button", {
+        type: "button",
+        "aria-pressed": state.arsenalFilter === k,
+        text: lbl,
+        onclick: () => { state.arsenalFilter = k; state.consumableFamily = "all"; render(); }
+      })),
+      el("input", {
+        type: "text",
+        placeholder: "Filtrer l’arsenal, classes ou sous-voies V.8…",
+        value: state.arsenalQuery,
+        oninput: (e) => { state.arsenalQuery = e.target.value; render(); }
+      })
+    ]);
+    wrap.appendChild(bar);
+
+    if (state.arsenalFilter === "consumable") {
+      const fams = ["all", "Survie", "Offensif", "Contrôle", "Tempo", "Éther"];
+      wrap.appendChild(el("div", { class: "row" }, fams.map(f => el("button", {
+        type: "button",
+        "aria-pressed": state.consumableFamily === f,
+        text: f === "all" ? "Toutes les familles (5)" : f,
+        onclick: () => { state.consumableFamily = f; render(); }
+      }))));
+    }
+
+    const q = norm(state.arsenalQuery);
+    const items = DATA.rules.arsenal.filter(item => {
+      if (state.arsenalFilter !== "all" && item.kind !== state.arsenalFilter) return false;
+      if (state.arsenalFilter === "consumable" && state.consumableFamily !== "all") {
+        if (norm(item.content.category || "") !== norm(state.consumableFamily)) return false;
+      }
+      if (q) {
+        const hay = norm(item.name + " " + JSON.stringify(item.content) + " " + JSON.stringify(item.links || []));
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }).slice(0, 120);
+
+    const grid = el("div", { class: "grid-cards" }, items.map(item => {
+      const card = el("div", { class: "card" });
+      const img = mediaSrc(item.imageId);
+      if (img) card.appendChild(el("img", { class: "item-card-img", src: img, alt: item.name }));
+      const headRow = [el("span", { class: "eyebrow", text: item.kind.toUpperCase() })];
+      if (item.content.etherTag) headRow.push(el("span", { class: "pill pill-ether", text: String(item.content.etherTag) }));
+      if (item.content.handling) headRow.push(el("span", { class: "pill", text: String(item.content.handling) }));
+      if (item.content.category && item.kind === "consumable") headRow.push(el("span", { class: "pill", text: String(item.content.category) }));
+      card.appendChild(el("div", { class: "pill-row" }, headRow));
+      card.appendChild(el("h3", { text: item.name }));
+
+      if (item.kind === "class") {
+        const meta = [];
+        if (item.content.startingChair) meta.push(el("span", { class: "pill", text: "Chair " + item.content.startingChair }));
+        if (item.content.keyAttributes) meta.push(el("span", { class: "pill", text: "Caracs : " + item.content.keyAttributes }));
+        if (item.content.identityResourceLabel) meta.push(el("span", { class: "pill pill-ether", text: "Ressource : " + item.content.identityResourceLabel + " (max " + (item.content.identityResourceMax || "3") + ")" }));
+        if (meta.length) card.appendChild(el("div", { class: "pill-row" }, meta));
+        if (item.content.equipmentReference) card.appendChild(renderMarkdown("**Dotation V.8 :** " + item.content.equipmentReference));
+        if (item.content.identityMechanicName) {
+          const idPills = [el("span", { class: "eyebrow", text: "★ MÉCANIQUE IDENTITAIRE" })];
+          if (item.content.identityMechanicEtherTag) idPills.push(el("span", { class: "pill pill-ether", text: String(item.content.identityMechanicEtherTag) }));
+          card.appendChild(el("div", { class: "v8-box v8-box-gold" }, [
+            el("div", { class: "pill-row" }, idPills),
+            el("strong", { text: String(item.content.identityMechanicName) }),
+            item.content.identityMechanicDescription ? renderMarkdown(String(item.content.identityMechanicDescription)) : null
+          ]));
+        }
+        const sigLink = (item.links || []).find(l => l.role === "signature");
+        if (sigLink) {
+          const sc = sigLink.targetContent || {};
+          const sp = [el("span", { class: "eyebrow", text: "⚡ APTITUDE SIGNATURE" })];
+          if (sc.actionCost) sp.push(el("span", { class: costPillClass(sc.actionCost, false), text: String(sc.actionCost) }));
+          if (sc.etherTag) sp.push(el("span", { class: "pill pill-ether", text: String(sc.etherTag) }));
+          if (sc.range) sp.push(el("span", { class: "pill", text: String(sc.range) }));
+          if (sc.recharge) sp.push(el("span", { class: "pill", text: String(sc.recharge) }));
+          card.appendChild(el("div", { class: "v8-box v8-box-ether" }, [
+            el("div", { class: "pill-row" }, sp),
+            el("strong", { text: sigLink.targetName || "" }),
+            sc.description ? renderMarkdown(String(sc.description)) : null
+          ]));
+        }
+        return card;
+      }
+
+      if (item.kind === "path") {
+        if (item.content.description) card.appendChild(el("p", { class: "muted", text: String(item.content.description) }));
+        if (item.content.companionRule) {
+          card.appendChild(el("div", { class: "v8-box v8-box-gold" }, [
+            el("div", { class: "eyebrow", text: "COMPAGNON · BÊTE CATALYSEUR" }),
+            renderMarkdown(String(item.content.companionRule))
+          ]));
+        }
+        const abs = (item.links || []).filter(l => l.role === "ability").sort((a, b) => (a.level || 0) - (b.level || 0));
+        for (const ab of abs) {
+          const ac = ab.targetContent || {};
+          const isPas = String(ac.kind || "").toLowerCase() === "passive" || /passif/i.test(String(ac.actionCost || ""));
+          const abPills = [
+            el("strong", { text: (ab.level ? (isPas ? "★" + ab.level + " · " : "N" + ab.level + " · ") : "") + (ab.targetName || "") }),
+            el("span", { class: costPillClass(ac.actionCost, isPas), text: isPas ? "Passif ★" : String(ac.actionCost || "Actif") })
+          ];
+          if (ac.etherTag) abPills.push(el("span", { class: "pill pill-ether", text: String(ac.etherTag) }));
+          if (ac.range) abPills.push(el("span", { class: "pill", text: String(ac.range) }));
+          if (ac.recharge) abPills.push(el("span", { class: "pill", text: String(ac.recharge) }));
+          card.appendChild(el("div", { class: "v8-ab-row" }, [
+            el("div", { class: "pill-row" }, abPills),
+            ac.description ? el("small", { class: "muted", text: String(ac.description) }) : null
+          ]));
+        }
+        return card;
+      }
+
+      if (item.content.description) card.appendChild(el("p", { class: "muted", text: String(item.content.description) }));
+      if (item.content.effect) card.appendChild(el("p", { class: "muted", text: String(item.content.effect) }));
+      if (item.content.characteristics) card.appendChild(el("span", { class: "pill", text: "Caracs : " + item.content.characteristics }));
+      const modes = (item.links || []).filter(l => l.role === "mode");
+      for (const m of modes) {
+        const c = m.targetContent || {};
+        const line = [m.targetName || "Mode", c.characteristic, c.range, c.damage].filter(Boolean).join(" · ");
+        card.appendChild(el("div", { class: "v8-ab-row" }, [
+          el("strong", { text: line }),
+          c.properties ? el("small", { class: "muted", text: "Propriétés : " + c.properties }) : null
+        ]));
+      }
+      const pMeta = [];
+      if (item.content.protection) pMeta.push(el("span", { class: "pill", text: "Blindage : " + item.content.protection }));
+      if (item.content.shield && String(item.content.shield) !== "0") pMeta.push(el("span", { class: "pill pill-ether", text: "Bouclier : " + item.content.shield }));
+      if (item.content.movement && String(item.content.movement) !== "—") pMeta.push(el("span", { class: "pill", text: "Dépl : " + item.content.movement }));
+      if (item.content.agility && String(item.content.agility) !== "0") pMeta.push(el("span", { class: "pill", text: "AGI : " + item.content.agility }));
+      if (item.content.range && item.kind === "consumable") pMeta.push(el("span", { class: "pill", text: "Portée : " + item.content.range }));
+      if (item.content.price) pMeta.push(el("span", { class: "pill", text: "Prix : " + item.content.price }));
+      if (pMeta.length) card.appendChild(el("div", { class: "pill-row" }, pMeta));
+      if (item.content.specialRule) card.appendChild(el("small", { class: "muted", text: String(item.content.specialRule) }));
+      return card;
+    }));
+    wrap.appendChild(grid);
+    return wrap;
+  }
+
+  function renderAtlas() {
+    const wrap = el("div", { class: "card" });
+    const nodesById = new Map(DATA.atlas.nodes.map(n => [n.id, n]));
+    const currentParent = state.atlasParentId ? nodesById.get(state.atlasParentId) || null : null;
+
+    // Breadcrumbs
+    const crumbs = [];
+    let cursor = currentParent;
+    const guard = new Set();
+    while (cursor && !guard.has(cursor.id)) {
+      guard.add(cursor.id);
+      crumbs.unshift(cursor);
+      cursor = cursor.parentId ? nodesById.get(cursor.parentId) || null : null;
+    }
+
+    const bc = el("div", { class: "atlas-breadcrumbs" }, [
+      el("button", { type: "button", class: !currentParent ? "primary" : "", text: "Atlas (Racine)", onclick: () => { state.atlasParentId = null; state.atlasSelectedId = null; state.atlasZoom = 1; state.atlasPanX = 0; state.atlasPanY = 0; render(); } }),
+      ...crumbs.map(c => el("button", { type: "button", class: currentParent && c.id === currentParent.id ? "primary" : "", text: "› " + c.title, onclick: () => { state.atlasParentId = c.id; state.atlasSelectedId = null; state.atlasZoom = 1; state.atlasPanX = 0; state.atlasPanY = 0; render(); } }))
+    ]);
+    wrap.appendChild(bc);
+
+    const children = DATA.atlas.nodes.filter(n => n.parentId === (currentParent ? currentParent.id : null));
+    const routes = DATA.atlas.routes.filter(r => r.parentNodeId === (currentParent ? currentParent.id : null));
+    const selected = state.atlasSelectedId ? nodesById.get(state.atlasSelectedId) || null : null;
+
+    const isSiteMode = currentParent && currentParent.scale === "site" && children.length === 0;
+    const grid = el("div", { class: "atlas-grid" });
+
+    if (isSiteMode) {
+      const siteCard = el("div", { class: "card" });
+      const bg = mediaSrc(currentParent.mapMediaId) || mediaSrc(currentParent.coverMediaId);
+      if (bg) siteCard.appendChild(el("img", { class: "banner-img", src: bg, alt: currentParent.title }));
+      siteCard.appendChild(el("div", { class: "eyebrow", text: "SITE / QUARTIER" }));
+      siteCard.appendChild(el("h2", { text: currentParent.title }));
+      if (currentParent.summary) siteCard.appendChild(renderMarkdown(currentParent.summary));
+      if (currentParent.bodyMarkdown) siteCard.appendChild(renderMarkdown(currentParent.bodyMarkdown));
+      const subs = DATA.atlas.subplaces.filter(s => s.nodeId === currentParent.id);
+      if (subs.length) {
+        siteCard.appendChild(el("h3", { text: "Sous-lieux & Adresses locales (" + subs.length + ")" }));
+        for (const s of subs) {
+          const sc = el("div", { class: "subplace-card" });
+          const scImg = mediaSrc(s.coverMediaId);
+          if (scImg) sc.appendChild(el("img", { class: "banner-img", src: scImg, alt: s.title }));
+          sc.appendChild(el("strong", { text: s.title + (s.kind ? " · " + s.kind : "") }));
+          if (s.subtitle) sc.appendChild(el("small", { class: "muted", text: s.subtitle }));
+          if (s.bodyMarkdown) sc.appendChild(renderMarkdown(s.bodyMarkdown));
+          if (DATA.view === "adult_18" && s.adultMarkdown) {
+            sc.appendChild(el("div", { class: "adult-box" }, [el("div", { class: "eyebrow", text: "ENCART +18" }), renderMarkdown(s.adultMarkdown)]));
+          }
+          siteCard.appendChild(sc);
+        }
+      }
+      wrap.appendChild(siteCard);
+      return wrap;
+    }
+
+    const stageCol = el("div", { class: "card" });
+    stageCol.appendChild(el("div", { class: "atlas-toolbar" }, [
+      el("button", { type: "button", text: "−", onclick: () => { state.atlasZoom = Math.max(0.6, +(state.atlasZoom - 0.2).toFixed(2)); render(); } }),
+      el("span", { class: "pill", text: Math.round(state.atlasZoom * 100) + "%" }),
+      el("button", { type: "button", text: "+", onclick: () => { state.atlasZoom = Math.min(3, +(state.atlasZoom + 0.2).toFixed(2)); render(); } }),
+      el("button", { type: "button", text: "Recentrer", onclick: () => { state.atlasZoom = 1; state.atlasPanX = 0; state.atlasPanY = 0; render(); } })
+    ]));
+
+    const vbW = 1000 / state.atlasZoom;
+    const vbH = 600 / state.atlasZoom;
+    const vbX = (1000 - vbW) / 2 - state.atlasPanX;
+    const vbY = (600 - vbH) / 2 - state.atlasPanY;
+
+    const svg = svgEl("svg", { class: "atlas-svg", viewBox: vbX + " " + vbY + " " + vbW + " " + vbH, role: "img", "aria-label": currentParent ? "Carte de " + currentParent.title : "Carte racine de l’Atlas" });
+    const bgSrc = currentParent ? mediaSrc(currentParent.mapMediaId) : mediaSrc(DATA.atlas.rootMapMediaId);
+    if (bgSrc) {
+      svg.appendChild(svgEl("image", { href: bgSrc, x: 0, y: 0, width: 1000, height: 600, preserveAspectRatio: "xMidYMid slice" }));
+    } else {
+      // Subtle astrolabe circles
+      svg.appendChild(svgEl("circle", { cx: 500, cy: 300, r: 120, fill: "none", stroke: "rgba(196,203,211,.10)" }));
+      svg.appendChild(svgEl("circle", { cx: 500, cy: 300, r: 230, fill: "none", stroke: "rgba(196,203,211,.08)" }));
+      svg.appendChild(svgEl("circle", { cx: 500, cy: 300, r: 340, fill: "none", stroke: "rgba(196,203,211,.06)" }));
+    }
+
+    const routeColors = { ether_lane: "#529e84", trade_route: "#c9a966", danger_rift: "#c44b4b", secret_passage: "#9d78c4" };
+    for (const r of routes) {
+      const a = nodesById.get(r.fromNodeId);
+      const b = nodesById.get(r.toNodeId);
+      if (!a || !b) continue;
+      svg.appendChild(svgEl("line", {
+        x1: a.x, y1: a.y, x2: b.x, y2: b.y,
+        stroke: r.routeColor || routeColors[r.kind] || "#529e84",
+        "stroke-width": "2.2",
+        "stroke-dasharray": r.kind === "danger_rift" ? "6 4" : undefined
+      }));
+    }
+
+    for (const n of children) {
+      const cols = markerColors(n.markerStyle, n.markerColor);
+      const g = svgEl("g", { transform: "translate(" + n.x + "," + n.y + ")", class: "atlas-node-g" });
+      g.appendChild(svgEl("circle", { cx: 0, cy: 4, r: 28, fill: "rgba(0,0,0,0.001)" }));
+      if (selected && selected.id === n.id) {
+        g.appendChild(svgEl("circle", { cx: 0, cy: 0, r: 24, fill: "rgba(82,158,132,.18)", stroke: "#e7d4a6", "stroke-width": "1.6" }));
+      }
+      g.appendChild(buildSvgIcon(n.markerIcon, n.scale, cols, n.markerSize));
+      const label = svgEl("text", { x: 0, y: 28, class: "atlas-label" });
+      label.textContent = n.title;
+      g.appendChild(label);
+      g.addEventListener("click", () => { state.atlasSelectedId = n.id; render(); });
+      svg.appendChild(g);
+    }
+
+    // Touch & pointer pan
+    let drag = null;
+    svg.addEventListener("pointerdown", (e) => {
+      if (e.target && e.target.closest && e.target.closest(".atlas-node-g")) return;
+      drag = { x: e.clientX, y: e.clientY, px: state.atlasPanX, py: state.atlasPanY };
+    });
+    svg.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      const rect = svg.getBoundingClientRect();
+      const dx = ((e.clientX - drag.x) / Math.max(1, rect.width)) * (1000 / state.atlasZoom);
+      const dy = ((e.clientY - drag.y) / Math.max(1, rect.height)) * (600 / state.atlasZoom);
+      state.atlasPanX = Math.max(-450, Math.min(450, drag.px + dx));
+      state.atlasPanY = Math.max(-280, Math.min(280, drag.py + dy));
+      const w = 1000 / state.atlasZoom, h = 600 / state.atlasZoom;
+      svg.setAttribute("viewBox", ((1000 - w) / 2 - state.atlasPanX) + " " + ((600 - h) / 2 - state.atlasPanY) + " " + w + " " + h);
+    });
+    const endDrag = () => { drag = null; };
+    svg.addEventListener("pointerup", endDrag);
+    svg.addEventListener("pointercancel", endDrag);
+
+    stageCol.appendChild(el("div", { class: "atlas-stage-wrap" }, svg));
+    grid.appendChild(stageCol);
+
+    // Drawer / Inspector
+    const drawer = el("aside", { class: "atlas-drawer" });
+    if (selected) {
+      const cov = mediaSrc(selected.coverMediaId);
+      if (cov) drawer.appendChild(el("img", { class: "banner-img", src: cov, alt: selected.title }));
+      drawer.appendChild(el("div", { class: "eyebrow", text: (DATA.scaleLabels[selected.scale] || selected.scale).toUpperCase() }));
+      drawer.appendChild(el("h2", { text: selected.title }));
+      if (selected.subtitle) drawer.appendChild(el("p", { class: "muted", text: selected.subtitle }));
+      if (selected.summary) drawer.appendChild(renderMarkdown(selected.summary));
+      if (selected.bodyMarkdown) drawer.appendChild(renderMarkdown(selected.bodyMarkdown));
+      if (DATA.view === "adult_18" && selected.adultMarkdown) {
+        drawer.appendChild(el("div", { class: "adult-box" }, [el("div", { class: "eyebrow", text: "ENCART +18" }), renderMarkdown(selected.adultMarkdown)]));
+      }
+      const hasKids = DATA.atlas.nodes.some(n => n.parentId === selected.id);
+      const subs = DATA.atlas.subplaces.filter(s => s.nodeId === selected.id);
+      const btns = [];
+      if (selected.discovered && (hasKids || selected.scale === "site" || subs.length > 0)) {
+        btns.push(el("button", { type: "button", class: "primary", text: "Plonger dans cette zone", onclick: () => { state.atlasParentId = selected.id; state.atlasSelectedId = null; state.atlasZoom = 1; state.atlasPanX = 0; state.atlasPanY = 0; render(); } }));
+      }
+      if (selected.codexArticleId) {
+        btns.push(el("button", { type: "button", text: "Lire l’article Codex", onclick: () => openTarget({ kind: "article", id: selected.codexArticleId }) }));
+      }
+      if (btns.length) drawer.appendChild(el("div", { class: "row" }, btns));
+      if (subs.length) {
+        drawer.appendChild(el("h3", { text: "Sous-lieux (" + subs.length + ")" }));
+        for (const s of subs) {
+          drawer.appendChild(el("div", { class: "subplace-card" }, [
+            el("strong", { text: s.title + (s.kind ? " · " + s.kind : "") }),
+            s.bodyMarkdown ? renderMarkdown(s.bodyMarkdown) : null
+          ]));
+        }
+      }
+    } else {
+      drawer.appendChild(el("div", { class: "eyebrow", text: currentParent ? "ZONE ACTIVE" : "ATLAS COSMIQUE" }));
+      drawer.appendChild(el("h3", { text: currentParent ? currentParent.title : "Vue racine (" + children.length + " lieux)" }));
+      drawer.appendChild(el("p", { class: "muted", text: "Touchez un marqueur sur la carte ou choisissez un lieu ci-dessous." }));
+      const list = el("div", { class: "tree-panel" }, children.map(n =>
+        el("button", { type: "button", class: "tree-item", text: n.title + " · " + (DATA.scaleLabels[n.scale] || n.scale), onclick: () => { state.atlasSelectedId = n.id; render(); } })
+      ));
+      drawer.appendChild(list);
+    }
+    grid.appendChild(drawer);
+    wrap.appendChild(grid);
+    return wrap;
+  }
+
+  function searchAll(q) {
+    const k = norm(q);
+    if (k.length < 2) return [];
+    const hits = [];
+    for (const r of DATA.codex.races) {
+      if (norm(r.name + " " + r.epithet + " " + r.trait + " " + r.awakening).includes(k)) hits.push({ label: r.name, meta: "Peuple V.8", target: { kind: "race", id: r.definitionId } });
+    }
+    for (const a of DATA.codex.articles) {
+      if (norm(a.title + " " + a.subtitle + " " + a.bodyMarkdown).includes(k)) hits.push({ label: a.title, meta: "Codex", target: { kind: "article", id: a.id } });
+    }
+    for (const c of DATA.rules.chapters) {
+      if (norm(c.title + " " + c.summary + " " + c.bodyMarkdown).includes(k)) hits.push({ label: "Ch. " + c.number + " · " + c.title, meta: "Règles V.8", target: { kind: "chapter", id: c.id } });
+    }
+    for (const item of DATA.rules.arsenal) {
+      if (norm(item.name + " " + JSON.stringify(item.content)).includes(k)) hits.push({ label: item.name, meta: "Arsenal V.8 · " + item.kind, target: { kind: "arsenal", filter: item.kind, query: item.name } });
+    }
+    for (const n of DATA.atlas.nodes) {
+      if (norm(n.title + " " + n.summary).includes(k)) hits.push({ label: n.title, meta: "Atlas · " + (DATA.scaleLabels[n.scale] || n.scale), target: { kind: "atlas", id: n.id, parentId: n.parentId } });
+    }
+    return hits.slice(0, 15);
+  }
+
+  let pjRuntime = null;
+  function getPjRuntime() {
+    if (!pjRuntime && typeof window.__CYRKIEL_PJ_RUNTIME__ === "function") {
+      pjRuntime = window.__CYRKIEL_PJ_RUNTIME__({ DATA, state, el, renderMarkdown, mediaSrc, norm, costPillClass, render });
+    }
+    return pjRuntime;
+  }
+
+  function render() {
+    const root = document.getElementById("app");
+    root.textContent = "";
+
+    const navDefs = [
+      ["home", "Accueil"],
+      ["codex", "Codex"],
+      ["rules", "Règles"],
+      ["atlas", "Atlas"],
+      ["pj", "Mes PJ"]
+    ];
+
+    const searchWrap = el("div", { class: "search-wrap" });
+    const searchInput = el("input", {
+      type: "text",
+      placeholder: "Rechercher…",
+      "aria-label": "Rechercher dans la vitrine",
+      value: state.searchQuery,
+      oninput: (e) => {
+        state.searchQuery = e.target.value;
+        updateSearchDropdown();
+      }
+    });
+    const searchDropdown = el("div", { class: "search-results hidden" });
+    function updateSearchDropdown() {
+      searchDropdown.textContent = "";
+      const hits = searchAll(state.searchQuery);
+      if (!state.searchQuery.trim() || hits.length === 0) {
+        searchDropdown.classList.add("hidden");
+        return;
+      }
+      searchDropdown.classList.remove("hidden");
+      for (const h of hits) {
+        searchDropdown.appendChild(el("button", { type: "button", class: "search-hit", onclick: () => openTarget(h.target) }, [
+          el("strong", { text: h.label }),
+          el("small", { text: h.meta })
+        ]));
+      }
+    }
+    updateSearchDropdown();
+    searchWrap.appendChild(searchInput);
+    searchWrap.appendChild(searchDropdown);
+
+    const topbar = el("header", { class: "topbar" }, [
+      el("div", { class: "brand" }, [
+        DATA.logo ? el("img", { src: DATA.logo, alt: "Cyrkiel" }) : null,
+        el("div", { class: "brand-text" }, [
+          el("div", { class: "brand-title", text: "CYRKIEL" }),
+          el("div", { class: "brand-sub", text: DATA.view === "adult_18" ? "Portail Joueur +18" : "Portail Joueur V.8.1" })
+        ])
+      ]),
+      el("nav", { class: "nav-desktop", role: "tablist" }, navDefs.map(([id, lbl]) =>
+        el("button", { type: "button", role: "tab", "aria-selected": state.tab === id, text: lbl, onclick: () => { state.tab = id; render(); } })
+      )),
+      searchWrap
+    ]);
+
+    const main = el("main", { class: "main-wrap" });
+    if (state.tab === "home") main.appendChild(renderHome());
+    else if (state.tab === "codex") main.appendChild(renderCodex());
+    else if (state.tab === "rules") main.appendChild(renderRules());
+    else if (state.tab === "atlas") main.appendChild(renderAtlas());
+    else if (state.tab === "pj") {
+      const rt = getPjRuntime();
+      if (rt) main.appendChild(rt.renderPjTab());
+    }
+
+    const bottomNav = el("nav", { class: "bottom-nav", role: "tablist", "aria-label": "Navigation mobile" }, navDefs.map(([id, lbl]) =>
+      el("button", { type: "button", role: "tab", "aria-selected": state.tab === id, text: lbl, onclick: () => { state.tab = id; render(); window.scrollTo({ top: 0 }); } })
+    ));
+
+    root.appendChild(el("div", { class: "app-shell" }, [topbar, main, bottomNav]));
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
