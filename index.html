@@ -78,11 +78,17 @@ input[type="text"]:focus,input[type="number"]:focus,textarea:focus,select:focus{
 .media-16x9{width:100%;max-width:860px;aspect-ratio:16/9;object-fit:contain;background:#0e0e10;border-radius:10px;border:1px solid var(--line);display:block;margin:0 auto}
 .zoomable-img{cursor:zoom-in;transition:border-color .15s ease,opacity .15s ease}
 .zoomable-img:hover{border-color:var(--gold);opacity:.94}
-body.lightbox-open{overflow:hidden}
+body.lightbox-open,body.age-gate-open{overflow:hidden}
 .lightbox-overlay{position:fixed;inset:0;z-index:120;background:rgba(8,8,10,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
 .lightbox-bar{width:100%;max-width:94vw;display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--text-strong)}
 .lightbox-caption{font-family:var(--font-serif);font-size:16px;color:var(--gold-hi);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lightbox-img{max-width:94vw;max-height:82vh;width:auto;height:auto;object-fit:contain;border-radius:8px;border:1px solid var(--line);background:#0c0c0d;box-shadow:0 20px 60px rgba(0,0,0,.85)}
+.age-gate-overlay{position:fixed;inset:0;z-index:200;background:rgba(10,10,12,.96);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
+.age-gate-card{width:100%;max-width:560px;background:var(--bg-card);border:1px solid var(--line-gold);border-radius:var(--radius);padding:28px 26px;display:grid;gap:16px;text-align:left;box-shadow:0 24px 70px rgba(0,0,0,.85)}
+.age-gate-card .eyebrow{color:#dfb4b0}
+.age-gate-card h2{font-size:23px;line-height:1.25}
+.age-gate-actions{display:flex;flex-wrap:wrap;gap:10px;padding-top:6px}
+.home-age-disclaimer{font-size:12px;color:var(--muted);border-top:1px solid var(--line-soft);padding-top:12px;margin-top:4px;text-align:center}
 .tree-item-sub{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
 .banner-img{width:100%;max-width:860px;aspect-ratio:16/9;object-fit:contain;border-radius:10px;border:1px solid var(--line);display:block;margin:0 auto;background:#0e0e10}
 .race-banner-img{width:100%;max-width:860px;aspect-ratio:16/9;object-fit:contain;border-radius:10px;border:1px solid var(--line);display:block;margin:0 auto;background:#0e0e10}
@@ -101,6 +107,8 @@ body.lightbox-open{overflow:hidden}
 .md strong{font-weight:600;color:#ece7de}
 .md h2{font-size:20px;color:var(--gold-hi);margin-top:8px;border-bottom:1px solid var(--line-soft);padding-bottom:6px}
 .md h3{font-size:17px;color:var(--text-strong);margin-top:6px}
+.md h4{font-family:var(--font-serif);font-size:16.5px;color:var(--gold-hi);margin:18px 0 6px;line-height:1.35}
+.md-hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 .md ul,.md ol{margin:0;padding-left:20px;display:grid;gap:6px}
 .md blockquote{margin:0;padding:10px 14px;border-left:2px solid var(--gold);background:rgba(196,168,114,.07);color:#ded6c2;border-radius:0 8px 8px 0}
 .md code{font-family:var(--font-mono);font-size:0.92em;font-weight:400;background:rgba(255,255,255,.05);padding:1px 5px;border-radius:4px;border:1px solid rgba(255,255,255,.08);color:#dcd6ca}
@@ -2283,6 +2291,26 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
   if (!DATA) return;
 
   const SVG_NS = "http://www.w3.org/2000/svg";
+  const VISIBLE_ARSENAL_KINDS = ["weapon", "protection", "consumable", "property", "quality", "skill", "class", "path"];
+  const AGE_GATE_KEY = "cyrkiel_age_gate_ack_" + DATA.view;
+  let ageGateAckMem = false;
+  let ageGateDeclined = false;
+
+  function isAgeGateAccepted() {
+    if (ageGateAckMem) return true;
+    try { if (window.localStorage && localStorage.getItem(AGE_GATE_KEY) === "1") return true; } catch {}
+    try { if (window.sessionStorage && sessionStorage.getItem(AGE_GATE_KEY) === "1") return true; } catch {}
+    return false;
+  }
+  function acceptAgeGate() {
+    ageGateAckMem = true;
+    ageGateDeclined = false;
+    try { if (window.localStorage) localStorage.setItem(AGE_GATE_KEY, "1"); } catch {}
+    try { if (window.sessionStorage) sessionStorage.setItem(AGE_GATE_KEY, "1"); } catch {}
+    document.body.classList.remove("age-gate-open");
+    render();
+  }
+
   const state = {
     tab: "home",
     codexMode: "races",
@@ -2292,7 +2320,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     selectedArticleId: null,
     rulesMode: "chapters",
     selectedChapterId: DATA.rules.chapters[0] ? DATA.rules.chapters[0].id : null,
-    arsenalFilter: "all",
+    arsenalFilter: "weapon",
     consumableFamily: "all",
     arsenalQuery: "",
     selectedArsenalClassId: null,
@@ -2415,12 +2443,14 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     } else if (target.kind === "chapter") {
       state.tab = "rules"; state.rulesMode = "chapters"; state.selectedChapterId = target.id;
     } else if (target.kind === "arsenal") {
-      state.tab = "rules"; state.rulesMode = "arsenal"; state.arsenalFilter = target.filter || "all";
-      if (target.filter === "class" && target.id) {
+      state.tab = "rules"; state.rulesMode = "arsenal";
+      const safeFilter = VISIBLE_ARSENAL_KINDS.includes(target.filter) ? target.filter : "weapon";
+      state.arsenalFilter = safeFilter;
+      if (safeFilter === "class" && target.id) {
         state.selectedArsenalClassId = target.id;
         state.selectedArsenalClassPathId = null;
         state.arsenalQuery = "";
-      } else if (target.filter === "path" && target.id) {
+      } else if (safeFilter === "path" && target.id) {
         state.selectedArsenalPathId = target.id;
         state.arsenalQuery = "";
       } else {
@@ -2477,21 +2507,38 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     if (last < text.length) parent.appendChild(document.createTextNode(text.slice(last)));
   }
 
+  function renderInlineMuted(tag, text) {
+    const node = el(tag, { class: "muted" });
+    appendInlineMarkdown(node, String(text || ""));
+    return node;
+  }
+
   function renderMarkdown(markdown) {
     const box = el("div", { class: "md" });
     const lines = String(markdown || "").replace(/\r\n?/g, "\n").split("\n");
+    const isHeading = (s) => /^#{1,6}\s+/.test(s.trim());
+    const isHr = (s) => /^(?:[-*_]\s*){3,}$/.test(s.trim());
+    const isUl = (s) => /^[-*]\s+/.test(s.trim()) && !isHr(s);
+    const isOl = (s) => /^\d+\.\s+/.test(s.trim());
+    const isTableStart = (idx) => idx + 1 < lines.length && lines[idx].includes("|") && /^\|?[\s:-]+\|[\s|:-]+$/.test(lines[idx + 1].trim());
     let i = 0;
     while (i < lines.length) {
       const line = lines[i].trimEnd();
-      if (!line.trim()) { i++; continue; }
-      if (/^#{1,3}\s+/.test(line)) {
-        const level = line.match(/^(#{1,3})/)[1].length;
-        const h = el(level === 1 ? "h2" : level === 2 ? "h2" : "h3");
-        appendInlineMarkdown(h, line.replace(/^#{1,3}\s+/, ""));
+      const trimmed = line.trim();
+      if (!trimmed) { i++; continue; }
+      if (isHr(trimmed)) {
+        box.appendChild(el("hr", { class: "md-hr" }));
+        i++; continue;
+      }
+      if (isHeading(trimmed)) {
+        const level = trimmed.match(/^(#{1,6})/)[1].length;
+        const tag = level <= 2 ? "h2" : level === 3 ? "h3" : "h4";
+        const h = el(tag);
+        appendInlineMarkdown(h, trimmed.replace(/^#{1,6}\s+/, ""));
         box.appendChild(h);
         i++; continue;
       }
-      if (line.startsWith(">")) {
+      if (trimmed.startsWith(">")) {
         const bq = el("blockquote");
         const quoteLines = [];
         while (i < lines.length && lines[i].trim().startsWith(">")) {
@@ -2503,7 +2550,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
         continue;
       }
       // Table detection
-      if (line.includes("|") && i + 1 < lines.length && /^\|?[\s:-]+\|[\s|:-]+$/.test(lines[i + 1].trim())) {
+      if (isTableStart(i)) {
         const parseRow = (r) => r.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(c => c.trim());
         const headers = parseRow(line);
         i += 2;
@@ -2517,9 +2564,9 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
         box.appendChild(el("div", { class: "md-table-wrap" }, el("table", null, [thead, tbody])));
         continue;
       }
-      if (/^[-*]\s+/.test(line.trim())) {
+      if (isUl(trimmed)) {
         const ul = el("ul");
-        while (i < lines.length && /^[-*]\s+/.test(lines[i].trim())) {
+        while (i < lines.length && isUl(lines[i])) {
           const li = el("li");
           appendInlineMarkdown(li, lines[i].trim().replace(/^[-*]\s+/, ""));
           ul.appendChild(li);
@@ -2528,9 +2575,20 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
         box.appendChild(ul);
         continue;
       }
+      if (isOl(trimmed)) {
+        const ol = el("ol");
+        while (i < lines.length && isOl(lines[i])) {
+          const li = el("li");
+          appendInlineMarkdown(li, lines[i].trim().replace(/^\d+\.\s+/, ""));
+          ol.appendChild(li);
+          i++;
+        }
+        box.appendChild(ol);
+        continue;
+      }
       const p = el("p");
       const para = [];
-      while (i < lines.length && lines[i].trim() && !/^#{1,3}\s+/.test(lines[i]) && !lines[i].trim().startsWith(">") && !/^[-*]\s+/.test(lines[i].trim())) {
+      while (i < lines.length && lines[i].trim() && !isHeading(lines[i]) && !isHr(lines[i]) && !lines[i].trim().startsWith(">") && !isUl(lines[i]) && !isOl(lines[i]) && !isTableStart(i)) {
         para.push(lines[i].trim());
         i++;
       }
@@ -2619,10 +2677,11 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     heroChildren.push(el("h1", { text: "Cyrkiel V.8.1 — Portail Joueur Hors Ligne" }));
     heroChildren.push(el("p", { class: "muted", text: "Encyclopédie, Atlas & Fiches PJ autonomes hors ligne · Zéro Secret MJ ni Bestiaire." }));
 
+    const visibleArsenalCount = DATA.rules.arsenal.filter(i => VISIBLE_ARSENAL_KINDS.includes(i.kind)).length;
     const stats = el("div", { class: "stats-grid" }, [
       el("div", { class: "stat-box" }, [el("strong", { text: DATA.codex.races.length }), el("span", { text: "Peuples V.8.1" })]),
       el("div", { class: "stat-box" }, [el("strong", { text: DATA.codex.articles.length }), el("span", { text: "Articles du Codex" })]),
-      el("div", { class: "stat-box" }, [el("strong", { text: DATA.rules.chapters.length + " / " + DATA.rules.arsenal.length }), el("span", { text: "Chapitres & Arsenal V.8.1" })]),
+      el("div", { class: "stat-box" }, [el("strong", { text: DATA.rules.chapters.length + " / " + visibleArsenalCount }), el("span", { text: "Chapitres & Arsenal V.8.1" })]),
       el("div", { class: "stat-box" }, [el("strong", { text: DATA.atlas.nodes.length }), el("span", { text: "Lieux de l’Atlas" })])
     ]);
 
@@ -2634,7 +2693,12 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       el("button", { type: "button", text: "Arsenal & Classes V.8.1", onclick: () => { state.tab = "rules"; state.rulesMode = "arsenal"; render(); } })
     ]);
 
-    return el("div", { class: "card hero" }, [...heroChildren, stats, actions]);
+    const disclaimer = el("div", {
+      class: "home-age-disclaimer",
+      text: "Public averti · Univers Dark Fantasy déconseillé aux moins de 18 ans"
+    });
+
+    return el("div", { class: "card hero" }, [...heroChildren, stats, actions, disclaimer]);
   }
 
   function renderCodex() {
@@ -2664,7 +2728,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       const detail = el("article", { class: "card" });
       const img = mediaSrc(selected.imageId);
       if (img) detail.appendChild(zoomImg("media-16x9", img, selected.name));
-      detail.appendChild(el("div", { class: "eyebrow", text: "PEUPLE DE CYRKIEL · V.8" }));
+      detail.appendChild(el("div", { class: "eyebrow", text: "PEUPLE DE CYRKIEL · V.8.1" }));
       detail.appendChild(el("h2", { text: selected.name }));
       if (selected.epithet) detail.appendChild(el("p", { class: "muted", text: selected.epithet }));
       if (selected.trait) {
@@ -2816,9 +2880,10 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
 
   function renderRules() {
     const wrap = el("div", { class: "card" });
+    const visibleArsenalCount = DATA.rules.arsenal.filter(i => VISIBLE_ARSENAL_KINDS.includes(i.kind)).length;
     wrap.appendChild(el("div", { class: "subtabs" }, [
       el("button", { type: "button", "aria-selected": state.rulesMode === "chapters", text: "Livret de Règles V.8.1 (" + DATA.rules.chapters.length + ")", onclick: () => { state.rulesMode = "chapters"; render(); } }),
-      el("button", { type: "button", "aria-selected": state.rulesMode === "arsenal", text: "Arsenal & Classes V.8.1 (" + DATA.rules.arsenal.length + ")", onclick: () => { state.rulesMode = "arsenal"; render(); } })
+      el("button", { type: "button", "aria-selected": state.rulesMode === "arsenal", text: "Arsenal & Classes V.8.1 (" + visibleArsenalCount + ")", onclick: () => { state.rulesMode = "arsenal"; render(); } })
     ]));
 
     if (state.rulesMode === "chapters") {
@@ -2835,9 +2900,9 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       ));
       const detail = el("article", { class: "card" });
       if (selected) {
-        detail.appendChild(el("div", { class: "eyebrow", text: "CHAPITRE " + String(selected.number).padStart(2, "0") + " · RÉFÉRENTIEL V.8" }));
+        detail.appendChild(el("div", { class: "eyebrow", text: "CHAPITRE " + String(selected.number).padStart(2, "0") + " · RÉFÉRENTIEL V.8.1" }));
         detail.appendChild(el("h2", { text: selected.title }));
-        if (selected.summary) detail.appendChild(el("p", { class: "muted", text: selected.summary }));
+        if (selected.summary) detail.appendChild(renderInlineMuted("p", selected.summary));
         detail.appendChild(renderMarkdown(selected.bodyMarkdown));
       }
       layout.appendChild(list);
@@ -2846,9 +2911,9 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       return wrap;
     }
 
-    // Arsenal & Classes V.8 explorer
+    // Arsenal & Classes V.8.1 explorer (8 onglets propres, sans onglet "Tout")
+    if (!VISIBLE_ARSENAL_KINDS.includes(state.arsenalFilter)) state.arsenalFilter = "weapon";
     const kinds = [
-      ["all", "Tout"],
       ["weapon", "Armes"],
       ["protection", "Protections"],
       ["consumable", "Consommables"],
@@ -2867,7 +2932,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       })),
       el("input", {
         type: "text",
-        placeholder: "Filtrer l’arsenal, classes ou sous-voies V.8…",
+        placeholder: "Filtrer l’arsenal, classes ou sous-voies V.8.1…",
         value: state.arsenalQuery,
         oninput: (e) => { state.arsenalQuery = e.target.value; render(); }
       })
@@ -3020,12 +3085,12 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
             onclick: () => { state.selectedArsenalClassPathId = p.id; render(); }
           }, [
             el("strong", { text: p.name }),
-            p.content && p.content.description ? el("small", { class: "muted", text: String(p.content.description) }) : null
+            p.content && p.content.description ? renderInlineMuted("small", p.content.description) : null
           ]);
         })));
         if (selectedClassPath) {
           if (selectedClassPath.content && selectedClassPath.content.description) {
-            detail.appendChild(el("p", { class: "muted", text: String(selectedClassPath.content.description) }));
+            detail.appendChild(renderMarkdown(String(selectedClassPath.content.description)));
           }
           detail.appendChild(renderPathAbilitiesPanel(selectedClassPath));
         }
@@ -3089,7 +3154,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       ]);
       detail.appendChild(headBar);
       if (selectedPath.content && selectedPath.content.description) {
-        detail.appendChild(el("p", { class: "muted", text: String(selectedPath.content.description) }));
+        detail.appendChild(renderMarkdown(String(selectedPath.content.description)));
       }
       detail.appendChild(renderPathAbilitiesPanel(selectedPath));
 
@@ -3100,7 +3165,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     }
 
     const items = DATA.rules.arsenal.filter(item => {
-      if (state.arsenalFilter !== "all" && item.kind !== state.arsenalFilter) return false;
+      if (item.kind !== state.arsenalFilter) return false;
       if (state.arsenalFilter === "consumable" && state.consumableFamily !== "all") {
         if (norm(item.content.category || "") !== norm(state.consumableFamily)) return false;
       }
@@ -3122,55 +3187,8 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       card.appendChild(el("div", { class: "pill-row" }, headRow));
       card.appendChild(el("h3", { text: item.name }));
 
-      if (item.kind === "class") {
-        const meta = [];
-        if (item.content.startingChair) meta.push(el("span", { class: "pill", text: "Chair " + item.content.startingChair }));
-        if (item.content.keyAttributes) meta.push(el("span", { class: "pill", text: "Caracs : " + item.content.keyAttributes }));
-        if (meta.length) card.appendChild(el("div", { class: "pill-row" }, meta));
-        if (item.content.identityMechanicName) {
-          card.appendChild(el("p", { class: "muted", text: "★ " + String(item.content.identityMechanicName) }));
-        }
-        card.appendChild(el("div", { class: "row" }, [
-          el("button", {
-            type: "button",
-            class: "primary",
-            text: "Ouvrir la fiche complète →",
-            onclick: () => {
-              state.arsenalFilter = "class";
-              state.selectedArsenalClassId = item.id;
-              state.selectedArsenalClassPathId = null;
-              state.arsenalQuery = "";
-              render();
-              window.scrollTo({ top: 0, behavior: "smooth" });
-            }
-          })
-        ]));
-        return card;
-      }
-
-      if (item.kind === "path") {
-        const parentCls = classByDefId.get(item.parentId);
-        if (parentCls) card.appendChild(el("span", { class: "pill", text: "Classe : " + parentCls.name }));
-        if (item.content.description) card.appendChild(el("p", { class: "muted", text: String(item.content.description) }));
-        card.appendChild(el("div", { class: "row" }, [
-          el("button", {
-            type: "button",
-            class: "primary",
-            text: "Ouvrir la fiche complète →",
-            onclick: () => {
-              state.arsenalFilter = "path";
-              state.selectedArsenalPathId = item.id;
-              state.arsenalQuery = "";
-              render();
-              window.scrollTo({ top: 0, behavior: "smooth" });
-            }
-          })
-        ]));
-        return card;
-      }
-
-      if (item.content.description) card.appendChild(el("p", { class: "muted", text: String(item.content.description) }));
-      if (item.content.effect) card.appendChild(el("p", { class: "muted", text: String(item.content.effect) }));
+      if (item.content.description) card.appendChild(renderMarkdown(String(item.content.description)));
+      if (item.content.effect) card.appendChild(renderMarkdown(String(item.content.effect)));
       if (item.content.characteristics) card.appendChild(el("span", { class: "pill", text: "Caracs : " + item.content.characteristics }));
       const modes = (item.links || []).filter(l => l.role === "mode");
       for (const m of modes) {
@@ -3178,7 +3196,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
         const line = [m.targetName || "Mode", c.characteristic, c.range, c.damage].filter(Boolean).join(" · ");
         card.appendChild(el("div", { class: "v8-ab-row" }, [
           el("strong", { text: line }),
-          c.properties ? el("small", { class: "muted", text: "Propriétés : " + c.properties }) : null
+          c.properties ? renderInlineMuted("small", "Propriétés : " + c.properties) : null
         ]));
       }
       const pMeta = [];
@@ -3189,7 +3207,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       if (item.content.range && item.kind === "consumable") pMeta.push(el("span", { class: "pill", text: "Portée : " + item.content.range }));
       if (item.content.price) pMeta.push(el("span", { class: "pill", text: "Prix : " + item.content.price }));
       if (pMeta.length) card.appendChild(el("div", { class: "pill-row" }, pMeta));
-      if (item.content.specialRule) card.appendChild(el("small", { class: "muted", text: String(item.content.specialRule) }));
+      if (item.content.specialRule) card.appendChild(renderInlineMuted("small", item.content.specialRule));
       return card;
     }));
     wrap.appendChild(grid);
@@ -3386,16 +3404,17 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     if (k.length < 2) return [];
     const hits = [];
     for (const r of DATA.codex.races) {
-      if (norm(r.name + " " + r.epithet + " " + r.trait + " " + r.awakening).includes(k)) hits.push({ label: r.name, meta: "Peuple V.8", target: { kind: "race", id: r.definitionId } });
+      if (norm(r.name + " " + r.epithet + " " + r.trait + " " + r.awakening).includes(k)) hits.push({ label: r.name, meta: "Peuple V.8.1", target: { kind: "race", id: r.definitionId } });
     }
     for (const a of DATA.codex.articles) {
       if (norm(a.title + " " + a.subtitle + " " + a.bodyMarkdown).includes(k)) hits.push({ label: a.title, meta: "Codex", target: { kind: "article", id: a.id } });
     }
     for (const c of DATA.rules.chapters) {
-      if (norm(c.title + " " + c.summary + " " + c.bodyMarkdown).includes(k)) hits.push({ label: "Ch. " + c.number + " · " + c.title, meta: "Règles V.8", target: { kind: "chapter", id: c.id } });
+      if (norm(c.title + " " + c.summary + " " + c.bodyMarkdown).includes(k)) hits.push({ label: "Ch. " + c.number + " · " + c.title, meta: "Règles V.8.1", target: { kind: "chapter", id: c.id } });
     }
     for (const item of DATA.rules.arsenal) {
-      if (norm(item.name + " " + JSON.stringify(item.content)).includes(k)) hits.push({ label: item.name, meta: "Arsenal V.8 · " + item.kind, target: { kind: "arsenal", filter: item.kind, id: item.id, query: item.name } });
+      if (!VISIBLE_ARSENAL_KINDS.includes(item.kind)) continue;
+      if (norm(item.name + " " + JSON.stringify(item.content)).includes(k)) hits.push({ label: item.name, meta: "Arsenal V.8.1 · " + item.kind, target: { kind: "arsenal", filter: item.kind, id: item.id, query: item.name } });
     }
     for (const n of DATA.atlas.nodes) {
       if (norm(n.title + " " + n.summary).includes(k)) hits.push({ label: n.title, meta: "Atlas · " + (DATA.scaleLabels[n.scale] || n.scale), target: { kind: "atlas", id: n.id, parentId: n.parentId } });
@@ -3411,9 +3430,59 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     return pjRuntime;
   }
 
+  function renderAgeGate() {
+    document.body.classList.add("age-gate-open");
+    if (ageGateDeclined) {
+      return el("div", {
+        class: "age-gate-overlay",
+        role: "dialog",
+        "aria-modal": "true",
+        "aria-label": "Accès interrompu"
+      }, [
+        el("div", { class: "age-gate-card" }, [
+          el("div", { class: "eyebrow", text: "ACCÈS INTERROMPU" }),
+          el("h2", { text: "Portail déconseillé aux moins de 18 ans" }),
+          el("p", { text: "Accès interrompu — Ce portail est déconseillé aux moins de 18 ans. Vous pouvez fermer cet onglet." }),
+          el("div", { class: "age-gate-actions" }, [
+            el("button", { type: "button", text: "Revenir à l’avertissement", onclick: () => { ageGateDeclined = false; render(); } })
+          ])
+        ])
+      ]);
+    }
+    const isAdult = DATA.view === "adult_18";
+    const eyebrow = isAdult
+      ? "AVERTISSEMENT · CONTENU RÉSERVÉ AUX ADULTES (18+)"
+      : "AVERTISSEMENT · PUBLIC AVERTI";
+    const title = isAdult
+      ? "Contenu déconseillé aux moins de 18 ans"
+      : "Univers Dark Fantasy — Déconseillé aux moins de 18 ans";
+    const body = isAdult
+      ? "Cette édition du Portail Joueur Cyrkiel V.8.1 appartient à un univers de dark-fantasy sombre. Elle contient des textes destinés à un public averti (violence, thèmes matures et adultes) ainsi que des illustrations pouvant représenter des personnages peu vêtus (sans contenu pornographique). L’accès est réservé aux personnes majeures (18 ans et plus)."
+      : "Bien que cette édition publique ne contienne aucune scène érotique ni encart adulte, l’univers de Cyrkiel aborde des thèmes sombres et certaines illustrations peuvent représenter des personnages légèrement vêtus. La consultation est déconseillée aux mineurs de moins de 18 ans.";
+    const leaveLabel = isAdult ? "J’ai moins de 18 ans — Quitter" : "Quitter";
+
+    return el("div", {
+      class: "age-gate-overlay",
+      role: "dialog",
+      "aria-modal": "true",
+      "aria-label": title
+    }, [
+      el("div", { class: "age-gate-card" }, [
+        el("div", { class: "eyebrow", text: eyebrow }),
+        el("h2", { text: title }),
+        el("p", { text: body }),
+        el("div", { class: "age-gate-actions" }, [
+          el("button", { type: "button", class: "primary", text: "J’ai 18 ans ou plus — Accéder au portail", onclick: acceptAgeGate }),
+          el("button", { type: "button", text: leaveLabel, onclick: () => { ageGateDeclined = true; render(); } })
+        ])
+      ])
+    ]);
+  }
+
   function render() {
     const root = document.getElementById("app");
     root.textContent = "";
+    const gatePending = !isAgeGateAccepted();
 
     const navDefs = [
       ["home", "Accueil"],
@@ -3482,7 +3551,13 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       el("button", { type: "button", role: "tab", "aria-selected": state.tab === id, text: lbl, onclick: () => { state.tab = id; render(); window.scrollTo({ top: 0 }); } })
     ));
 
-    root.appendChild(el("div", { class: "app-shell" }, [topbar, main, bottomNav]));
+    const shell = el("div", { class: "app-shell", "aria-hidden": gatePending ? "true" : undefined }, [topbar, main, bottomNav]);
+    root.appendChild(shell);
+    if (gatePending) {
+      root.appendChild(renderAgeGate());
+    } else {
+      document.body.classList.remove("age-gate-open");
+    }
   }
 
   render();
