@@ -3,32 +3,44 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#0c0c0d" />
+  <meta name="theme-color" content="#09090b" />
   <title>Cyrkiel V.8.1 — Portail Joueur Hors Ligne</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <style>
 :root{
-  --bg:#0c0c0d;--bg-card:#141416;--bg-elev:#1b1b1e;--bg-input:#101012;--line:#28282c;--line-soft:#202024;--line-gold:rgba(196,168,114,.34);
-  --accent:#4c8f78;--accent-bg:rgba(76,143,120,.14);--gold:#c4a872;--gold-hi:#dfd0ae;--text:#d8d5ce;--text-strong:#f0ece4;--muted:#96928a;
-  --blood:#8c2a2a;--blood-bg:rgba(110,28,28,.22);--radius:12px;--font-serif:Georgia,"Times New Roman",serif;
+  --bg:#09090b;--bg-card:#151417;--bg-elev:#1e1d22;--bg-header:#1a191e;--bg-input:#101013;
+  --line:#2a282e;--line-elev:#312f36;--line-soft:#222026;--line-gold:rgba(207,169,98,.38);
+  --accent:#4c8f78;--accent-bg:rgba(34,128,98,.16);
+  --crimson:#c24b4b;--crimson-bg:rgba(164,42,42,.11);
+  --ether:#11523f;--ether-hi:#55b092;--ether-bg:rgba(34,128,98,.12);
+  --steel:#8fa3b8;--steel-bg:rgba(124,148,174,.10);
+  --gold:#cfa962;--gold-hi:#ecd49d;--gold-bg:rgba(207,169,98,.10);
+  --amethyst:#a178c9;--amethyst-bg:rgba(146,102,192,.11);
+  --text:#ddd9d1;--text-strong:#f4f0e8;--muted:#9c978e;
+  --blood:#a63838;--blood-bg:rgba(164,42,42,.16);--radius:12px;--font-serif:Georgia,"Times New Roman",serif;
   --font-sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-mono:ui-monospace,Consolas,monospace;
 }
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:var(--font-sans);line-height:1.65;min-height:100vh;-webkit-font-smoothing:antialiased}
+html,body{margin:0;padding:0;background:var(--bg) radial-gradient(ellipse 70% 240px at 50% 0%,rgba(18,72,56,.20),transparent 72%) no-repeat;color:var(--text);font-family:var(--font-sans);line-height:1.65;min-height:100vh;-webkit-font-smoothing:antialiased}
 h1,h2,h3,h4{font-family:var(--font-serif);font-weight:400;color:var(--text-strong);margin:0;letter-spacing:.01em}
 p,li{max-width:74ch;line-height:1.68;font-size:14.8px}
 p{margin:0 0 12px}
 p:last-child{margin-bottom:0}
-strong{font-weight:600;color:#ece7de}
+strong{font-weight:600;color:#f0ebe1}
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;background:var(--bg-elev);border:1px solid var(--line);border-radius:8px;padding:8px 13px;color:var(--text);transition:border-color .15s,background .15s}
+button{cursor:pointer;background:var(--bg-elev);border:1px solid var(--line-elev);border-radius:8px;padding:8px 13px;color:var(--text);transition:border-color .15s,background .15s,color .15s}
 button:hover{border-color:var(--gold);color:var(--text-strong)}
 button:disabled{opacity:.45;cursor:not-allowed}
-button.primary,button[aria-selected="true"],button[aria-pressed="true"]{background:var(--accent-bg);border-color:var(--accent);color:var(--text-strong)}
+button.primary,button[aria-selected="true"],button[aria-pressed="true"]{background:var(--ether-bg);border-color:var(--ether-hi);color:var(--text-strong)}
 input[type="text"],input[type="number"],textarea,select{background:var(--bg-input);border:1px solid var(--line);border-radius:8px;padding:8px 11px;color:var(--text-strong);width:100%}
-input[type="text"]:focus,input[type="number"]:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent)}
+input[type="text"]:focus,input[type="number"]:focus,textarea:focus,select:focus{outline:none;border-color:var(--ether-hi)}
+.tone-crimson{border-left:3px solid var(--crimson)!important;background:linear-gradient(90deg,var(--crimson-bg),var(--bg-elev) 44%)}
+.tone-ether{border-left:3px solid var(--ether-hi)!important;background:linear-gradient(90deg,var(--ether-bg),var(--bg-elev) 44%)}
+.tone-steel{border-left:3px solid var(--steel)!important;background:linear-gradient(90deg,var(--steel-bg),var(--bg-elev) 44%)}
+.tone-gold{border-left:3px solid var(--gold)!important;background:linear-gradient(90deg,var(--gold-bg),var(--bg-elev) 44%)}
+.tone-amethyst{border-left:3px solid var(--amethyst)!important;background:linear-gradient(90deg,var(--amethyst-bg),var(--bg-elev) 44%)}
 .app-shell{display:flex;flex-direction:column;min-height:100vh;padding-bottom:72px;min-width:0;max-width:100%}
-.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(12,12,13,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);min-width:0}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(12,12,15,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);box-shadow:0 4px 18px rgba(0,0,0,.45);min-width:0}
 .brand{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto}
 .brand img{height:30px;width:auto;border-radius:6px;border:1px solid var(--line-gold);object-fit:contain;flex-shrink:0}
 .brand-text{min-width:0;overflow:hidden}
@@ -36,56 +48,67 @@ input[type="text"]:focus,input[type="number"]:focus,textarea:focus,select:focus{
 .brand-sub{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nav-desktop{display:none;gap:8px;margin-left:16px}
 .search-wrap{margin-left:auto;width:138px;flex-shrink:0;position:relative}
-.search-results{position:absolute;right:0;top:calc(100% + 6px);width:min(92vw,390px);max-height:60vh;overflow:auto;background:#141416;border:1px solid var(--line-gold);border-radius:10px;padding:8px;display:grid;gap:6px;box-shadow:0 16px 40px rgba(0,0,0,.78);z-index:30}
-.search-hit{text-align:left;padding:8px 10px;display:grid;gap:2px;background:#1a1a1d}
+.search-results{position:absolute;right:0;top:calc(100% + 6px);width:min(92vw,390px);max-height:60vh;overflow:auto;background:var(--bg-card);border:1px solid var(--line-gold);border-radius:10px;padding:8px;display:grid;gap:6px;box-shadow:0 16px 40px rgba(0,0,0,.78);z-index:30}
+.search-hit{text-align:left;padding:8px 10px;display:grid;gap:2px;background:var(--bg-elev)}
 .search-hit small{font-size:11px;color:var(--gold)}
-.main-wrap{width:100%;max-width:1220px;margin:0 auto;padding:16px 12px;flex:1;display:grid;gap:20px;align-content:start;min-width:0}
-.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:25;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:rgba(12,12,13,.97);border-top:1px solid var(--line);backdrop-filter:blur(10px)}
+.main-wrap{width:100%;max-width:1240px;margin:0 auto;padding:16px 12px;flex:1;display:grid;gap:20px;align-content:start;min-width:0}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:25;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:rgba(12,12,15,.97);border-top:1px solid var(--line);backdrop-filter:blur(10px)}
 .bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 4px;font-size:11px;border-radius:8px;border:1px solid transparent;background:transparent}
-.bottom-nav button[aria-selected="true"]{background:var(--accent-bg);border-color:var(--accent);color:var(--text-strong)}
-.card{background:var(--bg-card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 14px;display:grid;gap:16px;min-width:0;max-width:100%}
-.hero{text-align:center;padding:28px 22px;background:var(--bg-card);border:1px solid var(--line-gold)}
+.bottom-nav button[aria-selected="true"]{background:var(--ether-bg);border-color:var(--ether-hi);color:var(--text-strong)}
+.card{background:var(--bg-card);border:1px solid var(--line);border-top:1px solid rgba(207,169,98,.24);box-shadow:0 6px 24px rgba(0,0,0,.42);border-radius:var(--radius);padding:16px 14px;display:grid;gap:16px;min-width:0;max-width:100%}
+article.card>h2{padding-bottom:8px;border-bottom:1px solid rgba(207,169,98,.22)}
+.hero{text-align:center;padding:28px 22px;background:var(--bg-card);border:1px solid var(--line-gold);box-shadow:0 10px 32px rgba(0,0,0,.5)}
 .hero p{margin-left:auto;margin-right:auto}
 .hero-logo{max-width:min(340px,84%);height:auto;border-radius:10px;border:1px solid var(--line-gold);margin:0 auto 8px;display:block}
 .eyebrow{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-family:var(--font-mono)}
 .stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.stat-box{background:var(--bg-input);border:1px solid var(--line);border-top:2px solid var(--accent);border-radius:10px;padding:14px;text-align:left}
+.stat-box{background:var(--bg-elev);border:1px solid var(--line-elev);border-top:2px solid var(--gold);border-radius:10px;padding:14px;text-align:left}
 .stat-box strong{display:block;font-size:22px;font-family:var(--font-serif);font-weight:400;color:var(--text-strong)}
 .stat-box span{font-size:12.5px;color:var(--muted)}
+.home-quick-grid{display:grid;grid-template-columns:1fr;gap:12px;text-align:left}
+.home-quick-card{display:grid;gap:6px;padding:16px 18px;border-radius:10px;border:1px solid var(--line-elev);background:var(--bg-elev);text-align:left;transition:transform .12s ease,border-color .15s ease,box-shadow .15s ease}
+.home-quick-card:hover{border-color:var(--gold);transform:translateY(-1px);box-shadow:0 8px 22px rgba(0,0,0,.45)}
+.home-quick-card strong{font-family:var(--font-serif);font-size:17px;font-weight:400;color:var(--text-strong)}
+.home-quick-card small{font-size:12.8px;color:var(--muted);line-height:1.45}
 .pill-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:6px;font-size:12px;border:1px solid var(--line);background:#19191c;color:var(--text)}
-.pill-ether{border-color:rgba(76,143,120,.44);background:#19191c;color:#a9d6c6}
-.pill-off{border-color:rgba(168,88,88,.44);background:#19191c;color:#ddb4b4}
-.pill-tech{border-color:rgba(76,143,120,.4);background:#19191c;color:#b4d8cb}
-.pill-reac{border-color:rgba(196,168,114,.42);background:#19191c;color:#dfd0ae}
-.pill-passive{border-color:rgba(154,142,172,.38);background:#19191c;color:#d2c9dd}
-.v8-box{border:1px solid var(--line);border-radius:10px;padding:15px 18px;background:var(--bg-input);display:grid;gap:10px}
-.v8-box-gold{border-color:var(--line);border-left:2px solid var(--gold)}
-.v8-box-ether{border-color:var(--line);border-left:2px solid var(--accent)}
-.v8-ab-row{border:1px solid var(--line-soft);border-radius:8px;padding:12px 14px;background:var(--bg-input);display:grid;gap:6px}
-.v8-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:6px;font-size:12px;border:1px solid var(--line-elev);background:var(--bg-header);color:var(--text)}
+.pill-ether{border-color:rgba(85,176,146,.5);background:var(--ether-bg);color:#bce7d8}
+.pill-off{border-color:rgba(194,75,75,.5);background:var(--crimson-bg);color:#f0c2c2}
+.pill-tech{border-color:rgba(85,176,146,.46);background:var(--ether-bg);color:#bce7d8}
+.pill-reac{border-color:rgba(143,163,184,.48);background:var(--steel-bg);color:#d0deec}
+.pill-passive{border-color:rgba(207,169,98,.48);background:var(--gold-bg);color:var(--gold-hi)}
+.pill-amethyst{border-color:rgba(161,120,201,.48);background:var(--amethyst-bg);color:#e1cef2}
+.pill-gold{border-color:rgba(207,169,98,.48);background:var(--gold-bg);color:var(--gold-hi)}
+.pill-steel{border-color:rgba(143,163,184,.48);background:var(--steel-bg);color:#d0deec}
+.v8-box{border:1px solid var(--line-elev);border-radius:10px;padding:15px 18px;background:var(--bg-elev);display:grid;gap:10px}
+.v8-box-gold{border-left:3px solid var(--gold);background:linear-gradient(90deg,var(--gold-bg),var(--bg-elev) 44%)}
+.v8-box-ether{border-left:3px solid var(--ether-hi);background:linear-gradient(90deg,var(--ether-bg),var(--bg-elev) 44%)}
+.v8-ab-row{border:1px solid var(--line-elev);border-radius:8px;padding:12px 14px;background:var(--bg-elev);display:grid;gap:6px}
+.named-power-body{display:grid;gap:6px}
+.power-title{display:block;font-family:var(--font-serif);font-size:15.5px;font-weight:600;color:var(--gold-hi);margin:0 0 2px;line-height:1.35}
+.v8-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--bg-input)}
 .v8-table{width:100%;border-collapse:collapse;font-size:13.5px}
-.v8-table th{background:#18181b;color:var(--gold-hi);font-family:var(--font-serif);font-weight:400;text-align:left;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}
-.v8-table td{padding:9px 10px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
-.subtabs{display:flex;flex-wrap:wrap;gap:8px}
+.v8-table th{background:var(--bg-header);color:var(--gold-hi);font-family:var(--font-serif);font-weight:400;text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.v8-table td{padding:8px 10px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+.subtabs{display:flex;flex-wrap:wrap;gap:8px;padding:8px 10px;background:var(--bg-header);border:1px solid var(--line);border-radius:10px}
 .grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px;align-items:start}
-.item-card{text-align:left;padding:0;overflow:hidden;display:flex;flex-direction:column;background:var(--bg-card);border:1px solid var(--line);border-radius:var(--radius)}
-.item-card:hover{border-color:var(--accent)}
+.item-card{text-align:left;padding:0;overflow:hidden;display:flex;flex-direction:column;background:var(--bg-elev);border:1px solid var(--line-elev);border-radius:var(--radius)}
+.item-card:hover{border-color:var(--gold)}
 .item-card-img{width:100%;aspect-ratio:16/9;object-fit:contain;display:block;background:#0e0e10}
 .item-card-body{padding:14px 16px;display:grid;gap:6px}
 .item-card-body strong{font-family:var(--font-serif);font-size:17px;font-weight:400;color:var(--text-strong)}
 .item-card-body small{color:var(--muted);font-size:12.5px}
-.media-16x9{width:100%;max-width:860px;aspect-ratio:16/9;object-fit:contain;background:#0e0e10;border-radius:10px;border:1px solid var(--line);display:block;margin:0 auto}
+.media-16x9{width:100%;max-width:860px;aspect-ratio:16/9;object-fit:contain;background:#0e0e10;border-radius:10px;border:1px solid var(--line-elev);display:block;margin:0 auto}
 .zoomable-img{cursor:zoom-in;transition:border-color .15s ease,opacity .15s ease}
 .zoomable-img:hover{border-color:var(--gold);opacity:.94}
 body.lightbox-open,body.age-gate-open{overflow:hidden}
 .lightbox-overlay{position:fixed;inset:0;z-index:120;background:rgba(8,8,10,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
 .lightbox-bar{width:100%;max-width:94vw;display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--text-strong)}
 .lightbox-caption{font-family:var(--font-serif);font-size:16px;color:var(--gold-hi);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lightbox-img{max-width:94vw;max-height:82vh;width:auto;height:auto;object-fit:contain;border-radius:8px;border:1px solid var(--line);background:#0c0c0d;box-shadow:0 20px 60px rgba(0,0,0,.85)}
-.age-gate-overlay{position:fixed;inset:0;z-index:200;background:rgba(10,10,12,.96);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
-.age-gate-card{width:100%;max-width:560px;background:var(--bg-card);border:1px solid var(--line-gold);border-radius:var(--radius);padding:28px 26px;display:grid;gap:16px;text-align:left;box-shadow:0 24px 70px rgba(0,0,0,.85)}
-.age-gate-card .eyebrow{color:#dfb4b0}
+.lightbox-img{max-width:94vw;max-height:82vh;width:auto;height:auto;object-fit:contain;border-radius:8px;border:1px solid var(--line);background:#09090b;box-shadow:0 20px 60px rgba(0,0,0,.85)}
+.age-gate-overlay{position:fixed;inset:0;z-index:200;background:rgba(9,9,11,.96);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
+.age-gate-card{width:100%;max-width:560px;background:var(--bg-card);border:1px solid var(--line-gold);border-left:3px solid var(--crimson);border-radius:var(--radius);padding:28px 26px;display:grid;gap:16px;text-align:left;box-shadow:0 24px 70px rgba(0,0,0,.85)}
+.age-gate-card .eyebrow{color:#ebb7b7}
 .age-gate-card h2{font-size:23px;line-height:1.25}
 .age-gate-actions{display:flex;flex-wrap:wrap;gap:10px;padding-top:6px}
 .home-age-disclaimer{font-size:12px;color:var(--muted);border-top:1px solid var(--line-soft);padding-top:12px;margin-top:4px;text-align:center}
@@ -95,37 +118,37 @@ body.lightbox-open,body.age-gate-open{overflow:hidden}
 .codex-layout{display:grid;gap:18px;min-width:0;max-width:100%}
 .codex-layout>*{min-width:0;max-width:100%}
 .tree-panel{display:grid;gap:8px;align-content:start;min-width:0;max-width:100%}
-.tree-cat{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--bg-input);display:grid;gap:6px}
+.tree-cat{border:1px solid var(--line-elev);border-radius:10px;padding:12px;background:var(--bg-header);display:grid;gap:6px}
 .tree-cat-btn{text-align:left;font-family:var(--font-serif);font-size:15.5px;color:var(--gold-hi);background:transparent;border:0;padding:4px 6px}
 .tree-list{display:grid;gap:4px;padding-left:8px}
-.tree-item{text-align:left;padding:8px 11px;font-size:13.5px;background:var(--bg-elev);border:1px solid transparent;border-radius:8px;min-width:0;max-width:100%;overflow-wrap:break-word}
-.tree-item[aria-current="page"]{border-color:var(--accent);background:var(--accent-bg);color:var(--text-strong)}
-.adult-box{border:1px solid rgba(168,78,78,.42);border-left:3px solid #a84e4e;background:var(--blood-bg);border-radius:10px;padding:16px;display:grid;gap:10px}
-.adult-box .eyebrow{color:#dfb4b0}
+.tree-item{text-align:left;padding:8px 11px;font-size:13.5px;background:var(--bg-elev);border:1px solid var(--line-soft);border-radius:8px;min-width:0;max-width:100%;overflow-wrap:break-word}
+.tree-item[aria-current="page"]{border-color:var(--ether-hi);border-left:3px solid var(--ether-hi);background:linear-gradient(90deg,var(--ether-bg),var(--bg-elev) 60%);color:var(--text-strong)}
+.adult-box{border:1px solid rgba(194,75,75,.42);border-left:3px solid var(--crimson);background:linear-gradient(90deg,var(--crimson-bg),var(--bg-elev) 50%);border-radius:10px;padding:16px;display:grid;gap:10px}
+.adult-box .eyebrow{color:#ebb7b7}
 .md{display:grid;gap:12px;font-size:14.8px}
 .md p{margin:0;max-width:74ch;line-height:1.68}
-.md strong{font-weight:600;color:#ece7de}
-.md h2{font-size:20px;color:var(--gold-hi);margin-top:8px;border-bottom:1px solid var(--line-soft);padding-bottom:6px}
+.md strong{font-weight:600;color:#f0ebe1}
+.md h2{font-size:20px;color:var(--gold-hi);margin-top:8px;border-bottom:1px solid rgba(207,169,98,.24);padding-bottom:6px}
 .md h3{font-size:17px;color:var(--text-strong);margin-top:6px}
 .md h4{font-family:var(--font-serif);font-size:16.5px;color:var(--gold-hi);margin:18px 0 6px;line-height:1.35}
 .md-hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 .md ul,.md ol{margin:0;padding-left:20px;display:grid;gap:6px}
-.md blockquote{margin:0;padding:10px 14px;border-left:2px solid var(--gold);background:rgba(196,168,114,.07);color:#ded6c2;border-radius:0 8px 8px 0}
-.md code{font-family:var(--font-mono);font-size:0.92em;font-weight:400;background:rgba(255,255,255,.05);padding:1px 5px;border-radius:4px;border:1px solid rgba(255,255,255,.08);color:#dcd6ca}
+.md blockquote{margin:0;padding:10px 14px;border-left:3px solid var(--gold);background:var(--gold-bg);color:#e4dac3;border-radius:0 8px 8px 0}
+.md code{font-family:var(--font-mono);font-size:0.92em;font-weight:400;background:rgba(255,255,255,.06);padding:1px 5px;border-radius:4px;border:1px solid rgba(255,255,255,.10);color:#e2dcd0}
 .md img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);display:block;margin:8px auto}
 .md-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
 .md table{width:100%;border-collapse:collapse;font-size:13.5px}
-.md th{background:#18181b;color:var(--gold-hi);font-family:var(--font-serif);font-weight:400;text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+.md th{background:var(--bg-header);color:var(--gold-hi);font-family:var(--font-serif);font-weight:400;text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
 .md td{padding:8px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
-.wiki-link{display:inline;padding:1px 6px;border-radius:4px;border:1px solid rgba(76,143,120,.4);background:var(--accent-bg);color:#b7dcd0;font-size:inherit}
+.wiki-link{display:inline;padding:1px 6px;border-radius:4px;border:1px solid rgba(85,176,146,.42);background:var(--ether-bg);color:#bce7d8;font-size:inherit}
 .atlas-toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .atlas-breadcrumbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.atlas-stage-wrap{position:relative;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:#0a0a0b;touch-action:none}
+.atlas-stage-wrap{position:relative;border:1px solid var(--line-elev);border-radius:var(--radius);overflow:hidden;background:#0a0a0c;touch-action:none}
 .atlas-svg{width:100%;aspect-ratio:10/6.8;height:auto;min-height:240px;max-height:540px;display:block;user-select:none}
 .atlas-node-g{cursor:pointer}
-.atlas-label{font-family:var(--font-sans);font-size:14px;fill:#e8e5de;text-anchor:middle;paint-order:stroke;stroke:#0a0a0b;stroke-width:3.6px;stroke-linejoin:round;pointer-events:none}
-.atlas-drawer{background:var(--bg-card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;display:grid;gap:14px}
-.subplace-card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--bg-input);display:grid;gap:10px}
+.atlas-label{font-family:var(--font-sans);font-size:14px;fill:#e8e5de;text-anchor:middle;paint-order:stroke;stroke:#09090b;stroke-width:3.6px;stroke-linejoin:round;pointer-events:none}
+.atlas-drawer{background:var(--bg-card);border:1px solid var(--line);border-top:1px solid rgba(207,169,98,.24);border-radius:var(--radius);padding:18px;display:grid;gap:14px;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+.subplace-card{border:1px solid var(--line-elev);border-left:3px solid var(--steel);border-radius:10px;padding:14px 16px;background:var(--bg-elev);display:grid;gap:10px}
 .subplace-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .muted{color:var(--muted);font-size:13.5px}
@@ -141,38 +164,56 @@ body.lightbox-open,body.age-gate-open{overflow:hidden}
   .nav-desktop{display:flex}
   .bottom-nav{display:none}
   .stats-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .home-quick-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
   .codex-layout{grid-template-columns:270px minmax(0,1fr);align-items:start}
   .atlas-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:18px;align-items:start}
 }
 
 
 .bottom-nav{grid-template-columns:repeat(5,1fr)}
-.pj-header-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line-soft);padding-bottom:12px}
+.pj-header-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line-soft);padding-bottom:10px}
 .pj-list-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:14px}
-.pj-card{background:var(--bg-card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;display:grid;gap:12px}
-.pj-card:hover{border-color:var(--line-gold)}
+.pj-card{background:var(--bg-elev);border:1px solid var(--line-elev);border-left:3px solid var(--amethyst);border-radius:var(--radius);padding:18px;display:grid;gap:12px;box-shadow:0 4px 16px rgba(0,0,0,.35)}
+.pj-card:hover{border-color:var(--gold)}
 .pj-card-head{display:flex;flex-wrap:wrap;gap:14px;align-items:center;min-width:0}
 .pj-card-head>div:not(.pj-portrait-wrap){min-width:0;flex:1 1 180px}
 .pj-avatar{width:60px;height:60px;aspect-ratio:1/1;border-radius:10px;object-fit:cover;border:1px solid var(--line-gold);background:#0e0e10;flex-shrink:0}
-.pj-sheet-hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px;min-width:0}
+.pj-cockpit{display:flex;flex-direction:column;align-items:center;gap:18px;min-width:0}
 .pj-portrait-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;flex-shrink:0;width:100%;max-width:300px}
-.pj-portrait-1x1{width:220px;max-width:72vw;height:auto;aspect-ratio:1/1;border-radius:12px;object-fit:cover;border:1px solid var(--line-gold);background:#0e0e10;display:block}
-.pj-portrait-placeholder{width:220px;max-width:72vw;height:220px;max-height:72vw;aspect-ratio:1/1;border-radius:12px;border:1px solid var(--line);background:var(--bg-input);display:flex;align-items:center;justify-content:center;font-family:var(--font-serif);font-size:64px;color:var(--gold-hi)}
+.pj-portrait-1x1{width:220px;max-width:72vw;height:auto;aspect-ratio:1/1;border-radius:12px;object-fit:cover;border:1px solid var(--line-gold);background:#0e0e10;display:block;box-shadow:0 8px 26px rgba(0,0,0,.5)}
+.pj-portrait-placeholder{width:220px;max-width:72vw;height:220px;max-height:72vw;aspect-ratio:1/1;border-radius:12px;border:1px solid var(--line-elev);background:var(--bg-input);display:flex;align-items:center;justify-content:center;font-family:var(--font-serif);font-size:64px;color:var(--gold-hi)}
 .pj-portrait-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:100%}
 .pj-portrait-actions button{font-size:12px;padding:5px 10px}
-.pj-sheet-hero-info{display:grid;gap:12px;align-content:center;min-width:0;width:100%}
-.pj-sheet-hero-info h2{font-size:clamp(24px,2.5vw,32px);line-height:1.18}
-.pj-sheet-hero-sub{color:var(--muted);font-size:14.5px}
-.pj-sheet-hero-note{color:var(--text);font-size:13.8px;font-style:italic;margin:0;opacity:.88}
-.pj-sheet-hero-info .pill-row{justify-content:center}
-.pj-sheet-hero-actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;padding-top:10px;border-top:1px solid var(--line-soft)}
-.pj-gauge-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.pj-notch-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.pj-notch{width:30px;height:28px;padding:0;border-radius:6px;font-size:12px;font-family:var(--font-mono);display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--bg-input);color:var(--muted)}
-.pj-notch-chair-on{background:#5c1f1f;border-color:#a84e4e;color:#f5ecec}
-.pj-notch-armor-on{background:#34363a;border-color:#7d8188;color:#f0ece4}
-.pj-notch-shield-on{background:#1c473a;border-color:#4c8f78;color:#eef7f4}
-.pj-notch-res-on{background:#4f4122;border-color:#c4a872;color:#f5ebd6}
+.pj-cockpit-right{display:grid;gap:14px;min-width:0;width:100%;align-content:start}
+.pj-cockpit-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--line-soft)}
+.pj-cockpit-id{display:grid;gap:5px;min-width:0}
+.pj-cockpit-id h2{font-size:clamp(22px,2.4vw,30px);line-height:1.18}
+.pj-cockpit-sub{color:var(--muted);font-size:13.8px}
+.pj-cockpit-vitality{display:grid;gap:10px}
+.pj-vitality-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.pj-vitality-head button{font-size:12px;padding:5px 10px}
+.pj-gauges-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.pj-gauge-card{border:1px solid var(--line-elev);border-radius:9px;padding:10px 12px;background:var(--bg-elev);display:grid;gap:7px;min-width:0}
+.pj-gauge-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
+.pj-gauge-btns{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.pj-gauge-btns button{font-size:11.5px;padding:3px 7px}
+.pj-notch-row{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.pj-notch{width:28px;height:26px;padding:0;border-radius:6px;font-size:11.5px;font-family:var(--font-mono);display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line-elev);background:var(--bg-input);color:var(--muted)}
+.pj-notch-chair-on{background:#662222;border-color:#c24b4b;color:#fceeee}
+.pj-notch-armor-on{background:#2d3640;border-color:#8fa3b8;color:#eef4fa}
+.pj-notch-shield-on{background:#11523f;border-color:#55b092;color:#e6f9f2}
+.pj-notch-res-on{background:#52411d;border-color:#cfa962;color:#fbf1d8}
+.pj-cockpit-tactical{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-radius:9px;background:var(--bg-header);border:1px solid var(--line)}
+.pj-cockpit-tactical button{font-size:12.2px;padding:5px 10px}
+.pj-wound-active{border-color:var(--crimson)!important;background:var(--crimson-bg)!important;color:#f7d2d2!important}
+.pj-states-drawer{background:var(--bg-card);border:1px solid var(--line-gold);border-left:3px solid var(--amethyst);border-radius:var(--radius);padding:16px 18px;display:grid;gap:14px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.pj-states-grid-2x2{display:grid;grid-template-columns:1fr;gap:12px}
+.pj-sheet-tabs{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px;background:var(--bg-header);border:1px solid var(--line);border-top:1px solid rgba(207,169,98,.26);border-radius:var(--radius);box-shadow:0 4px 16px rgba(0,0,0,.35)}
+.pj-sheet-tabs button{flex:1 1 135px;font-family:var(--font-serif);font-size:14.5px;padding:10px 14px;background:var(--bg-elev);border:1px solid var(--line-elev);color:var(--text)}
+.pj-sheet-tabs button[aria-selected="true"]{background:linear-gradient(180deg,var(--ether-bg),var(--bg-elev));border-color:var(--gold);border-bottom:2px solid var(--ether-hi);color:var(--text-strong);box-shadow:0 2px 12px rgba(34,128,98,.22)}
+.pj-grid-combat{display:grid;grid-template-columns:1fr;gap:18px;align-items:start}
+.pj-grid-2col{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
+.pj-col-stack{display:grid;gap:16px;min-width:0;max-width:100%}
 .pj-stepper{display:flex;flex-wrap:wrap;gap:6px}
 .pj-step-btn{font-size:12.5px;padding:7px 11px}
 .pj-inline-stepper{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
@@ -180,65 +221,73 @@ body.lightbox-open,body.age-gate-open{overflow:hidden}
 .pj-inline-stepper button{flex-shrink:0;padding:7px 10px}
 .pj-two-col{display:grid;gap:18px}
 .pj-attr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px}
-.pj-attr-row{background:var(--bg-input);border:1px solid var(--line);border-radius:9px;padding:12px;display:grid;gap:8px}
+.pj-attr-row{background:var(--bg-elev);border:1px solid var(--line-elev);border-radius:9px;padding:12px;display:grid;gap:8px}
 .pj-attr-controls{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
 .pj-attr-controls button{padding:5px 8px;font-size:12px}
 .pj-attr-val{min-width:34px;text-align:center;font-family:var(--font-mono);font-size:15px;font-weight:600;color:var(--text-strong)}
 .pj-skill-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
-.pj-skill-card{text-align:left;padding:12px 14px;display:grid;gap:6px;background:var(--bg-input);border:1px solid var(--line);border-radius:10px}
-.pj-skill-card-on{border-color:var(--accent);background:var(--accent-bg);color:var(--text-strong)}
+.pj-skill-card{text-align:left;padding:12px 14px;display:grid;gap:6px;background:var(--bg-elev);border:1px solid var(--line-elev);border-radius:10px}
+.pj-skill-card-on{border-color:var(--ether-hi);border-left:3px solid var(--ether-hi);background:linear-gradient(90deg,var(--ether-bg),var(--bg-elev) 60%);color:var(--text-strong)}
+.pj-skill-full-card{border:1px solid var(--line-elev);border-radius:10px;padding:12px 14px;background:var(--bg-elev);display:grid;gap:7px;min-width:0}
+.pj-skill-full-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
 .pj-check-grid{display:flex;flex-wrap:wrap;gap:7px}
-.pj-check-pill{font-size:13px;padding:7px 11px;border-radius:8px;text-align:left;background:var(--bg-input);border:1px solid var(--line)}
-.pj-check-pill-on{border-color:var(--accent);background:var(--accent-bg);color:var(--text-strong)}
-.pj-inspect-box{border:1px solid var(--line);border-left:2px solid var(--gold);border-radius:10px;padding:14px 16px;background:#111113;display:grid;gap:8px}
+.pj-check-pill{font-size:13px;padding:7px 11px;border-radius:8px;text-align:left;background:var(--bg-elev);border:1px solid var(--line-elev)}
+.pj-check-pill-on{border-color:var(--ether-hi);background:var(--ether-bg);color:var(--text-strong)}
+.pj-inspect-box{border:1px solid var(--line-elev);border-left:3px solid var(--gold);border-radius:10px;padding:14px 16px;background:var(--bg-elev);display:grid;gap:8px}
 .pj-inspect-modes{display:grid;gap:6px}
 .pj-inspect-mode{padding:8px 10px;border-radius:7px;background:var(--bg-card);border:1px solid var(--line-soft);display:grid;gap:3px;font-size:13.5px}
 .pj-lore-section{display:grid;gap:6px;padding-top:4px}
 .pj-lore-section h4{font-size:15.5px;color:var(--gold-hi)}
-.pj-path-progress{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg-input);display:grid;gap:12px}
+.pj-path-progress{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg-card);display:grid;gap:12px}
 .pj-ability-list{display:grid;gap:10px}
-.pj-ability-item{border:1px solid var(--line-soft);border-radius:9px;padding:14px 16px;background:var(--bg-card);display:grid;gap:8px}
+.pj-ability-item{border:1px solid var(--line-elev);border-radius:9px;padding:14px 16px;background:var(--bg-elev);display:grid;gap:8px;align-content:start}
 .pj-ability-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px}
 .pj-ability-title{font-family:var(--font-serif);font-size:15.5px;font-weight:400;color:var(--text-strong)}
 .pj-ability-meta{font-size:12px;color:var(--muted);font-family:var(--font-mono);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.pj-block{background:var(--bg-card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 14px;display:grid;gap:16px}
-.pj-block-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line-soft);padding-bottom:10px}
-.pj-field-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:14px}
+.pj-block{background:var(--bg-card);border:1px solid var(--line);border-top:1px solid rgba(207,169,98,.24);box-shadow:0 6px 24px rgba(0,0,0,.4);border-radius:var(--radius);padding:16px 14px;display:grid;gap:16px;align-content:start}
+.pj-block-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;background:var(--bg-header);border:1px solid var(--line);border-radius:9px;padding:10px 14px}
+.pj-field-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,195px),1fr));gap:12px}
 .pj-field{display:grid;gap:5px;font-size:12.5px;color:var(--muted)}
 .pj-field input,.pj-field select,.pj-field textarea{background:var(--bg-input);border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--text-strong);width:100%;font:inherit}
-.pj-field textarea{resize:vertical;min-height:72px}
-.pj-alert-danger{border:1px solid rgba(168,78,78,.55);border-left:3px solid #b84a4a;background:rgba(110,28,28,.26);border-radius:10px;padding:13px 15px;display:grid;gap:6px;color:#eed0ce}
-.pj-alert-ok{border:1px solid rgba(76,143,120,.45);border-left:3px solid var(--accent);background:var(--accent-bg);border-radius:10px;padding:10px 14px;color:#cde6dd;font-size:13.5px}
-.pj-alert-warn{border:1px solid var(--line-gold);border-left:3px solid var(--gold);background:rgba(196,168,114,.1);border-radius:10px;padding:10px 14px;color:#e5d8bc;font-size:13.5px}
-.pj-roll-banner{border:1px solid var(--line-gold);border-radius:10px;padding:12px 14px;background:var(--bg-input);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
-.pj-roll-crit{border-color:var(--gold);background:rgba(196,168,114,.16)}
-.pj-roll-success{border-color:var(--accent);background:var(--accent-bg)}
-.pj-roll-graze{border-color:#7c828a;background:rgba(124,130,138,.14)}
-.pj-roll-fail{border-color:var(--line);background:var(--bg-elev)}
-.pj-roll-fumble{border-color:#b84a4a;background:rgba(110,28,28,.28)}
-.pj-states-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
-.pj-state-group{border:1px solid var(--line-soft);border-radius:9px;padding:12px;background:var(--bg-input);display:grid;gap:8px;align-content:start}
+.pj-field textarea{resize:vertical;min-height:84px}
+.pj-alert-danger{border:1px solid rgba(194,75,75,.55);border-left:3px solid var(--crimson);background:rgba(130,28,28,.28);border-radius:10px;padding:12px 14px;display:grid;gap:6px;color:#f5d5d3}
+.pj-alert-ok{border:1px solid rgba(85,176,146,.45);border-left:3px solid var(--ether-hi);background:var(--ether-bg);border-radius:10px;padding:10px 14px;color:#d2eee4;font-size:13.5px}
+.pj-alert-warn{border:1px solid var(--line-gold);border-left:3px solid var(--gold);background:var(--gold-bg);border-radius:10px;padding:10px 14px;color:#efe2c4;font-size:13.5px}
+.pj-roll-banner{border:1px solid var(--line-gold);border-radius:10px;padding:12px 14px;background:var(--bg-elev);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.pj-roll-crit{border-left:4px solid var(--gold);background:var(--gold-bg)}
+.pj-roll-success{border-left:4px solid var(--ether-hi);background:var(--ether-bg)}
+.pj-roll-graze{border-left:4px solid var(--steel);background:var(--steel-bg)}
+.pj-roll-fail{border-left:4px solid var(--muted);background:var(--bg-elev)}
+.pj-roll-fumble{border-left:4px solid var(--crimson);background:var(--crimson-bg)}
+.pj-state-group{border:1px solid var(--line-elev);border-radius:9px;padding:12px;background:var(--bg-elev);display:grid;gap:8px;align-content:start}
 .pj-state-btn{font-size:12.5px;padding:5px 9px;border-radius:7px}
-.pj-state-btn-on{border-color:#b84a4a;background:rgba(130,36,36,.32);color:var(--text-strong)}
-.pj-weapon-card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--bg-input);display:grid;gap:10px}
+.pj-state-btn-on{border-color:var(--crimson);background:rgba(164,42,42,.32);color:var(--text-strong)}
+.pj-weapon-card{border:1px solid var(--line-elev);border-radius:10px;padding:14px 16px;background:var(--bg-elev);display:grid;gap:10px;align-content:start}
 .pj-mode-box{border:1px solid var(--line-soft);border-radius:8px;padding:10px 12px;background:var(--bg-card);display:grid;gap:6px}
-.pj-power-card{border:1px solid var(--line-soft);border-radius:10px;padding:14px 16px;background:var(--bg-input);display:grid;gap:8px}
-.pj-power-spent{opacity:.66;border-color:var(--line-soft)}
-.pj-danger-btn{border-color:rgba(168,78,78,.5);color:#dfb4b4}
-.pj-danger-btn:hover{border-color:#c95e5e;background:rgba(110,28,28,.35);color:#fff}
-.pj-saved-badge{font-size:11.5px;color:#b4d8cb;border:1px solid rgba(76,143,120,.4);background:var(--accent-bg);padding:4px 10px;border-radius:6px}
-.pj-sheet-stack{display:grid;gap:20px;min-width:0;max-width:100%}
-.main-wrap,.pj-sheet-stack>*,.pj-block,.pj-block>*,.pj-field-grid,.pj-field-grid>*,.pj-field,.pj-inline-stepper,.pj-states-grid,.pj-states-grid>*,.pj-state-group,.pj-ability-list,.pj-ability-item,.pj-mode-box,.pj-inspect-mode,.pj-weapon-card,.pj-weapon-card>*,.pj-power-card,.pj-power-card>*,.v8-ab-row,.v8-ab-row>*,.v8-box,.v8-box>*,.v8-table-wrap,.pj-path-progress,.pj-inspect-box{min-width:0;max-width:100%}
-.pj-ability-title,.pj-inspect-mode,.v8-ab-row,.pj-block p{overflow-wrap:break-word}
-.pj-block select,.pj-weapon-card select,.card select{background:var(--bg-input);border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--text-strong);max-width:100%;min-width:0;width:100%;text-overflow:ellipsis}
-.v8-table input[type="number"]{width:58px;background:var(--bg-input);border:1px solid var(--line);border-radius:6px;padding:5px 7px;color:var(--text-strong);font-family:var(--font-mono)}
+.pj-power-card{border:1px solid var(--line-elev);border-radius:10px;padding:14px 16px;background:var(--bg-elev);display:grid;gap:8px;align-content:start}
+.pj-power-spent{opacity:.64}
+.pj-danger-btn{border-color:rgba(194,75,75,.5);color:#e8bcbc}
+.pj-danger-btn:hover{border-color:var(--crimson);background:rgba(130,28,28,.35);color:#fff}
+.pj-saved-badge{font-size:11.5px;color:#bce7d8;border:1px solid rgba(85,176,146,.45);background:var(--ether-bg);padding:4px 10px;border-radius:6px}
+.pj-sheet-stack{display:grid;gap:18px;min-width:0;max-width:100%}
+.main-wrap,.pj-sheet-stack>*,.pj-cockpit,.pj-cockpit>*,.pj-cockpit-right,.pj-cockpit-right>*,.pj-gauges-grid,.pj-gauges-grid>*,.pj-grid-combat,.pj-grid-combat>*,.pj-grid-2col,.pj-grid-2col>*,.pj-col-stack,.pj-col-stack>*,.pj-block,.pj-block>*,.pj-field-grid,.pj-field-grid>*,.pj-field,.pj-inline-stepper,.pj-states-grid-2x2,.pj-states-grid-2x2>*,.pj-state-group,.pj-ability-list,.pj-ability-item,.pj-mode-box,.pj-inspect-mode,.pj-weapon-card,.pj-weapon-card>*,.pj-power-card,.pj-power-card>*,.pj-skill-full-card,.v8-ab-row,.v8-ab-row>*,.v8-box,.v8-box>*,.v8-table-wrap,.pj-path-progress,.pj-inspect-box{min-width:0;max-width:100%}
+.pj-ability-title,.pj-inspect-mode,.v8-ab-row,.pj-block p,.pj-skill-full-card p{overflow-wrap:break-word}
+.pj-block select,.pj-weapon-card select,.card select,.pj-states-drawer select{background:var(--bg-input);border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--text-strong);max-width:100%;min-width:0;width:100%;text-overflow:ellipsis}
+.v8-table input[type="number"]{width:56px;background:var(--bg-input);border:1px solid var(--line);border-radius:6px;padding:4px 6px;color:var(--text-strong);font-family:var(--font-mono)}
+.pj-attr-table th,.pj-attr-table td{padding:7px 8px}
+.pj-attr-table button{padding:5px 9px;font-size:12.5px}
 @media(min-width:769px){
   .pj-two-col{grid-template-columns:270px minmax(0,1fr);align-items:start}
-  .pj-block{padding:24px 26px;gap:18px}
-  .pj-sheet-hero{display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px;align-items:center;text-align:left}
+  .pj-block{padding:20px 22px;gap:16px}
+  .pj-states-grid-2x2{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:861px){
+  .pj-cockpit{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;align-items:start}
   .pj-portrait-1x1,.pj-portrait-placeholder{width:300px;height:300px;max-width:none;max-height:none;border-radius:12px}
   .pj-portrait-placeholder{font-size:84px}
-  .pj-sheet-hero-info .pill-row,.pj-sheet-hero-actions{justify-content:flex-start}
+  .pj-gauges-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pj-grid-combat{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+  .pj-grid-2col{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
 </head>
@@ -248,7 +297,32 @@ body.lightbox-open,body.age-gate-open{overflow:hidden}
   <script>
 window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
   "use strict";
-  const { DATA, state, el, renderMarkdown, mediaSrc, norm, costPillClass, render, openLightbox } = ctx;
+  const { DATA, state, el, renderMarkdown, renderNamedPowerText: ctxRenderNamedPowerText, mediaSrc, norm, costPillClass, abilityToneClass: ctxAbilityToneClass, consumableToneClass: ctxConsumableToneClass, render, openLightbox } = ctx;
+  const renderNamedPowerText = ctxRenderNamedPowerText || function(raw) {
+    const text = String(raw || "").replace(/\r\n?/g, "\n").trim();
+    const wrap = el("div", { class: "named-power-body" });
+    const idx = text.indexOf("\n");
+    if (idx > 0) {
+      wrap.appendChild(el("strong", { class: "power-title", text: text.slice(0, idx).trim() }));
+      wrap.appendChild(renderMarkdown(text.slice(idx + 1).trim()));
+      return wrap;
+    }
+    wrap.appendChild(renderMarkdown(text));
+    return wrap;
+  };
+  const abilityToneClass = ctxAbilityToneClass || function(cost, isPassive) {
+    if (isPassive || /passif/i.test(String(cost || ""))) return "tone-gold";
+    if (/off/i.test(String(cost || ""))) return "tone-crimson";
+    if (/r[ée]ac/i.test(String(cost || ""))) return "tone-steel";
+    return "tone-ether";
+  };
+  const consumableToneClass = ctxConsumableToneClass || function(family) {
+    const f = norm(family);
+    if (f.includes("offensif")) return "tone-crimson";
+    if (f.includes("controle")) return "tone-amethyst";
+    if (f.includes("tempo")) return "tone-gold";
+    return "tone-ether";
+  };
   const STORAGE_KEY = "cyrkiel_player_pjs_v8";
   const ATTRS_META = [
     { code: "VIG", name: "Vigueur" },
@@ -636,6 +710,8 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
   const pjState = {
     mode: "list",
     activeId: null,
+    sheetTab: "combat",
+    statesDrawerOpen: false,
     deleteConfirmId: null,
     feedback: "",
     error: "",
@@ -982,7 +1058,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
           el("span", { class: "pill", text: rec.live.karats + " Ꝅ" })
         ]),
         el("div", { class: "row" }, [
-          el("button", { type: "button", class: "primary", text: "Ouvrir", onclick: () => { pjState.activeId = rec.localId; pjState.mode = "sheet"; pjState.lastRoll = null; pjState.deleteConfirmId = null; render(); } }),
+          el("button", { type: "button", class: "primary", text: "Ouvrir", onclick: () => { pjState.activeId = rec.localId; pjState.mode = "sheet"; pjState.sheetTab = "combat"; pjState.statesDrawerOpen = false; pjState.lastRoll = null; pjState.deleteConfirmId = null; render(); window.scrollTo(0, 0); } }),
           el("button", { type: "button", text: "Exporter (.cyrkiel-pj.json)", onclick: () => {
             downloadJsonFile(safeSlugFile(rec.character.name) + ".cyrkiel-pj.json", toExportBundle(rec));
             pjState.feedback = "Fiche exportée : " + rec.character.name + ".cyrkiel-pj.json";
@@ -1095,19 +1171,19 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
           ]));
         }
         if (selectedRace.trait) {
-          detail.appendChild(el("div", { class: "v8-box v8-box-gold" }, [
+          detail.appendChild(el("div", { class: "v8-box tone-gold" }, [
             el("span", { class: "eyebrow", text: "★ ATOUT PHYSIOLOGIQUE (PASSIF)" }),
-            renderMarkdown(selectedRace.trait)
+            renderNamedPowerText(selectedRace.trait)
           ]));
         }
         if (selectedRace.awakening) {
           const awMeta = [selectedRace.awakeningActionCost, selectedRace.awakeningEtherTag, selectedRace.awakeningRange, selectedRace.awakeningRecharge || "1/combat"].filter(Boolean).join(" · ");
-          detail.appendChild(el("div", { class: "v8-box v8-box-ether" }, [
+          detail.appendChild(el("div", { class: "v8-box tone-ether" }, [
             el("div", { class: "pj-ability-head" }, [
               el("span", { class: "eyebrow", text: "⚡ ÉVEIL RACIAL" }),
               el("span", { class: "pj-ability-meta", text: awMeta })
             ]),
-            renderMarkdown(selectedRace.awakening)
+            renderNamedPowerText(selectedRace.awakening)
           ]));
         }
       }
@@ -1216,7 +1292,8 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
               ac.range ? String(ac.range) : "",
               ac.recharge ? ("Rech. " + ac.recharge) : ""
             ].filter(Boolean).join(" · ");
-            abList.appendChild(el("div", { class: "pj-ability-item" }, [
+            const abTone = abilityToneClass(ac.actionCost, isPas);
+            abList.appendChild(el("div", { class: "pj-ability-item " + abTone }, [
               el("div", { class: "pj-ability-head" }, [
                 el("span", { class: "pj-ability-title", text: lvlPrefix + " · " + (ab.targetName || "") }),
                 el("span", { class: "pj-ability-meta", text: metaText })
@@ -1532,6 +1609,8 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       savePjs(next);
       pjState.activeId = newRec.localId;
       pjState.mode = "sheet";
+      pjState.sheetTab = "combat";
+      pjState.statesDrawerOpen = false;
       pjState.error = "";
       pjState.feedback = "Fiche PJ V.8.1 créée et enregistrée localement !";
       pjState.lastRoll = null;
@@ -1546,18 +1625,20 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     return wrap;
   }
 
-  function renderNotchGauge(label, current, max, onClass, onSetCurrent, onChangeMax, capMax) {
-    const row = el("div", { class: "v8-ab-row" });
-    const headBtns = [
-      el("strong", { text: label + " : " + current + " / " + max }),
+  function renderNotchGauge(label, current, max, onClass, onSetCurrent, onChangeMax, capMax, toneClass) {
+    const row = el("div", { class: "pj-gauge-card" + (toneClass ? " " + toneClass : "") });
+    const btns = [
       el("button", { type: "button", text: "−1", onclick: () => onSetCurrent(Math.max(0, current - 1)) }),
       el("button", { type: "button", text: "+1", onclick: () => onSetCurrent(Math.min(max, current + 1)) })
     ];
     if (onChangeMax) {
-      headBtns.push(el("button", { type: "button", text: "Max −", onclick: () => onChangeMax(Math.max(0, max - 1)) }));
-      headBtns.push(el("button", { type: "button", text: "Max +", onclick: () => onChangeMax(Math.min(capMax || 30, max + 1)) }));
+      btns.push(el("button", { type: "button", text: "Max −", onclick: () => onChangeMax(Math.max(0, max - 1)) }));
+      btns.push(el("button", { type: "button", text: "Max +", onclick: () => onChangeMax(Math.min(capMax || 30, max + 1)) }));
     }
-    row.appendChild(el("div", { class: "pj-gauge-bar" }, headBtns));
+    row.appendChild(el("div", { class: "pj-gauge-bar" }, [
+      el("strong", { text: label + " : " + current + " / " + max }),
+      el("div", { class: "pj-gauge-btns" }, btns)
+    ]));
     const notches = el("div", { class: "pj-notch-row" });
     const count = Math.min(20, Math.max(0, max));
     for (let i = 1; i <= count; i++) {
@@ -1571,6 +1652,30 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     }
     row.appendChild(notches);
     return row;
+  }
+
+  function renderRollBanner() {
+    if (!pjState.lastRoll) return null;
+    const r = pjState.lastRoll;
+    return el("div", { class: "pj-roll-banner pj-roll-" + r.kind, role: "status" }, [
+      el("div", null, [
+        el("strong", { text: r.label + " — Jet d100 : " + r.roll + " / " + r.target }),
+        el("div", { text: r.verdict })
+      ]),
+      el("button", { type: "button", text: "Effacer", onclick: () => { pjState.lastRoll = null; render(); } })
+    ]);
+  }
+
+  function resolveConsumableFamily(cName) {
+    const found = consumablesCat.find(x => norm(x.name) === norm(cName));
+    return (found && found.content && found.content.category) ? String(found.content.category) : "";
+  }
+
+  function resolveSkillMeta(sk) {
+    const def = skillsV8.find(s => norm(s.name) === norm(sk.name));
+    const desc = (sk.note && String(sk.note).trim()) ? String(sk.note).trim() : (def ? String(def.description || "") : "");
+    const chars = (sk.characteristics && String(sk.characteristics).trim()) ? String(sk.characteristics).trim() : (def ? String(def.characteristics || "") : "");
+    return { desc, chars };
   }
 
   function renderSheet() {
@@ -1612,7 +1717,6 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     });
     container.appendChild(portraitInput);
 
-    // Barre supérieure avec portrait carré 1:1
     const portraitActions = [
       el("button", { type: "button", text: "Changer le portrait", onclick: () => portraitInput.click() })
     ];
@@ -1627,55 +1731,671 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       }));
     }
 
-    const heroStats = [
-      el("span", { class: "pill pill-ether", text: "Niv. " + lv.level }),
-      el("span", { class: "pill", text: "Chair " + lv.chairCurrent + "/" + lv.chairMax }),
-      el("span", { class: "pill", text: "Blindage " + lv.armorCurrent + "/" + lv.armorMax }),
-      el("span", { class: "pill", text: "Bouclier " + lv.shieldCurrent + "/" + lv.shieldMax }),
-      el("span", { class: "pill", text: lv.karats + " Ꝅ" })
+    // ========== COCKPIT SUPÉRIEUR FIXE ==========
+    const effectiveResMax = norm(ch.pathName).includes("buveur de remanence") && lv.level >= 10
+      ? Math.max(5, lv.classResourceMax || 0)
+      : (lv.classResourceMax || 0);
+
+    const gaugesGrid = el("div", { class: "pj-gauges-grid" }, [
+      renderNotchGauge("Chair biologique", lv.chairCurrent, lv.chairMax, "pj-notch-chair-on",
+        v => updateActivePj(p => { p.live.chairCurrent = v; }),
+        m => updateActivePj(p => { p.live.chairMax = Math.max(1, m); p.live.chairCurrent = Math.min(p.live.chairCurrent, p.live.chairMax); }),
+        20, "tone-crimson"
+      ),
+      renderNotchGauge("Blindage ablatif", lv.armorCurrent, lv.armorMax, "pj-notch-armor-on",
+        v => updateActivePj(p => { p.live.armorCurrent = v; }),
+        m => updateActivePj(p => { p.live.armorMax = m; p.live.armorCurrent = Math.min(p.live.armorCurrent, m); }),
+        12, "tone-steel"
+      ),
+      renderNotchGauge("Bouclier / Égide (max 3)", lv.shieldCurrent, lv.shieldMax, "pj-notch-shield-on",
+        v => updateActivePj(p => { p.live.shieldCurrent = v; }),
+        m => updateActivePj(p => { p.live.shieldMax = Math.min(3, m); p.live.shieldCurrent = Math.min(p.live.shieldCurrent, p.live.shieldMax); }),
+        3, "tone-ether"
+      ),
+      (lv.classResourceLabel && effectiveResMax > 0)
+        ? renderNotchGauge(
+            lv.classResourceLabel,
+            lv.classResourceCurrent || 0,
+            effectiveResMax,
+            "pj-notch-res-on",
+            v => updateActivePj(p => { p.live.classResourceCurrent = v; }),
+            null,
+            effectiveResMax,
+            "tone-gold"
+          )
+        : null
+    ]);
+
+    const activeStateObjs = lv.tacticalStates
+      .map(id => tacticalStates.find(s => s.id === id))
+      .filter(Boolean);
+    const activeStatesCount = lv.tacticalStates.length + lv.sequelae.length;
+
+    const tacticalBarItems = [
+      ...Object.entries(COVER_LABELS).map(([k, lbl]) =>
+        el("button", {
+          type: "button",
+          "aria-pressed": lv.coverPosture === k,
+          text: "Couvert : " + lbl,
+          onclick: () => updateActivePj(p => { p.live.coverPosture = k; })
+        })
+      ),
+      el("button", {
+        type: "button",
+        class: lv.seriousWound ? "pj-wound-active" : "",
+        "aria-pressed": Boolean(lv.seriousWound),
+        text: lv.seriousWound ? "Blessure grave (−10 AGI) : Active" : "Blessure grave (−10 AGI)",
+        onclick: () => updateActivePj(p => { p.live.seriousWound = !p.live.seriousWound; })
+      }),
+      el("button", {
+        type: "button",
+        class: pjState.statesDrawerOpen ? "primary" : "",
+        "aria-expanded": pjState.statesDrawerOpen ? "true" : "false",
+        "aria-pressed": pjState.statesDrawerOpen,
+        text: "+ États & Séquelles (" + activeStatesCount + " actifs)",
+        onclick: () => { pjState.statesDrawerOpen = !pjState.statesDrawerOpen; render(); }
+      })
     ];
+    for (const st of activeStateObjs) {
+      tacticalBarItems.push(el("span", { class: "pill pill-off", title: st.effect }, [
+        st.label + " ",
+        el("button", { type: "button", text: "×", onclick: () => updateActivePj(p => { p.live.tacticalStates = p.live.tacticalStates.filter(x => x !== st.id); }) })
+      ]));
+    }
+    if (lv.sequelae.length > 0) {
+      tacticalBarItems.push(el("span", { class: "pill pill-gold", text: lv.sequelae.length + " séquelle" + (lv.sequelae.length > 1 ? "s" : "") }));
+    }
+
+    const cockpitRight = el("div", { class: "pj-cockpit-right" }, [
+      el("div", { class: "pj-cockpit-top" }, [
+        el("div", { class: "pj-cockpit-id" }, [
+          el("div", { class: "eyebrow", text: "FICHE PJ INTERACTIVE · V.8.1" }),
+          el("h2", { text: ch.name }),
+          el("div", { class: "pj-cockpit-sub", text: [ch.raceName, ch.className, ch.pathName].filter(Boolean).join(" · ") }),
+          el("div", { class: "pill-row" }, [
+            el("span", { class: "pill pill-gold", text: "Niv. " + lv.level }),
+            el("span", { class: "pill pill-ether", text: lv.karats + " Ꝅ" }),
+            lv.roleTag ? el("span", { class: "pill pill-steel", text: lv.roleTag }) : null
+          ])
+        ]),
+        el("div", { class: "row" }, [
+          el("button", { type: "button", text: "← Mes PJ", onclick: () => { pjState.mode = "list"; pjState.feedback = ""; render(); } }),
+          el("span", { class: "pj-saved-badge", text: "Enregistré localement" }),
+          el("button", { type: "button", class: "primary", text: "Exporter .cyrkiel-pj.json", onclick: () => {
+            downloadJsonFile(safeSlugFile(ch.name) + ".cyrkiel-pj.json", toExportBundle(rec));
+            pjState.feedback = "Fiche exportée au format cyrkiel-pj-v8 !";
+            render();
+          } })
+        ])
+      ]),
+      el("div", { class: "pj-cockpit-vitality" }, [
+        el("div", { class: "pj-vitality-head" }, [
+          el("span", { class: "eyebrow", text: "VITALITÉ & PROTECTIONS" }),
+          el("div", { class: "row" }, [
+            el("button", { type: "button", text: "Restaurer Chair", onclick: () => updateActivePj(p => { p.live.chairCurrent = p.live.chairMax; }) }),
+            el("button", { type: "button", text: "Restaurer Protections", onclick: () => updateActivePj(p => { p.live.armorCurrent = p.live.armorMax; p.live.shieldCurrent = p.live.shieldMax; }) }),
+            el("button", { type: "button", class: "primary", text: "Repos complet", onclick: () => updateActivePj(p => {
+              p.live.chairCurrent = p.live.chairMax;
+              p.live.armorCurrent = p.live.armorMax;
+              p.live.shieldCurrent = p.live.shieldMax;
+              p.live.seriousWound = false;
+              p.live.tacticalStates = [];
+              p.live.abilityUses = {};
+              p.live.classResourceCurrent = 0;
+              if (p.live.companion && p.live.companion.enabled) {
+                p.live.companion.chairCurrent = p.live.companion.chairMax;
+                p.live.companion.armorCurrent = p.live.companion.armorMax;
+                p.live.companion.shieldCurrent = p.live.companion.shieldMax;
+              }
+            }) })
+          ])
+        ]),
+        lv.chairCurrent <= 0
+          ? el("div", { class: "pj-alert-danger", role: "alert" }, [
+              el("strong", { text: "AGONIE (3 rounds avant expiration) — Relevage strict V.8.1" }),
+              el("span", { text: "Aucun relevage gratuit en Action Tech générique : utilisez un Injecteur « Cautère-Noir » ou une compétence de soin/relevage dédiée (repart à 2 Chair + Blessure grave −10 AGI)." }),
+              el("div", { class: "row" }, [
+                el("button", { type: "button", text: "Relever d’Agonie (2 Chair + Blessure grave)", onclick: () => updateActivePj(p => { p.live.chairCurrent = Math.min(p.live.chairMax, 2); p.live.seriousWound = true; }) })
+              ])
+            ])
+          : null,
+        gaugesGrid
+      ]),
+      el("div", { class: "pj-cockpit-tactical" }, tacticalBarItems)
+    ]);
 
     container.appendChild(el("div", { class: "card" }, [
-      el("div", { class: "pj-sheet-hero" }, [
+      el("div", { class: "pj-cockpit" }, [
         el("div", { class: "pj-portrait-wrap" }, [
           portrait
             ? el("img", { class: "pj-portrait-1x1 zoomable-img", src: portrait, alt: ch.name, title: "Cliquer pour agrandir", onclick: () => openLightbox && openLightbox(portrait, ch.name) })
             : el("div", { class: "pj-portrait-placeholder", text: (ch.name || "?").slice(0, 1).toUpperCase() }),
           el("div", { class: "pj-portrait-actions" }, portraitActions)
         ]),
-        el("div", { class: "pj-sheet-hero-info" }, [
-          el("div", { class: "eyebrow", text: "FICHE PJ INTERACTIVE · V.8.1" }),
-          el("h2", { text: ch.name }),
-          el("div", { class: "pj-sheet-hero-sub", text: [ch.raceName, ch.className, ch.pathName].filter(Boolean).join(" · ") }),
-          el("div", { class: "pill-row" }, heroStats),
-          ch.identityNote && String(ch.identityNote).trim()
-            ? el("p", { class: "pj-sheet-hero-note", text: String(ch.identityNote).trim() })
-            : null,
-          el("div", { class: "pj-sheet-hero-actions" }, [
-            el("button", { type: "button", text: "← Mes PJ", onclick: () => { pjState.mode = "list"; pjState.feedback = ""; render(); } }),
-            el("span", { class: "pj-saved-badge", text: "Enregistré localement" }),
-            el("button", { type: "button", class: "primary", text: "Exporter .cyrkiel-pj.json", onclick: () => {
-              downloadJsonFile(safeSlugFile(ch.name) + ".cyrkiel-pj.json", toExportBundle(rec));
-              pjState.feedback = "Fiche exportée au format cyrkiel-pj-v8 !";
-              render();
-            } })
-          ])
-        ])
+        cockpitRight
       ]),
       pjState.feedback ? el("div", { class: "pj-alert-ok", role: "status", text: pjState.feedback }) : null,
       pjState.error ? el("div", { class: "pj-alert-danger", role: "alert", text: pjState.error }) : null
     ]));
 
-    // ========== BLOC I : IDENTITÉ, NIVEAU, KARATS, RECHERCHE & SAVOIR-FAIRE ==========
+    // ========== TIROIR ÉTATS TACTIQUES & SÉQUELLES (SOUS LE COCKPIT) ==========
+    function buildSequelaeBox() {
+      const seqSelect = el("select", null, [
+        el("option", { value: "", text: "+ Ajouter une séquelle permanente (1d6 V.8.1)…" }),
+        ...sequelaePresets.map((sq, idx) => el("option", { value: String(idx), text: (idx + 1) + " · " + sq.name + " — " + sq.impact }))
+      ]);
+      seqSelect.addEventListener("change", () => {
+        const sq = sequelaePresets[Number(seqSelect.value)];
+        if (!sq) return;
+        updateActivePj(p => { p.live.sequelae.push({ id: uid("seq"), name: sq.name, impact: sq.impact }); });
+      });
+      return el("div", { class: "v8-ab-row tone-crimson" }, [
+        el("strong", { text: "Séquelles corporelles permanentes (" + lv.sequelae.length + ")" }),
+        lv.sequelae.length
+          ? el("div", { class: "pill-row" }, lv.sequelae.map((sq, idx) =>
+              el("span", { class: "pill pill-off" }, [
+                sq.name + (sq.impact ? " : " + sq.impact : "") + " ",
+                el("button", { type: "button", text: "×", onclick: () => updateActivePj(p => { p.live.sequelae.splice(idx, 1); }) })
+              ])
+            ))
+          : el("small", { class: "muted", text: "Aucune séquelle permanente active." }),
+        seqSelect
+      ]);
+    }
+
+    if (pjState.statesDrawerOpen) {
+      const grpToneMap = {
+        vulnerabilites: "tone-crimson",
+        mobilite: "tone-steel",
+        controle: "tone-amethyst",
+        piliers: "tone-ether"
+      };
+      const statesGrid = el("div", { class: "pj-states-grid-2x2" });
+      for (const grp of tacticalStateGroups) {
+        const gStates = tacticalStates.filter(s => s.group === grp.id);
+        statesGrid.appendChild(el("div", { class: "pj-state-group " + (grpToneMap[grp.id] || "tone-amethyst") }, [
+          el("span", { class: "eyebrow", text: grp.label }),
+          el("div", { class: "pill-row" }, gStates.map(st => {
+            const on = lv.tacticalStates.includes(st.id);
+            return el("button", {
+              type: "button",
+              class: on ? "pj-state-btn pj-state-btn-on" : "pj-state-btn",
+              title: st.effect,
+              "aria-pressed": on,
+              text: st.label,
+              onclick: () => updateActivePj(p => {
+                if (p.live.tacticalStates.includes(st.id)) p.live.tacticalStates = p.live.tacticalStates.filter(x => x !== st.id);
+                else p.live.tacticalStates.push(st.id);
+              })
+            });
+          }))
+        ]));
+      }
+      container.appendChild(el("section", { class: "pj-states-drawer", "aria-label": "Palette des États Tactiques et Séquelles" }, [
+        el("div", { class: "pj-header-bar" }, [
+          el("strong", { text: "États Tactiques V.8.1 (14 + 2) & Séquelles" }),
+          el("button", { type: "button", text: "Fermer le tiroir ×", onclick: () => { pjState.statesDrawerOpen = false; render(); } })
+        ]),
+        statesGrid,
+        buildSequelaeBox()
+      ]));
+    }
+
+    // ========== BARRE DES 4 SOUS-ONGLETS DE LA FICHE PJ ==========
+    const sheetTabsDef = [
+      ["combat", "Combat & Jets"],
+      ["arsenal", "Arsenal & Sac"],
+      ["powers", "Pouvoirs & Tempo"],
+      ["identity", "Identité & Notes"]
+    ];
+    if (!sheetTabsDef.some(([k]) => k === pjState.sheetTab)) pjState.sheetTab = "combat";
+    container.appendChild(el("nav", { class: "pj-sheet-tabs", role: "tablist", "aria-label": "Sections de la fiche PJ" },
+      sheetTabsDef.map(([id, lbl]) => el("button", {
+        type: "button",
+        role: "tab",
+        "aria-selected": pjState.sheetTab === id,
+        text: lbl,
+        onclick: () => { pjState.sheetTab = id; render(); }
+      }))
+    ));
+
+    // ========== SOUS-ONGLET 1 : COMBAT & JETS (2 COLONNES) ==========
+    if (pjState.sheetTab === "combat") {
+      const attrTotalSum = lv.attributes.reduce((s, a) => s + (Number(a.base) || 0) + (Number(a.bonus) || 0), 0);
+      const capLvl = levelCapFor(lv.level);
+
+      const leftCol = el("section", { class: "pj-block" });
+      leftCol.appendChild(el("div", { class: "pj-block-head" }, [
+        el("h3", { text: "Caractéristiques & Lanceur d100" }),
+        el("span", { class: "pill pill-gold", text: "Total : " + attrTotalSum + " pts · Plafond Niv. " + lv.level + " : " + capLvl })
+      ]));
+      const rb = renderRollBanner();
+      if (rb) leftCol.appendChild(rb);
+
+      const attrTable = el("table", { class: "v8-table pj-attr-table" }, [
+        el("thead", null, el("tr", null, [
+          el("th", { text: "Carac." }),
+          el("th", { text: "Base" }),
+          el("th", { text: "Bonus" }),
+          el("th", { text: "Total" }),
+          el("th", { text: "Crit / Rasant" }),
+          el("th", { text: "Jet" })
+        ])),
+        el("tbody", null, ATTRS_META.map(meta => {
+          const a = lv.attributes.find(x => x.code === meta.code) || { code: meta.code, base: 45, bonus: 0 };
+          const woundPen = meta.code === "AGI" && lv.seriousWound ? -10 : 0;
+          const tot = Math.max(0, (Number(a.base) || 0) + (Number(a.bonus) || 0) + woundPen);
+          return el("tr", null, [
+            el("td", null, [el("strong", { text: meta.code }), el("small", { class: "muted", text: " " + meta.name })]),
+            el("td", null, el("input", { type: "number", min: "1", max: "100", value: String(a.base), onchange: (e) => updateActivePj(p => {
+              const it = p.live.attributes.find(x => x.code === meta.code);
+              if (it) it.base = clampInt(e.target.value, 1, 100, it.base);
+            }) })),
+            el("td", null, el("input", { type: "number", min: "-50", max: "50", value: String(a.bonus), onchange: (e) => updateActivePj(p => {
+              const it = p.live.attributes.find(x => x.code === meta.code);
+              if (it) it.bonus = clampInt(e.target.value, -50, 50, it.bonus);
+            }) })),
+            el("td", null, el("strong", { text: String(tot) + (woundPen ? " (−10)" : "") })),
+            el("td", { text: "≤ " + Math.floor(tot / 4) + " · " + (tot + 1) + "–" + Math.min(95, tot + 10) }),
+            el("td", null, el("button", { type: "button", class: "primary", text: "Lancer", onclick: () => rollD100(meta.code + " (" + meta.name + ")", tot, false) }))
+          ]);
+        }))
+      ]);
+      leftCol.appendChild(el("div", { class: "v8-table-wrap" }, attrTable));
+      leftCol.appendChild(el("div", { class: "v8-box tone-ether" }, [
+        el("small", { text: "Rappels V.8.1 : Garde défensive (1 Tech) = +1 Réaction bonus OU −1 cran jusqu’au prochain tour · Meute : +1 cran max au Tier 1 (+2 aux Tiers 2–4), 0 malus défensif · Compétences Réac : uniquement en interruption sur assaut subi." })
+      ]));
+
+      const rightCol = el("div", { class: "pj-col-stack" });
+      const defBlock = el("section", { class: "pj-block" });
+      defBlock.appendChild(el("div", { class: "pj-block-head" }, [
+        el("h3", { text: "5 Défenses Dynamiques V.8.1" }),
+        el("span", { class: "pill pill-steel", text: "1 Réaction · 1d100" })
+      ]));
+      const defList = el("div", { class: "pj-col-stack" }, dynamicDefenses.map((def, di) => {
+        const a = lv.attributes.find(x => x.code === def.code) || { base: 45, bonus: 0 };
+        const woundPen = def.code === "AGI" && lv.seriousWound ? -10 : 0;
+        const tot = Math.max(0, (Number(a.base) || 0) + (Number(a.bonus) || 0) + woundPen);
+        const defTone = di % 2 === 0 ? "tone-steel" : "tone-ether";
+        return el("div", { class: "v8-ab-row " + defTone }, [
+          el("div", { class: "pj-header-bar" }, [
+            el("strong", { text: def.name + " (" + def.code + " " + tot + ")" }),
+            el("button", { type: "button", text: "Lancer", onclick: () => rollD100("Défense : " + def.name, tot, true) })
+          ]),
+          el("small", { class: "muted", text: def.condition }),
+          el("small", { text: def.effect })
+        ]);
+      }));
+      defBlock.appendChild(defList);
+      rightCol.appendChild(defBlock);
+
+      if (isBelluaire(ch.pathName) || (lv.companion && lv.companion.enabled)) {
+        const bst = beastStats(lv.level, lv.attributes);
+        const comp = lv.companion && lv.companion.enabled
+          ? lv.companion
+          : { enabled: true, name: "Bête Catalyseur", chairCurrent: bst.chairMax, chairMax: bst.chairMax, armorCurrent: bst.armorMax, armorMax: bst.armorMax, shieldCurrent: 0, shieldMax: 0, deployed: true, notes: "" };
+        const compBox = el("section", { class: "pj-block tone-gold" });
+        compBox.appendChild(el("div", { class: "pj-block-head" }, [
+          el("div", null, [
+            el("div", { class: "eyebrow", text: "COMPAGNON · BÊTE CATALYSEUR" }),
+            el("strong", { text: comp.name + " · Attaque " + bst.attackCode + " " + bst.attackScore + " · Dépl " + bst.movement })
+          ]),
+          el("div", { class: "row" }, [
+            el("button", { type: "button", "aria-pressed": comp.deployed, text: comp.deployed ? "Sur le terrain" : "Hors combat", onclick: () => updateActivePj(p => {
+              if (!p.live.companion || !p.live.companion.enabled) p.live.companion = Object.assign({}, comp);
+              p.live.companion.deployed = !p.live.companion.deployed;
+            }) }),
+            el("button", { type: "button", text: "Rappeler (2 Chair)", onclick: () => updateActivePj(p => {
+              if (!p.live.companion || !p.live.companion.enabled) p.live.companion = Object.assign({}, comp);
+              p.live.companion.chairCurrent = Math.min(bst.chairMax, 2);
+              p.live.companion.deployed = true;
+            }) }),
+            el("button", { type: "button", text: "Repos", onclick: () => updateActivePj(p => {
+              p.live.companion = Object.assign({}, comp, { enabled: true, chairMax: bst.chairMax, chairCurrent: bst.chairMax, armorMax: bst.armorMax, armorCurrent: bst.armorMax, shieldCurrent: comp.shieldMax || 0 });
+            }) })
+          ])
+        ]));
+        compBox.appendChild(renderNotchGauge("Chair Bête", Math.min(comp.chairCurrent, bst.chairMax), bst.chairMax, "pj-notch-chair-on",
+          v => updateActivePj(p => {
+            if (!p.live.companion || !p.live.companion.enabled) p.live.companion = Object.assign({}, comp);
+            p.live.companion.chairMax = bst.chairMax;
+            p.live.companion.chairCurrent = v;
+          }), null, bst.chairMax, "tone-crimson"));
+        compBox.appendChild(renderNotchGauge("Blindage Bête", Math.min(comp.armorCurrent, bst.armorMax), bst.armorMax, "pj-notch-armor-on",
+          v => updateActivePj(p => {
+            if (!p.live.companion || !p.live.companion.enabled) p.live.companion = Object.assign({}, comp);
+            p.live.companion.armorMax = bst.armorMax;
+            p.live.companion.armorCurrent = v;
+          }), null, bst.armorMax, "tone-steel"));
+        rightCol.appendChild(compBox);
+      }
+
+      container.appendChild(el("div", { class: "pj-grid-combat" }, [leftCol, rightCol]));
+      return container;
+    }
+
+    // ========== SOUS-ONGLET 2 : ARSENAL & SAC (2 ZONES EN 2 COLONNES) ==========
+    if (pjState.sheetTab === "arsenal") {
+      const weaponsSection = el("section", { class: "pj-block" });
+      weaponsSection.appendChild(el("div", { class: "pj-block-head" }, [
+        el("h3", { text: "Armes équipées V.8.1 (" + lv.weapons.length + ")" }),
+        el("span", { class: "pill pill-off", text: "Changement d’arme gratuit 1/tour" })
+      ]));
+      const rb = renderRollBanner();
+      if (rb) weaponsSection.appendChild(rb);
+
+      const weaponsGrid = el("div", { class: "pj-grid-2col" });
+      for (let wi = 0; wi < lv.weapons.length; wi++) {
+        const w = lv.weapons[wi];
+        const qd = qualityDef(w.quality);
+        const wTone = w.etherTag ? "tone-ether" : "tone-crimson";
+        const wCard = el("div", { class: "pj-weapon-card " + wTone });
+        const qSel = el("select", { onchange: (e) => updateActivePj(p => { p.live.weapons[wi].quality = e.target.value; }) },
+          weaponQualities.map(q => {
+            const o = el("option", { value: q.id, text: q.label + " (" + q.weaponSummary + ")" });
+            if (q.id === w.quality) o.selected = true;
+            return o;
+          })
+        );
+        wCard.appendChild(el("div", { class: "pj-header-bar" }, [
+          el("div", { class: "pill-row" }, [
+            el("strong", { text: w.name }),
+            el("span", { class: "pill", text: w.handling }),
+            w.etherTag ? el("span", { class: "pill pill-ether", text: w.etherTag }) : null
+          ]),
+          el("div", { class: "row" }, [
+            qSel,
+            el("button", { type: "button", class: "pj-danger-btn", text: "Retirer", onclick: () => updateActivePj(p => { p.live.weapons.splice(wi, 1); }) })
+          ])
+        ]));
+        for (const m of (w.modes || [])) {
+          const effDmg = (Number(m.baseDamage) || 0) + (qd.bonus || 0);
+          const charCode = ATTRS_META.find(a => norm(m.characteristic).includes(norm(a.code)));
+          const score = charCode ? (() => {
+            const at = lv.attributes.find(x => x.code === charCode.code);
+            return at ? Math.max(0, (Number(at.base) || 0) + (Number(at.bonus) || 0)) : 45;
+          })() : 45;
+          const propList = describeProps(m.properties);
+          wCard.appendChild(el("div", { class: "pj-mode-box" }, [
+            el("div", { class: "pj-header-bar" }, [
+              el("strong", { text: m.name + " · " + m.characteristic + " · " + m.range + " · " + effDmg + " crans" }),
+              el("button", { type: "button", class: "primary", text: "Lancer d100 (" + score + ")", onclick: () => rollD100(w.name + " — " + m.name, score, false) })
+            ]),
+            propList.length ? el("div", { class: "pill-row" }, propList.map(pr => el("span", { class: "pill", title: pr.effect, text: pr.name + (pr.effect ? " : " + pr.effect : "") }))) : null
+          ]));
+        }
+        weaponsGrid.appendChild(wCard);
+      }
+      weaponsSection.appendChild(weaponsGrid);
+
+      const addWpnSel = el("select", null, [
+        el("option", { value: "", text: "+ Ajouter une arme depuis l’Arsenal V.8.1 (20)…" }),
+        ...weaponsCat.map(w => el("option", { value: w.id, text: w.name + " (" + ((w.content && w.content.handling) || "1M") + ")" }))
+      ]);
+      addWpnSel.addEventListener("change", () => {
+        const picked = weaponsCat.find(w => w.id === addWpnSel.value);
+        if (!picked) return;
+        updateActivePj(p => { p.live.weapons.push(buildWeaponFromCatalog(picked, "serie")); });
+      });
+      weaponsSection.appendChild(el("div", { class: "row" }, [
+        addWpnSel,
+        el("button", { type: "button", text: "+ Arme libre", onclick: () => updateActivePj(p => {
+          p.live.weapons.push({ id: uid("wpn"), name: "Arme personnalisée", handling: "1M", quality: "serie", etherTag: "", modes: [{ name: "Standard", characteristic: "VIG", range: "Contact", baseDamage: 2, damageText: "2 crans", properties: "" }], notes: "" });
+        }) })
+      ]));
+      container.appendChild(weaponsSection);
+
+      // Bas de l'onglet Arsenal : Protections (gauche) + Ceinturon & Inventaire (droite)
+      const protSection = el("section", { class: "pj-block tone-steel" });
+      protSection.appendChild(el("div", { class: "pj-block-head" }, [
+        el("h3", { text: "Protections corporelles V.8.1" }),
+        el("span", { class: "pill pill-steel", text: "Bld " + lv.armorMax + " · Bouc " + lv.shieldMax + " (cap 3)" })
+      ]));
+      const applyProtChange = (patch) => updateActivePj(p => {
+        const merged = Object.assign({}, p.live.protections, patch);
+        const res = recomputeProtections(merged);
+        p.live.protections = res.protections;
+        p.live.armorMax = res.armorMax;
+        p.live.armorCurrent = Math.min(res.armorMax, p.live.armorCurrent === 0 ? res.armorMax : p.live.armorCurrent);
+        p.live.shieldMax = res.shieldMax;
+        p.live.shieldCurrent = Math.min(res.shieldMax, p.live.shieldCurrent === 0 ? res.shieldMax : p.live.shieldCurrent);
+      });
+      protSection.appendChild(el("div", { class: "pj-field-grid" }, [
+        el("label", { class: "pj-field" }, [
+          el("span", { text: "Armure V.8.1" }),
+          el("select", { onchange: (e) => applyProtChange({ armorName: e.target.value }) }, [
+            el("option", { value: "", text: "Sans armure (0 Blindage)" }),
+            ...armorsCat.map(a => {
+              const o = el("option", { value: a.name, text: a.name + " (" + ((a.content && a.content.protection) || "1 Bld") + ")" });
+              if (norm(a.name) === norm(lv.protections.armorName)) o.selected = true;
+              return o;
+            })
+          ])
+        ]),
+        el("label", { class: "pj-field" }, [
+          el("span", { text: "Facture Armure" }),
+          el("select", { onchange: (e) => applyProtChange({ armorQuality: e.target.value }) },
+            weaponQualities.map(q => {
+              const o = el("option", { value: q.id, text: q.label + " (" + q.armorSummary + ")" });
+              if (q.id === (lv.protections.armorQuality || "serie")) o.selected = true;
+              return o;
+            })
+          )
+        ]),
+        el("label", { class: "pj-field" }, [
+          el("span", { text: "Bouclier V.8.1 (cap 3 crans)" }),
+          el("select", { onchange: (e) => applyProtChange({ shieldName: e.target.value }) }, [
+            el("option", { value: "", text: "Aucun bouclier" }),
+            ...shieldsCat.map(s => {
+              const o = el("option", { value: s.name, text: s.name + " (" + ((s.content && s.content.protection) || "+1 Bouc") + ")" });
+              if (norm(s.name) === norm(lv.protections.shieldName)) o.selected = true;
+              return o;
+            })
+          ])
+        ]),
+        el("label", { class: "pj-field" }, [
+          el("span", { text: "Facture Bouclier" }),
+          el("select", { onchange: (e) => applyProtChange({ shieldQuality: e.target.value }) },
+            weaponQualities.map(q => {
+              const o = el("option", { value: q.id, text: q.label + " (" + q.shieldSummary + ")" });
+              if (q.id === (lv.protections.shieldQuality || "serie")) o.selected = true;
+              return o;
+            })
+          )
+        ])
+      ]));
+      if (lv.protections.armorRule || lv.protections.shieldRule) {
+        protSection.appendChild(el("div", { class: "v8-box tone-steel" }, [
+          lv.protections.armorRule ? el("small", { text: "Armure : " + lv.protections.armorRule }) : null,
+          lv.protections.shieldRule ? el("small", { text: "Bouclier : " + lv.protections.shieldRule }) : null
+        ]));
+      }
+
+      const beltSection = el("section", { class: "pj-block tone-ether" });
+      const totalDoses = lv.consumables.reduce((s, c) => s + (Number(c.doses) || 0), 0);
+      const pCap = pouchCapV8(lv.protections, ch.pathName, lv.level);
+      beltSection.appendChild(el("div", { class: "pj-block-head" }, [
+        el("h3", { text: "Ceinturon tactique (" + totalDoses + " / " + pCap + " poches)" }),
+        totalDoses > pCap ? el("span", { class: "pill pill-off", text: "Surplus (> " + pCap + ")" }) : el("span", { class: "pill pill-ether", text: "5 familles V.8.1" })
+      ]));
+      for (let ci = 0; ci < lv.consumables.length; ci++) {
+        const c = lv.consumables[ci];
+        const cFam = resolveConsumableFamily(c.name);
+        const cTone = consumableToneClass(cFam);
+        beltSection.appendChild(el("div", { class: "v8-ab-row " + cTone }, [
+          el("div", { class: "pj-header-bar" }, [
+            el("div", { class: "pill-row" }, [
+              el("strong", { text: c.name + " (" + c.doses + " / " + c.maxDoses + ")" }),
+              cFam ? el("span", { class: "pill", text: cFam }) : null
+            ]),
+            el("div", { class: "row" }, [
+              el("button", { type: "button", disabled: c.doses <= 0, text: "Utiliser (−1)", onclick: () => updateActivePj(p => { p.live.consumables[ci].doses = Math.max(0, p.live.consumables[ci].doses - 1); }) }),
+              el("button", { type: "button", text: "+1", onclick: () => updateActivePj(p => { p.live.consumables[ci].doses += 1; p.live.consumables[ci].maxDoses = Math.max(p.live.consumables[ci].maxDoses, p.live.consumables[ci].doses); }) }),
+              el("button", { type: "button", class: "pj-danger-btn", text: "×", onclick: () => updateActivePj(p => { p.live.consumables.splice(ci, 1); }) })
+            ])
+          ]),
+          c.effect ? el("small", { class: "muted", text: c.effect }) : null
+        ]));
+      }
+      const addConsSel = el("select", null, [
+        el("option", { value: "", text: "+ Ajouter un consommable V.8.1 (18)…" }),
+        ...CONS_FAMILIES.flatMap(fam => {
+          const items = consumablesCat.filter(c => norm(c.content && c.content.category) === norm(fam));
+          return items.map(c => el("option", { value: c.id, text: "[" + fam + "] " + c.name }));
+        })
+      ]);
+      addConsSel.addEventListener("change", () => {
+        const picked = consumablesCat.find(c => c.id === addConsSel.value);
+        if (!picked) return;
+        updateActivePj(p => { p.live.consumables.push(buildConsumableFromCatalog(picked, 1)); });
+      });
+      beltSection.appendChild(addConsSel);
+      beltSection.appendChild(el("label", { class: "pj-field" }, [
+        el("span", { text: "Notes d’inventaire & matériel" }),
+        el("textarea", { value: lv.inventoryNotes || "", onchange: (e) => updateActivePj(p => { p.live.inventoryNotes = e.target.value; }) })
+      ]));
+
+      container.appendChild(el("div", { class: "pj-grid-2col" }, [protSection, beltSection]));
+      return container;
+    }
+
+    // ========== SOUS-ONGLET 3 : POUVOIRS & TEMPO (GRILLE 2 COLONNES COLORÉE) ==========
+    if (pjState.sheetTab === "powers") {
+      const powersBlock = el("section", { class: "pj-block" });
+      powersBlock.appendChild(el("div", { class: "pj-block-head" }, [
+        el("h3", { text: "Pouvoirs V.8.1, Recharges & Tempo" }),
+        el("div", { class: "row" }, [
+          el("button", { type: "button", "aria-pressed": pjState.powerFilter === "unlocked", text: "Débloquées (Niv. ≤ " + lv.level + ")", onclick: () => { pjState.powerFilter = "unlocked"; render(); } }),
+          el("button", { type: "button", "aria-pressed": pjState.powerFilter === "all", text: "Toutes", onclick: () => { pjState.powerFilter = "all"; render(); } }),
+          el("button", { type: "button", text: "Tour suivant", onclick: () => updateActivePj(p => {
+            const nextUses = {};
+            for (const [k, v] of Object.entries(p.live.abilityUses || {})) {
+              if (v && typeof v === "object" && v.kind === "rounds" && v.remainingRounds > 0) {
+                const rem = Math.max(0, v.remainingRounds - 1);
+                if (rem > 0) nextUses[k] = Object.assign({}, v, { remainingRounds: rem, spent: true });
+              } else if (v && (v === true || v.spent)) {
+                nextUses[k] = v;
+              }
+            }
+            p.live.abilityUses = nextUses;
+          }) }),
+          el("button", { type: "button", class: "primary", text: "Nouveau combat", onclick: () => updateActivePj(p => {
+            p.live.abilityUses = {};
+            p.live.shieldCurrent = p.live.shieldMax;
+            p.live.classResourceCurrent = 0;
+            if (p.live.companion && p.live.companion.enabled) {
+              p.live.companion.chairCurrent = p.live.companion.chairMax;
+              p.live.companion.armorCurrent = p.live.companion.armorMax;
+              p.live.companion.shieldCurrent = p.live.companion.shieldMax;
+            }
+          }) })
+        ])
+      ]));
+
+      function renderUseButton(key, det) {
+        if (det.kind === "passive") return el("span", { class: "pill pill-passive", text: "Passif ★" });
+        const entry = normalizeUseEntry(lv.abilityUses[key], det);
+        if (entry.spent) {
+          const lbl = entry.kind === "rounds" && entry.remainingRounds > 0
+            ? ("Rech. " + entry.remainingRounds + "t (Réinit.)")
+            : "Utilisée (Réinit.)";
+          return el("button", { type: "button", text: lbl, onclick: () => updateActivePj(p => { delete p.live.abilityUses[key]; }) });
+        }
+        return el("button", { type: "button", class: "primary", text: "Utiliser (" + det.label + ")", onclick: () => updateActivePj(p => {
+          p.live.abilityUses[key] = { kind: det.kind, maxRounds: det.rounds, remainingRounds: det.kind === "rounds" ? det.rounds : 0, spent: true };
+        }) });
+      }
+
+      const powersGrid = el("div", { class: "pj-grid-2col" });
+      if (cc.identityMechanicName) {
+        powersGrid.appendChild(el("div", { class: "pj-power-card tone-gold" }, [
+          el("div", { class: "pj-ability-head" }, [
+            el("span", { class: "eyebrow", text: "★ MÉCANIQUE IDENTITAIRE (PASSIF)" }),
+            cc.identityMechanicEtherTag ? el("span", { class: "pill pill-ether", text: String(cc.identityMechanicEtherTag) }) : el("span", { class: "pill pill-gold", text: "Passif" })
+          ]),
+          el("strong", { class: "power-title", text: String(cc.identityMechanicName) }),
+          cc.identityMechanicDescription ? renderMarkdown(String(cc.identityMechanicDescription)) : null
+        ]));
+      }
+      if (raceObj && raceObj.trait) {
+        powersGrid.appendChild(el("div", { class: "pj-power-card tone-gold" }, [
+          el("div", { class: "pj-ability-head" }, [
+            el("span", { class: "eyebrow", text: "★ ATOUT PHYSIOLOGIQUE · " + raceObj.name }),
+            el("span", { class: "pill pill-gold", text: "Passif ★" })
+          ]),
+          renderNamedPowerText(raceObj.trait)
+        ]));
+      }
+      if (raceObj && raceObj.awakening) {
+        const awDet = detectCooldown(raceObj.awakening, false, true, raceObj.awakeningRecharge || "1/combat");
+        const awSpent = normalizeUseEntry(lv.abilityUses.awakening, awDet).spent;
+        powersGrid.appendChild(el("div", { class: "pj-power-card tone-ether" + (awSpent ? " pj-power-spent" : "") }, [
+          el("div", { class: "pj-ability-head" }, [
+            el("span", { class: "eyebrow", text: "⚡ ÉVEIL RACIAL (1/COMBAT) · " + raceObj.name }),
+            renderUseButton("awakening", awDet)
+          ]),
+          renderNamedPowerText(raceObj.awakening)
+        ]));
+      }
+      const sigLink = classObj && (classObj.links || []).find(l => l.role === "signature");
+      if (sigLink) {
+        const sc = sigLink.targetContent || {};
+        const sigDet = detectCooldown(sc.description || "", false, false, sc.recharge);
+        const sigSpent = normalizeUseEntry(lv.abilityUses.signature, sigDet).spent;
+        const sigMeta = [sc.actionCost, sc.etherTag, sc.range].filter(Boolean).join(" · ");
+        powersGrid.appendChild(el("div", { class: "pj-power-card tone-ether" + (sigSpent ? " pj-power-spent" : "") }, [
+          el("div", { class: "pj-ability-head" }, [
+            el("span", { class: "pj-ability-title", text: "◈ Signature · " + (sigLink.targetName || "") }),
+            renderUseButton("signature", sigDet)
+          ]),
+          sigMeta ? el("div", { class: "pj-ability-meta", text: sigMeta }) : null,
+          sc.description ? renderMarkdown(String(sc.description)) : null
+        ]));
+      }
+
+      const pathAbs = sortPathAbilities(pathObj && pathObj.links);
+      const visibleAbs = pathAbs.filter(ab => pjState.powerFilter === "all" || (ab.level || 1) <= lv.level);
+      for (let idx = 0; idx < visibleAbs.length; idx++) {
+        const ab = visibleAbs[idx];
+        const ac = ab.targetContent || {};
+        const isPas = isPassiveAbility(ac);
+        const det = detectCooldown(ac.description || "", isPas, false, ac.recharge);
+        const abKey = "path:" + (ab.level || "x") + ":" + (ab.targetName || "") + ":" + idx;
+        const spent = !isPas && normalizeUseEntry(lv.abilityUses[abKey], det).spent;
+        const lvlPrefix = ab.level ? (isPas ? "★" + ab.level : "N" + ab.level) : "—";
+        const toneCls = abilityToneClass(ac.actionCost, isPas);
+        const metaText = [
+          isPas ? "Passif ★" : String(ac.actionCost || "Actif"),
+          ac.etherTag ? String(ac.etherTag) : "",
+          ac.range ? String(ac.range) : "",
+          ac.recharge ? ("Rech. " + ac.recharge) : ""
+        ].filter(Boolean).join(" · ");
+        powersGrid.appendChild(el("div", { class: "pj-power-card " + toneCls + (spent ? " pj-power-spent" : "") }, [
+          el("div", { class: "pj-ability-head" }, [
+            el("span", { class: "pj-ability-title", text: lvlPrefix + " · " + (ab.targetName || "") }),
+            renderUseButton(abKey, det)
+          ]),
+          el("div", { class: "pj-ability-meta", text: metaText }),
+          ac.description ? renderMarkdown(String(ac.description)) : null
+        ]));
+      }
+
+      powersBlock.appendChild(powersGrid);
+      container.appendChild(powersBlock);
+      return container;
+    }
+
+    // ========== SOUS-ONGLET 4 : IDENTITÉ & NOTES (2 COLONNES + SAVOIR-FAIRE COMPLETS) ==========
     const startChair = clampInt(cc.startingChair, 4, 12, 5);
     const expChair = expectedChairV8(startChair, lv.level);
     const skillCapHint = lv.level >= 5 ? 3 : 2;
-    const bloc1 = el("section", { class: "pj-block" });
-    bloc1.appendChild(el("div", { class: "pj-block-head" }, [
-      el("h3", { text: "Bloc I — Identité, Niveau, Karats & Savoir-faire" }),
-      el("span", { class: "pill", text: "Niv. " + lv.level + " · Plafond carac " + levelCapFor(lv.level) })
+
+    const idLeft = el("section", { class: "pj-block" });
+    idLeft.appendChild(el("div", { class: "pj-block-head" }, [
+      el("h3", { text: "Paramètres, Niveau, Karats & Séquelles" }),
+      el("span", { class: "pill pill-gold", text: "Niv. " + lv.level + " · Plafond " + levelCapFor(lv.level) })
     ]));
-    bloc1.appendChild(el("div", { class: "pj-field-grid" }, [
+    idLeft.appendChild(el("div", { class: "pj-field-grid" }, [
       el("div", { class: "pj-field" }, [
         el("span", { text: "Niveau (1–10)" }),
         el("div", { class: "pj-inline-stepper" }, [
@@ -1717,22 +2437,45 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     ]));
 
     if (lv.chairMax < expChair) {
-      bloc1.appendChild(el("div", { class: "pj-alert-warn" }, [
+      idLeft.appendChild(el("div", { class: "pj-alert-warn" }, [
         el("span", { text: "Palier de Chair V.8.1 (+1 au Niv. 3 et +1 au Niv. 7) : votre Chair max attendue est de " + expChair + " crans. " }),
         el("button", { type: "button", text: "Appliquer Chair max = " + expChair, onclick: () => updateActivePj(p => { p.live.chairMax = expChair; p.live.chairCurrent = Math.min(expChair, p.live.chairCurrent + (expChair - lv.chairMax)); }) })
       ]));
     }
+    idLeft.appendChild(buildSequelaeBox());
+    idLeft.appendChild(el("label", { class: "pj-field" }, [
+      el("span", { text: "Note d’identité / Historique" }),
+      el("textarea", {
+        value: ch.identityNote || "",
+        placeholder: "Origine, serment, cicatrices ou lien d’escouade…",
+        onchange: (e) => updateActivePj(p => { p.character.identityNote = e.target.value; })
+      })
+    ]));
+
+    const idRight = el("section", { class: "pj-block" });
+    idRight.appendChild(el("div", { class: "pj-block-head" }, [
+      el("h3", { text: "Savoir-faire civils (" + lv.skills.length + " / " + skillCapHint + ")" }),
+      el("span", { class: "pill pill-gold", text: "Routine · +20 sous tension" })
+    ]));
     if (lv.level >= 5 && lv.skills.length < 3) {
-      bloc1.appendChild(el("div", { class: "pj-alert-ok", text: "Niveau 5+ atteint : un 3e Savoir-faire civil est débloqué ! Ajoutez-le ci-dessous." }));
+      idRight.appendChild(el("div", { class: "pj-alert-ok", text: "Niveau 5+ atteint : un 3e Savoir-faire civil est débloqué ! Ajoutez-le ci-dessous." }));
     }
 
-    bloc1.appendChild(el("h4", { text: "Savoir-faire civils (" + lv.skills.length + " / " + skillCapHint + ")" }));
-    bloc1.appendChild(el("div", { class: "pill-row" }, lv.skills.map((sk, idx) =>
-      el("span", { class: "pill pill-ether" }, [
-        sk.name + (sk.characteristics ? " (" + sk.characteristics + ")" : "") + " ",
-        el("button", { type: "button", text: "×", onclick: () => updateActivePj(p => { p.live.skills.splice(idx, 1); }) })
-      ])
-    )));
+    const skillsList = el("div", { class: "pj-col-stack" }, lv.skills.map((sk, idx) => {
+      const meta = resolveSkillMeta(sk);
+      return el("div", { class: "pj-skill-full-card tone-gold" }, [
+        el("div", { class: "pj-skill-full-head" }, [
+          el("div", { class: "pill-row" }, [
+            el("strong", { text: sk.name }),
+            meta.chars ? el("span", { class: "pill pill-steel", text: meta.chars }) : null
+          ]),
+          el("button", { type: "button", class: "pj-danger-btn", title: "Retirer ce savoir-faire", text: "×", onclick: () => updateActivePj(p => { p.live.skills.splice(idx, 1); }) })
+        ]),
+        meta.desc ? el("p", { class: "muted", text: meta.desc }) : null
+      ]);
+    }));
+    idRight.appendChild(skillsList);
+
     const availSkills = skillsV8.filter(s => !lv.skills.some(x => norm(x.name) === norm(s.name)));
     if (availSkills.length) {
       const skSelect = el("select", null, [
@@ -1744,533 +2487,18 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
         if (!picked) return;
         updateActivePj(p => { p.live.skills.push({ name: picked.name, characteristics: picked.characteristics, note: picked.description }); });
       });
-      bloc1.appendChild(el("div", { class: "pj-field" }, skSelect));
+      idRight.appendChild(el("div", { class: "pj-field" }, skSelect));
     }
-    container.appendChild(bloc1);
-
-    // ========== BLOC II : VITALITÉ, PROTECTIONS, RESSOURCE, COMPAGNON, SÉQUELLES & ÉTATS ==========
-    const bloc2 = el("section", { class: "pj-block" });
-    bloc2.appendChild(el("div", { class: "pj-block-head" }, [
-      el("h3", { text: "Bloc II — Vitalité, Protections, Ressources & États Tactiques" }),
-      el("div", { class: "row" }, [
-        el("button", { type: "button", text: "Restaurer Chair", onclick: () => updateActivePj(p => { p.live.chairCurrent = p.live.chairMax; }) }),
-        el("button", { type: "button", text: "Restaurer Protections", onclick: () => updateActivePj(p => { p.live.armorCurrent = p.live.armorMax; p.live.shieldCurrent = p.live.shieldMax; }) }),
-        el("button", { type: "button", class: "primary", text: "Repos complet", onclick: () => updateActivePj(p => {
-          p.live.chairCurrent = p.live.chairMax;
-          p.live.armorCurrent = p.live.armorMax;
-          p.live.shieldCurrent = p.live.shieldMax;
-          p.live.seriousWound = false;
-          p.live.tacticalStates = [];
-          p.live.abilityUses = {};
-          p.live.classResourceCurrent = 0;
-          if (p.live.companion && p.live.companion.enabled) {
-            p.live.companion.chairCurrent = p.live.companion.chairMax;
-            p.live.companion.armorCurrent = p.live.companion.armorMax;
-            p.live.companion.shieldCurrent = p.live.companion.shieldMax;
-          }
-        }) })
-      ])
-    ]));
-
-    if (lv.chairCurrent <= 0) {
-      bloc2.appendChild(el("div", { class: "pj-alert-danger", role: "alert" }, [
-        el("strong", { text: "AGONIE (3 rounds avant expiration) — Relevage strict V.8.1" }),
-        el("span", { text: "Aucun relevage gratuit en Action Tech générique : utilisez un Injecteur « Cautère-Noir » ou une compétence de soin/relevage dédiée (repart à 2 Chair + Blessure grave −10 AGI). Défaite en TPK uniquement." }),
-        el("div", { class: "row" }, [
-          el("button", { type: "button", text: "Relever d’Agonie (2 Chair + Blessure grave)", onclick: () => updateActivePj(p => { p.live.chairCurrent = Math.min(p.live.chairMax, 2); p.live.seriousWound = true; }) })
-        ])
-      ]));
-    }
-
-    bloc2.appendChild(renderNotchGauge("Chair biologique", lv.chairCurrent, lv.chairMax, "pj-notch-chair-on",
-      v => updateActivePj(p => { p.live.chairCurrent = v; }),
-      m => updateActivePj(p => { p.live.chairMax = Math.max(1, m); p.live.chairCurrent = Math.min(p.live.chairCurrent, p.live.chairMax); }),
-      20
-    ));
-    bloc2.appendChild(renderNotchGauge("Blindage ablatif", lv.armorCurrent, lv.armorMax, "pj-notch-armor-on",
-      v => updateActivePj(p => { p.live.armorCurrent = v; }),
-      m => updateActivePj(p => { p.live.armorMax = m; p.live.armorCurrent = Math.min(p.live.armorCurrent, m); }),
-      12
-    ));
-    bloc2.appendChild(renderNotchGauge("Bouclier / Égide (max 3 · recharge auto)", lv.shieldCurrent, lv.shieldMax, "pj-notch-shield-on",
-      v => updateActivePj(p => { p.live.shieldCurrent = v; }),
-      m => updateActivePj(p => { p.live.shieldMax = Math.min(3, m); p.live.shieldCurrent = Math.min(p.live.shieldCurrent, p.live.shieldMax); }),
-      3
-    ));
-
-    bloc2.appendChild(el("div", { class: "row" }, [
-      el("button", {
-        type: "button",
-        "aria-pressed": Boolean(lv.seriousWound),
-        text: lv.seriousWound ? "Blessure grave active (−10 AGI)" : "Blessure grave (−10 AGI) : Non",
-        onclick: () => updateActivePj(p => { p.live.seriousWound = !p.live.seriousWound; })
-      }),
-      ...Object.entries(COVER_LABELS).map(([k, lbl]) =>
-        el("button", {
-          type: "button",
-          "aria-pressed": lv.coverPosture === k,
-          text: "Couvert : " + lbl,
-          onclick: () => updateActivePj(p => { p.live.coverPosture = k; })
-        })
-      )
-    ]));
-
-    const effectiveResMax = norm(ch.pathName).includes("buveur de remanence") && lv.level >= 10
-      ? Math.max(5, lv.classResourceMax || 0)
-      : (lv.classResourceMax || 0);
-    if (lv.classResourceLabel && effectiveResMax > 0) {
-      bloc2.appendChild(renderNotchGauge(
-        "Ressource de classe · " + lv.classResourceLabel,
-        lv.classResourceCurrent || 0,
-        effectiveResMax,
-        "pj-notch-res-on",
-        v => updateActivePj(p => { p.live.classResourceCurrent = v; }),
-        null,
-        effectiveResMax
-      ));
-    }
-
-    if (isBelluaire(ch.pathName) || (lv.companion && lv.companion.enabled)) {
-      const bst = beastStats(lv.level, lv.attributes);
-      const comp = lv.companion && lv.companion.enabled
-        ? lv.companion
-        : { enabled: true, name: "Bête Catalyseur", chairCurrent: bst.chairMax, chairMax: bst.chairMax, armorCurrent: bst.armorMax, armorMax: bst.armorMax, shieldCurrent: 0, shieldMax: 0, deployed: true, notes: "" };
-      const compBox = el("div", { class: "v8-box v8-box-gold" });
-      compBox.appendChild(el("div", { class: "pj-header-bar" }, [
-        el("div", null, [
-          el("span", { class: "eyebrow", text: "COMPAGNON · BÊTE CATALYSEUR" }),
-          el("strong", { text: " " + comp.name + " · Attaque " + bst.attackCode + " " + bst.attackScore + " · Dépl " + bst.movement })
-        ]),
-        el("div", { class: "row" }, [
-          el("button", { type: "button", "aria-pressed": comp.deployed, text: comp.deployed ? "Sur le terrain" : "Hors combat", onclick: () => updateActivePj(p => {
-            if (!p.live.companion || !p.live.companion.enabled) p.live.companion = Object.assign({}, comp);
-            p.live.companion.deployed = !p.live.companion.deployed;
-          }) }),
-          el("button", { type: "button", text: "Rappeler (2 Chair)", onclick: () => updateActivePj(p => {
-            if (!p.live.companion || !p.live.companion.enabled) p.live.companion = Object.assign({}, comp);
-            p.live.companion.chairCurrent = Math.min(bst.chairMax, 2);
-            p.live.companion.deployed = true;
-          }) }),
-          el("button", { type: "button", text: "Repos (100 %)", onclick: () => updateActivePj(p => {
-            p.live.companion = Object.assign({}, comp, { enabled: true, chairMax: bst.chairMax, chairCurrent: bst.chairMax, armorMax: bst.armorMax, armorCurrent: bst.armorMax, shieldCurrent: comp.shieldMax || 0 });
-          }) })
-        ])
-      ]));
-      compBox.appendChild(renderNotchGauge("Chair Bête", Math.min(comp.chairCurrent, bst.chairMax), bst.chairMax, "pj-notch-chair-on",
-        v => updateActivePj(p => {
-          if (!p.live.companion || !p.live.companion.enabled) p.live.companion = Object.assign({}, comp);
-          p.live.companion.chairMax = bst.chairMax;
-          p.live.companion.chairCurrent = v;
-        }), null, bst.chairMax));
-      compBox.appendChild(renderNotchGauge("Blindage Bête", Math.min(comp.armorCurrent, bst.armorMax), bst.armorMax, "pj-notch-armor-on",
-        v => updateActivePj(p => {
-          if (!p.live.companion || !p.live.companion.enabled) p.live.companion = Object.assign({}, comp);
-          p.live.companion.armorMax = bst.armorMax;
-          p.live.companion.armorCurrent = v;
-        }), null, bst.armorMax));
-      bloc2.appendChild(compBox);
-    }
-
-    const seqSelect = el("select", null, [
-      el("option", { value: "", text: "+ Ajouter une séquelle permanente (1d6 V.8.1)…" }),
-      ...sequelaePresets.map((sq, idx) => el("option", { value: String(idx), text: (idx + 1) + " · " + sq.name + " — " + sq.impact }))
-    ]);
-    seqSelect.addEventListener("change", () => {
-      const sq = sequelaePresets[Number(seqSelect.value)];
-      if (!sq) return;
-      updateActivePj(p => { p.live.sequelae.push({ id: uid("seq"), name: sq.name, impact: sq.impact }); });
-    });
-    bloc2.appendChild(el("div", { class: "v8-ab-row" }, [
-      el("strong", { text: "Séquelles corporelles permanentes (" + lv.sequelae.length + ")" }),
-      lv.sequelae.length
-        ? el("div", { class: "pill-row" }, lv.sequelae.map((sq, idx) =>
-            el("span", { class: "pill pill-off" }, [
-              sq.name + (sq.impact ? " : " + sq.impact : "") + " ",
-              el("button", { type: "button", text: "×", onclick: () => updateActivePj(p => { p.live.sequelae.splice(idx, 1); }) })
-            ])
-          ))
-        : el("small", { class: "muted", text: "Aucune séquelle active." }),
-      seqSelect
-    ]));
-
-    bloc2.appendChild(el("h4", { text: "États Tactiques V.8.1 (14 + 2)" }));
-    const statesGrid = el("div", { class: "pj-states-grid" });
-    for (const grp of tacticalStateGroups) {
-      const gStates = tacticalStates.filter(s => s.group === grp.id);
-      statesGrid.appendChild(el("div", { class: "pj-state-group" }, [
-        el("span", { class: "eyebrow", text: grp.label }),
-        el("div", { class: "pill-row" }, gStates.map(st => {
-          const on = lv.tacticalStates.includes(st.id);
-          return el("button", {
-            type: "button",
-            class: on ? "pj-state-btn pj-state-btn-on" : "pj-state-btn",
-            title: st.effect,
-            "aria-pressed": on,
-            text: st.label,
-            onclick: () => updateActivePj(p => {
-              if (p.live.tacticalStates.includes(st.id)) p.live.tacticalStates = p.live.tacticalStates.filter(x => x !== st.id);
-              else p.live.tacticalStates.push(st.id);
-            })
-          });
-        }))
-      ]));
-    }
-    bloc2.appendChild(statesGrid);
-    container.appendChild(bloc2);
-
-    // ========== BLOC III : 8 CARACTÉRISTIQUES, LANCEUR D100 & 5 DÉFENSES DYNAMIQUES ==========
-    const bloc3 = el("section", { class: "pj-block" });
-    const attrTotalSum = lv.attributes.reduce((s, a) => s + (Number(a.base) || 0) + (Number(a.bonus) || 0), 0);
-    const capLvl = levelCapFor(lv.level);
-    bloc3.appendChild(el("div", { class: "pj-block-head" }, [
-      el("h3", { text: "Bloc III — Caractéristiques, Lanceur d100 & 5 Défenses Dynamiques" }),
-      el("span", { class: "pill", text: "Total : " + attrTotalSum + " pts · Plafond Niv. " + lv.level + " : " + capLvl })
-    ]));
-
-    if (pjState.lastRoll) {
-      const r = pjState.lastRoll;
-      bloc3.appendChild(el("div", { class: "pj-roll-banner pj-roll-" + r.kind, role: "status" }, [
-        el("div", null, [
-          el("strong", { text: r.label + " — Jet d100 : " + r.roll + " / " + r.target }),
-          el("div", { text: r.verdict })
-        ]),
-        el("button", { type: "button", text: "Effacer", onclick: () => { pjState.lastRoll = null; render(); } })
-      ]));
-    }
-
-    const attrTable = el("table", { class: "v8-table" }, [
-      el("thead", null, el("tr", null, [
-        el("th", { text: "Carac." }),
-        el("th", { text: "Base" }),
-        el("th", { text: "Bonus +" }),
-        el("th", { text: "Total" }),
-        el("th", { text: "Crit / Rasant" }),
-        el("th", { text: "Jet d100" })
-      ])),
-      el("tbody", null, ATTRS_META.map(meta => {
-        const a = lv.attributes.find(x => x.code === meta.code) || { code: meta.code, base: 45, bonus: 0 };
-        const woundPen = meta.code === "AGI" && lv.seriousWound ? -10 : 0;
-        const tot = Math.max(0, (Number(a.base) || 0) + (Number(a.bonus) || 0) + woundPen);
-        return el("tr", null, [
-          el("td", null, [el("strong", { text: meta.code }), el("small", { class: "muted", text: " " + meta.name })]),
-          el("td", null, el("input", { type: "number", min: "1", max: "100", value: String(a.base), onchange: (e) => updateActivePj(p => {
-            const it = p.live.attributes.find(x => x.code === meta.code);
-            if (it) it.base = clampInt(e.target.value, 1, 100, it.base);
-          }) })),
-          el("td", null, el("input", { type: "number", min: "-50", max: "50", value: String(a.bonus), onchange: (e) => updateActivePj(p => {
-            const it = p.live.attributes.find(x => x.code === meta.code);
-            if (it) it.bonus = clampInt(e.target.value, -50, 50, it.bonus);
-          }) })),
-          el("td", null, el("strong", { text: String(tot) + (woundPen ? " (−10)" : "") })),
-          el("td", { text: "≤ " + Math.floor(tot / 4) + " · " + (tot + 1) + "–" + Math.min(95, tot + 10) }),
-          el("td", null, el("button", { type: "button", text: "Lancer", onclick: () => rollD100(meta.code + " (" + meta.name + ")", tot, false) }))
-        ]);
-      }))
-    ]);
-    bloc3.appendChild(el("div", { class: "v8-table-wrap" }, attrTable));
-
-    bloc3.appendChild(el("h4", { text: "Les 5 Défenses Dynamiques V.8.1 (1 Réaction · 1d100)" }));
-    const defGrid = el("div", { class: "pj-skill-grid" }, dynamicDefenses.map(def => {
-      const a = lv.attributes.find(x => x.code === def.code) || { base: 45, bonus: 0 };
-      const woundPen = def.code === "AGI" && lv.seriousWound ? -10 : 0;
-      const tot = Math.max(0, (Number(a.base) || 0) + (Number(a.bonus) || 0) + woundPen);
-      return el("div", { class: "v8-ab-row" }, [
-        el("div", { class: "pj-header-bar" }, [
-          el("strong", { text: def.name + " (" + def.code + " " + tot + ")" }),
-          el("button", { type: "button", text: "Lancer", onclick: () => rollD100("Défense : " + def.name, tot, true) })
-        ]),
-        el("small", { class: "muted", text: def.condition }),
-        el("small", { text: def.effect })
-      ]);
-    }));
-    bloc3.appendChild(defGrid);
-    bloc3.appendChild(el("div", { class: "v8-box v8-box-ether" }, [
-      el("small", { text: "Rappels V.8.1 : Garde défensive (1 Tech) = +1 Réaction bonus OU −1 cran jusqu’au prochain tour · Meute : +1 cran max au Tier 1 (+2 aux Tiers 2–4), 0 malus défensif · Compétences Réac : uniquement en interruption sur assaut subi." })
-    ]));
-    container.appendChild(bloc3);
-
-    // ========== BLOC IV : ARSENAL BI-MODES, PROTECTIONS AUTO & CEINTURON TACTIQUE ==========
-    const bloc4 = el("section", { class: "pj-block" });
-    bloc4.appendChild(el("div", { class: "pj-block-head" }, [
-      el("h3", { text: "Bloc IV — Arsenal bi-modes, Protections & Ceinturon Tactique" })
-    ]));
-
-    for (let wi = 0; wi < lv.weapons.length; wi++) {
-      const w = lv.weapons[wi];
-      const qd = qualityDef(w.quality);
-      const wCard = el("div", { class: "pj-weapon-card" });
-      const qSel = el("select", { onchange: (e) => updateActivePj(p => { p.live.weapons[wi].quality = e.target.value; }) },
-        weaponQualities.map(q => {
-          const o = el("option", { value: q.id, text: q.label + " (" + q.weaponSummary + ")" });
-          if (q.id === w.quality) o.selected = true;
-          return o;
-        })
-      );
-      wCard.appendChild(el("div", { class: "pj-header-bar" }, [
-        el("div", { class: "pill-row" }, [
-          el("strong", { text: w.name }),
-          el("span", { class: "pill", text: w.handling }),
-          w.etherTag ? el("span", { class: "pill pill-ether", text: w.etherTag }) : null
-        ]),
-        el("div", { class: "row" }, [
-          qSel,
-          el("button", { type: "button", class: "pj-danger-btn", text: "Retirer", onclick: () => updateActivePj(p => { p.live.weapons.splice(wi, 1); }) })
-        ])
-      ]));
-      for (const m of (w.modes || [])) {
-        const effDmg = (Number(m.baseDamage) || 0) + (qd.bonus || 0);
-        const charCode = ATTRS_META.find(a => norm(m.characteristic).includes(norm(a.code)));
-        const score = charCode ? (() => {
-          const at = lv.attributes.find(x => x.code === charCode.code);
-          return at ? Math.max(0, (Number(at.base) || 0) + (Number(at.bonus) || 0)) : 45;
-        })() : 45;
-        const propList = describeProps(m.properties);
-        wCard.appendChild(el("div", { class: "pj-mode-box" }, [
-          el("div", { class: "pj-header-bar" }, [
-            el("strong", { text: m.name + " · " + m.characteristic + " · " + m.range + " · " + effDmg + " crans" }),
-            el("button", { type: "button", text: "Lancer d100 (" + score + ")", onclick: () => rollD100(w.name + " — " + m.name, score, false) })
-          ]),
-          propList.length ? el("div", { class: "pill-row" }, propList.map(pr => el("span", { class: "pill", title: pr.effect, text: pr.name + (pr.effect ? " : " + pr.effect : "") }))) : null
-        ]));
-      }
-      bloc4.appendChild(wCard);
-    }
-
-    const addWpnSel = el("select", null, [
-      el("option", { value: "", text: "+ Ajouter une arme depuis l’Arsenal V.8.1 (20)…" }),
-      ...weaponsCat.map(w => el("option", { value: w.id, text: w.name + " (" + ((w.content && w.content.handling) || "1M") + ")" }))
-    ]);
-    addWpnSel.addEventListener("change", () => {
-      const picked = weaponsCat.find(w => w.id === addWpnSel.value);
-      if (!picked) return;
-      updateActivePj(p => { p.live.weapons.push(buildWeaponFromCatalog(picked, "serie")); });
-    });
-    bloc4.appendChild(el("div", { class: "row" }, [
-      addWpnSel,
-      el("button", { type: "button", text: "+ Arme libre", onclick: () => updateActivePj(p => {
-        p.live.weapons.push({ id: uid("wpn"), name: "Arme personnalisée", handling: "1M", quality: "serie", etherTag: "", modes: [{ name: "Standard", characteristic: "VIG", range: "Contact", baseDamage: 2, damageText: "2 crans", properties: "" }], notes: "" });
-      }) })
-    ]));
-
-    bloc4.appendChild(el("h4", { text: "Protections corporelles automatisées V.8.1" }));
-    const applyProtChange = (patch) => updateActivePj(p => {
-      const merged = Object.assign({}, p.live.protections, patch);
-      const res = recomputeProtections(merged);
-      p.live.protections = res.protections;
-      p.live.armorMax = res.armorMax;
-      p.live.armorCurrent = Math.min(res.armorMax, p.live.armorCurrent === 0 ? res.armorMax : p.live.armorCurrent);
-      p.live.shieldMax = res.shieldMax;
-      p.live.shieldCurrent = Math.min(res.shieldMax, p.live.shieldCurrent === 0 ? res.shieldMax : p.live.shieldCurrent);
-    });
-    bloc4.appendChild(el("div", { class: "pj-field-grid" }, [
-      el("label", { class: "pj-field" }, [
-        el("span", { text: "Armure V.8.1" }),
-        el("select", { onchange: (e) => applyProtChange({ armorName: e.target.value }) }, [
-          el("option", { value: "", text: "Sans armure (0 Blindage)" }),
-          ...armorsCat.map(a => {
-            const o = el("option", { value: a.name, text: a.name + " (" + ((a.content && a.content.protection) || "1 Bld") + ")" });
-            if (norm(a.name) === norm(lv.protections.armorName)) o.selected = true;
-            return o;
-          })
-        ])
-      ]),
-      el("label", { class: "pj-field" }, [
-        el("span", { text: "Facture Armure" }),
-        el("select", { onchange: (e) => applyProtChange({ armorQuality: e.target.value }) },
-          weaponQualities.map(q => {
-            const o = el("option", { value: q.id, text: q.label + " (" + q.armorSummary + ")" });
-            if (q.id === (lv.protections.armorQuality || "serie")) o.selected = true;
-            return o;
-          })
-        )
-      ]),
-      el("label", { class: "pj-field" }, [
-        el("span", { text: "Bouclier V.8.1 (cap 3 crans)" }),
-        el("select", { onchange: (e) => applyProtChange({ shieldName: e.target.value }) }, [
-          el("option", { value: "", text: "Aucun bouclier" }),
-          ...shieldsCat.map(s => {
-            const o = el("option", { value: s.name, text: s.name + " (" + ((s.content && s.content.protection) || "+1 Bouc") + ")" });
-            if (norm(s.name) === norm(lv.protections.shieldName)) o.selected = true;
-            return o;
-          })
-        ])
-      ]),
-      el("label", { class: "pj-field" }, [
-        el("span", { text: "Facture Bouclier" }),
-        el("select", { onchange: (e) => applyProtChange({ shieldQuality: e.target.value }) },
-          weaponQualities.map(q => {
-            const o = el("option", { value: q.id, text: q.label + " (" + q.shieldSummary + ")" });
-            if (q.id === (lv.protections.shieldQuality || "serie")) o.selected = true;
-            return o;
-          })
-        )
-      ])
-    ]));
-
-    const totalDoses = lv.consumables.reduce((s, c) => s + (Number(c.doses) || 0), 0);
-    const pCap = pouchCapV8(lv.protections, ch.pathName, lv.level);
-    bloc4.appendChild(el("div", { class: "pj-header-bar" }, [
-      el("h4", { text: "Ceinturon tactique (" + totalDoses + " / " + pCap + " poches)" }),
-      totalDoses > pCap ? el("span", { class: "pill pill-off", text: "Surplus au-delà de " + pCap + " poches" }) : null
-    ]));
-    for (let ci = 0; ci < lv.consumables.length; ci++) {
-      const c = lv.consumables[ci];
-      bloc4.appendChild(el("div", { class: "v8-ab-row" }, [
-        el("div", { class: "pj-header-bar" }, [
-          el("strong", { text: c.name + " (" + c.doses + " / " + c.maxDoses + ")" }),
-          el("div", { class: "row" }, [
-            el("button", { type: "button", disabled: c.doses <= 0, text: "Utiliser (−1)", onclick: () => updateActivePj(p => { p.live.consumables[ci].doses = Math.max(0, p.live.consumables[ci].doses - 1); }) }),
-            el("button", { type: "button", text: "+1", onclick: () => updateActivePj(p => { p.live.consumables[ci].doses += 1; p.live.consumables[ci].maxDoses = Math.max(p.live.consumables[ci].maxDoses, p.live.consumables[ci].doses); }) }),
-            el("button", { type: "button", class: "pj-danger-btn", text: "×", onclick: () => updateActivePj(p => { p.live.consumables.splice(ci, 1); }) })
-          ])
-        ]),
-        c.effect ? el("small", { class: "muted", text: c.effect }) : null
-      ]));
-    }
-    const addConsSel = el("select", null, [
-      el("option", { value: "", text: "+ Ajouter un consommable V.8.1 (18)…" }),
-      ...CONS_FAMILIES.flatMap(fam => {
-        const items = consumablesCat.filter(c => norm(c.content && c.content.category) === norm(fam));
-        return items.map(c => el("option", { value: c.id, text: "[" + fam + "] " + c.name }));
-      })
-    ]);
-    addConsSel.addEventListener("change", () => {
-      const picked = consumablesCat.find(c => c.id === addConsSel.value);
-      if (!picked) return;
-      updateActivePj(p => { p.live.consumables.push(buildConsumableFromCatalog(picked, 1)); });
-    });
-    bloc4.appendChild(addConsSel);
-    bloc4.appendChild(el("label", { class: "pj-field" }, [
-      el("span", { text: "Notes d’inventaire & matériel" }),
-      el("textarea", { value: lv.inventoryNotes || "", onchange: (e) => updateActivePj(p => { p.live.inventoryNotes = e.target.value; }) })
-    ]));
-    container.appendChild(bloc4);
-
-    // ========== BLOC V : POUVOIRS V.8.1 AÉRÉS, RECHARGES & TEMPO 2 BOUTONS ==========
-    const bloc5 = el("section", { class: "pj-block" });
-    bloc5.appendChild(el("div", { class: "pj-block-head" }, [
-      el("h3", { text: "Bloc V — Pouvoirs V.8.1, Recharges & Tempo" }),
-      el("div", { class: "row" }, [
-        el("button", { type: "button", "aria-pressed": pjState.powerFilter === "unlocked", text: "Débloquées (Niv. ≤ " + lv.level + ")", onclick: () => { pjState.powerFilter = "unlocked"; render(); } }),
-        el("button", { type: "button", "aria-pressed": pjState.powerFilter === "all", text: "Toutes", onclick: () => { pjState.powerFilter = "all"; render(); } }),
-        el("button", { type: "button", text: "Tour suivant", onclick: () => updateActivePj(p => {
-          const nextUses = {};
-          for (const [k, v] of Object.entries(p.live.abilityUses || {})) {
-            if (v && typeof v === "object" && v.kind === "rounds" && v.remainingRounds > 0) {
-              const rem = Math.max(0, v.remainingRounds - 1);
-              if (rem > 0) nextUses[k] = Object.assign({}, v, { remainingRounds: rem, spent: true });
-            } else if (v && (v === true || v.spent)) {
-              nextUses[k] = v;
-            }
-          }
-          p.live.abilityUses = nextUses;
-        }) }),
-        el("button", { type: "button", class: "primary", text: "Nouveau combat", onclick: () => updateActivePj(p => {
-          p.live.abilityUses = {};
-          p.live.shieldCurrent = p.live.shieldMax;
-          p.live.classResourceCurrent = 0;
-          if (p.live.companion && p.live.companion.enabled) {
-            p.live.companion.chairCurrent = p.live.companion.chairMax;
-            p.live.companion.armorCurrent = p.live.companion.armorMax;
-            p.live.companion.shieldCurrent = p.live.companion.shieldMax;
-          }
-        }) })
-      ])
-    ]));
-
-    function renderUseButton(key, det) {
-      if (det.kind === "passive") return el("span", { class: "pill pill-passive", text: "Passif ★" });
-      const entry = normalizeUseEntry(lv.abilityUses[key], det);
-      if (entry.spent) {
-        const lbl = entry.kind === "rounds" && entry.remainingRounds > 0
-          ? ("Rech. " + entry.remainingRounds + "t (Réinitialiser)")
-          : "Utilisée (Réinitialiser)";
-        return el("button", { type: "button", text: lbl, onclick: () => updateActivePj(p => { delete p.live.abilityUses[key]; }) });
-      }
-      return el("button", { type: "button", class: "primary", text: "Utiliser (" + det.label + ")", onclick: () => updateActivePj(p => {
-        p.live.abilityUses[key] = { kind: det.kind, maxRounds: det.rounds, remainingRounds: det.kind === "rounds" ? det.rounds : 0, spent: true };
-      }) });
-    }
-
-    if (cc.identityMechanicName) {
-      bloc5.appendChild(el("div", { class: "v8-box v8-box-gold" }, [
-        el("div", { class: "pj-ability-head" }, [
-          el("span", { class: "eyebrow", text: "★ MÉCANIQUE IDENTITAIRE · " + String(cc.identityMechanicName) }),
-          cc.identityMechanicEtherTag ? el("span", { class: "pj-ability-meta", text: String(cc.identityMechanicEtherTag) }) : null
-        ]),
-        cc.identityMechanicDescription ? renderMarkdown(String(cc.identityMechanicDescription)) : null
-      ]));
-    }
-    if (raceObj && raceObj.trait) {
-      bloc5.appendChild(el("div", { class: "v8-box v8-box-gold" }, [
-        el("span", { class: "eyebrow", text: "★ ATOUT PHYSIOLOGIQUE · " + raceObj.name }),
-        renderMarkdown(raceObj.trait)
-      ]));
-    }
-    if (raceObj && raceObj.awakening) {
-      const awDet = detectCooldown(raceObj.awakening, false, true, raceObj.awakeningRecharge || "1/combat");
-      const awSpent = normalizeUseEntry(lv.abilityUses.awakening, awDet).spent;
-      bloc5.appendChild(el("div", { class: awSpent ? "pj-power-card pj-power-spent" : "v8-box v8-box-ether" }, [
-        el("div", { class: "pj-ability-head" }, [
-          el("span", { class: "eyebrow", text: "⚡ ÉVEIL RACIAL (1/COMBAT) · " + raceObj.name }),
-          renderUseButton("awakening", awDet)
-        ]),
-        renderMarkdown(raceObj.awakening)
-      ]));
-    }
-    const sigLink = classObj && (classObj.links || []).find(l => l.role === "signature");
-    if (sigLink) {
-      const sc = sigLink.targetContent || {};
-      const sigDet = detectCooldown(sc.description || "", false, false, sc.recharge);
-      const sigSpent = normalizeUseEntry(lv.abilityUses.signature, sigDet).spent;
-      const sigMeta = [sc.actionCost, sc.etherTag, sc.range].filter(Boolean).join(" · ");
-      bloc5.appendChild(el("div", { class: sigSpent ? "pj-power-card pj-power-spent" : "v8-box v8-box-ether" }, [
-        el("div", { class: "pj-ability-head" }, [
-          el("span", { class: "pj-ability-title", text: "◈ Signature · " + (sigLink.targetName || "") }),
-          el("div", { class: "pj-ability-meta" }, [
-            sigMeta ? el("span", { text: sigMeta }) : null,
-            renderUseButton("signature", sigDet)
-          ])
-        ]),
-        sc.description ? renderMarkdown(String(sc.description)) : null
-      ]));
-    }
-
-    const pathAbs = sortPathAbilities(pathObj && pathObj.links);
-    const visibleAbs = pathAbs.filter(ab => pjState.powerFilter === "all" || (ab.level || 1) <= lv.level);
-    const powersList = el("div", { class: "pj-ability-list" });
-    for (let idx = 0; idx < visibleAbs.length; idx++) {
-      const ab = visibleAbs[idx];
-      const ac = ab.targetContent || {};
-      const isPas = isPassiveAbility(ac);
-      const det = detectCooldown(ac.description || "", isPas, false, ac.recharge);
-      const abKey = "path:" + (ab.level || "x") + ":" + (ab.targetName || "") + ":" + idx;
-      const spent = !isPas && normalizeUseEntry(lv.abilityUses[abKey], det).spent;
-      const lvlPrefix = ab.level ? (isPas ? "★" + ab.level : "N" + ab.level) : "—";
-      const metaText = [
-        isPas ? "Passif ★" : String(ac.actionCost || "Actif"),
-        ac.etherTag ? String(ac.etherTag) : "",
-        ac.range ? String(ac.range) : "",
-        ac.recharge ? ("Rech. " + ac.recharge) : ""
-      ].filter(Boolean).join(" · ");
-      powersList.appendChild(el("div", { class: spent ? "pj-ability-item pj-power-spent" : "pj-ability-item" }, [
-        el("div", { class: "pj-ability-head" }, [
-          el("span", { class: "pj-ability-title", text: lvlPrefix + " · " + (ab.targetName || "") }),
-          el("div", { class: "pj-ability-meta" }, [
-            el("span", { text: metaText }),
-            renderUseButton(abKey, det)
-          ])
-        ]),
-        ac.description ? renderMarkdown(String(ac.description)) : null
-      ]));
-    }
-    bloc5.appendChild(powersList);
-
-    bloc5.appendChild(el("label", { class: "pj-field" }, [
+    idRight.appendChild(el("label", { class: "pj-field" }, [
       el("span", { text: "Notes du joueur" }),
-      el("textarea", { value: lv.playerNotes || "", onchange: (e) => updateActivePj(p => { p.live.playerNotes = e.target.value; }) })
+      el("textarea", {
+        value: lv.playerNotes || "",
+        placeholder: "Contacts, pistes d’enquête, dettes, souvenirs de séance…",
+        onchange: (e) => updateActivePj(p => { p.live.playerNotes = e.target.value; })
+      })
     ]));
-    container.appendChild(bloc5);
+
+    container.appendChild(el("div", { class: "pj-grid-2col" }, [idLeft, idRight]));
     return container;
   }
 
@@ -2513,6 +2741,41 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     return node;
   }
 
+  function renderNamedPowerText(raw) {
+    const text = String(raw || "").replace(/\r\n?/g, "\n").trim();
+    const wrap = el("div", { class: "named-power-body" });
+    if (!text) return wrap;
+    const idx = text.indexOf("\n");
+    if (idx > 0) {
+      const firstLine = text.slice(0, idx).trim();
+      const rest = text.slice(idx + 1).trim();
+      if (firstLine && rest) {
+        const titleEl = el("strong", { class: "power-title" });
+        appendInlineMarkdown(titleEl, firstLine);
+        wrap.appendChild(titleEl);
+        wrap.appendChild(renderMarkdown(rest));
+        return wrap;
+      }
+    }
+    wrap.appendChild(renderMarkdown(text));
+    return wrap;
+  }
+
+  function abilityToneClass(cost, isPassive) {
+    if (isPassive || /passif/i.test(String(cost || ""))) return "tone-gold";
+    if (/off/i.test(String(cost || ""))) return "tone-crimson";
+    if (/r[ée]ac/i.test(String(cost || ""))) return "tone-steel";
+    return "tone-ether";
+  }
+
+  function consumableToneClass(family) {
+    const f = norm(family);
+    if (f.includes("offensif")) return "tone-crimson";
+    if (f.includes("controle")) return "tone-amethyst";
+    if (f.includes("tempo")) return "tone-gold";
+    return "tone-ether";
+  }
+
   function renderMarkdown(markdown) {
     const box = el("div", { class: "md" });
     const lines = String(markdown || "").replace(/\r\n?/g, "\n").split("\n");
@@ -2685,12 +2948,27 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       el("div", { class: "stat-box" }, [el("strong", { text: DATA.atlas.nodes.length }), el("span", { text: "Lieux de l’Atlas" })])
     ]);
 
-    const actions = el("div", { class: "row" }, [
-      el("button", { type: "button", class: "primary", text: "Mes PJ (Créer / Jouer)", onclick: () => { state.tab = "pj"; render(); } }),
-      el("button", { type: "button", text: "Explorer le Codex", onclick: () => { state.tab = "codex"; render(); } }),
-      el("button", { type: "button", text: "Ouvrir l’Atlas Cosmique", onclick: () => { state.tab = "atlas"; render(); } }),
-      el("button", { type: "button", text: "Livret de Règles V.8.1", onclick: () => { state.tab = "rules"; state.rulesMode = "chapters"; render(); } }),
-      el("button", { type: "button", text: "Arsenal & Classes V.8.1", onclick: () => { state.tab = "rules"; state.rulesMode = "arsenal"; render(); } })
+    const actions = el("div", { class: "home-quick-grid" }, [
+      el("button", { type: "button", class: "home-quick-card tone-amethyst", onclick: () => { state.tab = "pj"; render(); } }, [
+        el("span", { class: "eyebrow", text: "MES PERSONNAGES" }),
+        el("strong", { text: "Mes PJ (Créer / Jouer)" }),
+        el("small", { text: "Créateur V.8.1 en 5 étapes, Cockpit tactique, lanceur d100 et import/export .cyrkiel-pj.json." })
+      ]),
+      el("button", { type: "button", class: "home-quick-card tone-gold", onclick: () => { state.tab = "codex"; render(); } }, [
+        el("span", { class: "eyebrow", text: "ENCYCLOPÉDIE" }),
+        el("strong", { text: "Explorer le Codex" }),
+        el("small", { text: DATA.codex.races.length + " Peuples V.8.1, chroniques, sociétés et dossiers illustrés." })
+      ]),
+      el("button", { type: "button", class: "home-quick-card tone-ether", onclick: () => { state.tab = "rules"; state.rulesMode = "chapters"; render(); } }, [
+        el("span", { class: "eyebrow", text: "SYSTÈME V.8.1" }),
+        el("strong", { text: "Règles & Arsenal" }),
+        el("small", { text: DATA.rules.chapters.length + " chapitres de règles, 15 Classes, 30 Sous-voies et Arsenal complet." })
+      ]),
+      el("button", { type: "button", class: "home-quick-card tone-steel", onclick: () => { state.tab = "atlas"; render(); } }, [
+        el("span", { class: "eyebrow", text: "CARTOGRAPHIE" }),
+        el("strong", { text: "Atlas Cosmique" }),
+        el("small", { text: DATA.atlas.nodes.length + " lieux explorables, couloirs d’Éther et quartiers panoramiques." })
+      ])
     ]);
 
     const disclaimer = el("div", {
@@ -2732,9 +3010,9 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       detail.appendChild(el("h2", { text: selected.name }));
       if (selected.epithet) detail.appendChild(el("p", { class: "muted", text: selected.epithet }));
       if (selected.trait) {
-        detail.appendChild(el("div", { class: "v8-box v8-box-gold" }, [
+        detail.appendChild(el("div", { class: "v8-box tone-gold" }, [
           el("div", { class: "eyebrow", text: "★ ATOUT PHYSIOLOGIQUE (PASSIF)" }),
-          renderMarkdown(selected.trait)
+          renderNamedPowerText(selected.trait)
         ]));
       }
       if (selected.awakening) {
@@ -2743,12 +3021,12 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
         if (selected.awakeningEtherTag) awPills.push(el("span", { class: "pill pill-ether", text: selected.awakeningEtherTag }));
         if (selected.awakeningRange) awPills.push(el("span", { class: "pill", text: selected.awakeningRange }));
         awPills.push(el("span", { class: "pill", text: selected.awakeningRecharge || "1/combat" }));
-        detail.appendChild(el("div", { class: "v8-box v8-box-ether" }, [
+        detail.appendChild(el("div", { class: "v8-box tone-ether" }, [
           el("div", { class: "row" }, [
             el("span", { class: "eyebrow", text: "⚡ ÉVEIL RACIAL (1/COMBAT)" }),
             ...awPills
           ]),
-          renderMarkdown(selected.awakening)
+          renderNamedPowerText(selected.awakening)
         ]));
       }
       for (const [label, val] of [["Physiologie", selected.physiology], ["Société", selected.society]]) {
@@ -2991,7 +3269,8 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
           ac.range ? String(ac.range) : "",
           ac.recharge ? ("Rech. " + ac.recharge) : ""
         ].filter(Boolean).join(" · ");
-        abList.appendChild(el("div", { class: "pj-ability-item" }, [
+        const toneCls = abilityToneClass(ac.actionCost, isPas);
+        abList.appendChild(el("div", { class: "pj-ability-item " + toneCls }, [
           el("div", { class: "pj-ability-head" }, [
             el("span", { class: "pj-ability-title", text: lvlPrefix + " · " + (ab.targetName || "") }),
             el("span", { class: "pj-ability-meta", text: metaText })
@@ -3177,7 +3456,12 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     }).slice(0, 120);
 
     const grid = el("div", { class: "grid-cards" }, items.map(item => {
-      const card = el("div", { class: "card" });
+      let cardTone = "tone-gold";
+      if (item.kind === "weapon") cardTone = item.content.etherTag ? "tone-ether" : "tone-crimson";
+      else if (item.kind === "protection") cardTone = "tone-steel";
+      else if (item.kind === "consumable") cardTone = consumableToneClass(item.content.category);
+      else if (item.kind === "property") cardTone = "tone-amethyst";
+      const card = el("div", { class: "card " + cardTone });
       const img = mediaSrc(item.imageId);
       if (img) card.appendChild(zoomImg("media-16x9", img, item.name));
       const headRow = [el("span", { class: "eyebrow", text: item.kind.toUpperCase() })];
@@ -3425,7 +3709,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
   let pjRuntime = null;
   function getPjRuntime() {
     if (!pjRuntime && typeof window.__CYRKIEL_PJ_RUNTIME__ === "function") {
-      pjRuntime = window.__CYRKIEL_PJ_RUNTIME__({ DATA, state, el, renderMarkdown, mediaSrc, norm, costPillClass, render, openLightbox });
+      pjRuntime = window.__CYRKIEL_PJ_RUNTIME__({ DATA, state, el, renderMarkdown, renderNamedPowerText, mediaSrc, norm, costPillClass, abilityToneClass, consumableToneClass, render, openLightbox });
     }
     return pjRuntime;
   }
