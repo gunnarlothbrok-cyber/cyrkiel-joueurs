@@ -3,180 +3,215 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#06080c" />
+  <meta name="theme-color" content="#0c0c0d" />
   <title>Cyrkiel V.8.1 — Portail Joueur Hors Ligne</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <style>
 :root{
-  --bg:#06080c;--bg-card:#0e1218;--bg-elev:#141a22;--line:#242c37;--line-gold:rgba(201,169,102,.38);
-  --ether:#0a3d2f;--ether-hi:#529e84;--gold:#c9a966;--gold-hi:#e7d4a6;--silver:#c8d0da;--muted:#8d97a4;
-  --blood:#8c1c1c;--blood-bg:rgba(92,14,14,.32);--radius:12px;--font-serif:Georgia,"Times New Roman",serif;
+  --bg:#0c0c0d;--bg-card:#141416;--bg-elev:#1b1b1e;--bg-input:#101012;--line:#28282c;--line-soft:#202024;--line-gold:rgba(196,168,114,.34);
+  --accent:#4c8f78;--accent-bg:rgba(76,143,120,.14);--gold:#c4a872;--gold-hi:#dfd0ae;--text:#d8d5ce;--text-strong:#f0ece4;--muted:#96928a;
+  --blood:#8c2a2a;--blood-bg:rgba(110,28,28,.22);--radius:12px;--font-serif:Georgia,"Times New Roman",serif;
   --font-sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-mono:ui-monospace,Consolas,monospace;
 }
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;background:radial-gradient(ellipse 80% 45% at 50% 0%,rgba(10,61,47,.25),transparent 65%),var(--bg);color:var(--silver);font-family:var(--font-sans);line-height:1.55;min-height:100vh;-webkit-font-smoothing:antialiased}
-h1,h2,h3,h4{font-family:var(--font-serif);font-weight:400;color:#f3f5f8;margin:0}
-button,input,select{font:inherit;color:inherit}
-button{cursor:pointer;background:var(--bg-elev);border:1px solid var(--line);border-radius:8px;padding:7px 12px;color:var(--silver);transition:border-color .15s,background .15s}
-button:hover{border-color:var(--gold);color:#fff}
-button.primary,button[aria-selected="true"],button[aria-pressed="true"]{background:linear-gradient(180deg,#0f5240 0%,var(--ether) 100%);border-color:var(--gold-hi);color:#fff}
-input[type="text"]{background:#090c11;border:1px solid var(--line);border-radius:8px;padding:8px 11px;color:#fff;width:100%}
-input[type="text"]:focus{outline:none;border-color:var(--ether-hi)}
-.app-shell{display:flex;flex-direction:column;min-height:100vh;padding-bottom:68px}
-.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 14px;background:rgba(6,8,12,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:8px;min-width:0;flex-shrink:1}
-.brand img{height:32px;width:auto;border-radius:6px;border:1px solid var(--line-gold);object-fit:contain;flex-shrink:0}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:var(--font-sans);line-height:1.65;min-height:100vh;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:var(--font-serif);font-weight:400;color:var(--text-strong);margin:0;letter-spacing:.01em}
+p,li{max-width:74ch;line-height:1.68;font-size:14.8px}
+p{margin:0 0 12px}
+p:last-child{margin-bottom:0}
+strong{font-weight:600;color:#ece7de}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--bg-elev);border:1px solid var(--line);border-radius:8px;padding:8px 13px;color:var(--text);transition:border-color .15s,background .15s}
+button:hover{border-color:var(--gold);color:var(--text-strong)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary,button[aria-selected="true"],button[aria-pressed="true"]{background:var(--accent-bg);border-color:var(--accent);color:var(--text-strong)}
+input[type="text"],input[type="number"],textarea,select{background:var(--bg-input);border:1px solid var(--line);border-radius:8px;padding:8px 11px;color:var(--text-strong);width:100%}
+input[type="text"]:focus,input[type="number"]:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent)}
+.app-shell{display:flex;flex-direction:column;min-height:100vh;padding-bottom:72px;min-width:0;max-width:100%}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(12,12,13,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);min-width:0}
+.brand{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto}
+.brand img{height:30px;width:auto;border-radius:6px;border:1px solid var(--line-gold);object-fit:contain;flex-shrink:0}
 .brand-text{min-width:0;overflow:hidden}
 .brand-title{font-family:var(--font-serif);font-size:15px;letter-spacing:.06em;color:var(--gold-hi);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.brand-sub{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
-.nav-desktop{display:none;gap:6px;margin-left:14px}
-.search-wrap{margin-left:auto;width:165px;flex-shrink:0;position:relative}
-.search-results{position:absolute;right:0;top:calc(100% + 6px);width:min(92vw,380px);max-height:60vh;overflow:auto;background:#0b0f15;border:1px solid var(--line-gold);border-radius:10px;padding:8px;display:grid;gap:6px;box-shadow:0 16px 40px rgba(0,0,0,.78);z-index:30}
-.search-hit{text-align:left;padding:8px 10px;display:grid;gap:2px;background:#10151d}
+.brand-sub{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-desktop{display:none;gap:8px;margin-left:16px}
+.search-wrap{margin-left:auto;width:138px;flex-shrink:0;position:relative}
+.search-results{position:absolute;right:0;top:calc(100% + 6px);width:min(92vw,390px);max-height:60vh;overflow:auto;background:#141416;border:1px solid var(--line-gold);border-radius:10px;padding:8px;display:grid;gap:6px;box-shadow:0 16px 40px rgba(0,0,0,.78);z-index:30}
+.search-hit{text-align:left;padding:8px 10px;display:grid;gap:2px;background:#1a1a1d}
 .search-hit small{font-size:11px;color:var(--gold)}
-.main-wrap{width:100%;max-width:1180px;margin:0 auto;padding:14px;flex:1;display:grid;gap:14px;align-content:start}
-.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:25;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:rgba(7,9,13,.96);border-top:1px solid var(--line);backdrop-filter:blur(10px)}
+.main-wrap{width:100%;max-width:1220px;margin:0 auto;padding:16px 12px;flex:1;display:grid;gap:20px;align-content:start;min-width:0}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:25;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:rgba(12,12,13,.97);border-top:1px solid var(--line);backdrop-filter:blur(10px)}
 .bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 4px;font-size:11px;border-radius:8px;border:1px solid transparent;background:transparent}
-.bottom-nav button[aria-selected="true"]{background:rgba(10,61,47,.65);border-color:var(--line-gold);color:var(--gold-hi)}
-.card{background:linear-gradient(170deg,#121720 0%,#090c11 100%);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:grid;gap:12px}
-.hero{text-align:center;padding:22px 16px;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(10,61,47,.36),transparent 70%),linear-gradient(175deg,#121720 0%,#080a0f 100%);border:1px solid var(--line-gold)}
+.bottom-nav button[aria-selected="true"]{background:var(--accent-bg);border-color:var(--accent);color:var(--text-strong)}
+.card{background:var(--bg-card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 14px;display:grid;gap:16px;min-width:0;max-width:100%}
+.hero{text-align:center;padding:28px 22px;background:var(--bg-card);border:1px solid var(--line-gold)}
+.hero p{margin-left:auto;margin-right:auto}
 .hero-logo{max-width:min(340px,84%);height:auto;border-radius:10px;border:1px solid var(--line-gold);margin:0 auto 8px;display:block}
 .eyebrow{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-family:var(--font-mono)}
-.stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.stat-box{background:rgba(7,10,14,.75);border:1px solid var(--line);border-top:2px solid var(--ether-hi);border-radius:10px;padding:12px;text-align:left}
-.stat-box strong{display:block;font-size:22px;font-family:var(--font-serif);color:#fff}
-.stat-box span{font-size:12px;color:var(--muted)}
-.pill-row{display:flex;flex-wrap:wrap;gap:6px}
-.pill{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:11.5px;border:1px solid var(--line);background:#0c1118;color:var(--gold-hi)}
-.pill-ether{border-color:rgba(82,158,132,.62);background:rgba(10,61,47,.42);color:#aef0d8}
-.pill-off{border-color:rgba(196,75,75,.55);background:rgba(92,14,14,.32);color:#f5bcbc}
-.pill-tech{border-color:rgba(82,158,132,.55);background:rgba(10,61,47,.32);color:#bcebd9}
-.pill-reac{border-color:rgba(201,169,102,.6);background:rgba(96,74,26,.3);color:#f3dca8}
-.pill-passive{border-color:rgba(157,120,196,.55);background:rgba(66,40,94,.3);color:#e4d2f8}
-.v8-box{border:1px solid var(--line);border-radius:10px;padding:11px 13px;background:rgba(8,12,18,.82);display:grid;gap:6px}
-.v8-box-gold{border-color:var(--line-gold);border-left:3px solid var(--gold)}
-.v8-box-ether{border-color:rgba(82,158,132,.48);border-left:3px solid var(--ether-hi)}
-.v8-ab-row{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:rgba(10,14,20,.75);display:grid;gap:4px}
+.stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stat-box{background:var(--bg-input);border:1px solid var(--line);border-top:2px solid var(--accent);border-radius:10px;padding:14px;text-align:left}
+.stat-box strong{display:block;font-size:22px;font-family:var(--font-serif);font-weight:400;color:var(--text-strong)}
+.stat-box span{font-size:12.5px;color:var(--muted)}
+.pill-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:6px;font-size:12px;border:1px solid var(--line);background:#19191c;color:var(--text)}
+.pill-ether{border-color:rgba(76,143,120,.44);background:#19191c;color:#a9d6c6}
+.pill-off{border-color:rgba(168,88,88,.44);background:#19191c;color:#ddb4b4}
+.pill-tech{border-color:rgba(76,143,120,.4);background:#19191c;color:#b4d8cb}
+.pill-reac{border-color:rgba(196,168,114,.42);background:#19191c;color:#dfd0ae}
+.pill-passive{border-color:rgba(154,142,172,.38);background:#19191c;color:#d2c9dd}
+.v8-box{border:1px solid var(--line);border-radius:10px;padding:15px 18px;background:var(--bg-input);display:grid;gap:10px}
+.v8-box-gold{border-color:var(--line);border-left:2px solid var(--gold)}
+.v8-box-ether{border-color:var(--line);border-left:2px solid var(--accent)}
+.v8-ab-row{border:1px solid var(--line-soft);border-radius:8px;padding:12px 14px;background:var(--bg-input);display:grid;gap:6px}
 .v8-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
-.v8-table{width:100%;border-collapse:collapse;font-size:12.5px}
-.v8-table th{background:#0b1017;color:var(--gold-hi);font-family:var(--font-serif);text-align:left;padding:8px;border-bottom:1px solid var(--line-gold);white-space:nowrap}
-.v8-table td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.v8-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.v8-table th{background:#18181b;color:var(--gold-hi);font-family:var(--font-serif);font-weight:400;text-align:left;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.v8-table td{padding:9px 10px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
 .subtabs{display:flex;flex-wrap:wrap;gap:8px}
-.grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
-.item-card{text-align:left;padding:0;overflow:hidden;display:flex;flex-direction:column;background:linear-gradient(170deg,#121720 0%,#090c11 100%);border:1px solid var(--line);border-radius:var(--radius)}
-.item-card:hover{border-color:var(--ether-hi)}
-.item-card-img{width:100%;height:150px;object-fit:cover;display:block;background:#070a0e}
-.item-card-body{padding:12px 14px;display:grid;gap:4px}
-.item-card-body strong{font-family:var(--font-serif);font-size:17px;color:#fff}
+.grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
+.item-card{text-align:left;padding:0;overflow:hidden;display:flex;flex-direction:column;background:var(--bg-card);border:1px solid var(--line);border-radius:var(--radius)}
+.item-card:hover{border-color:var(--accent)}
+.item-card-img{width:100%;aspect-ratio:16/9;object-fit:contain;display:block;background:#0e0e10}
+.item-card-body{padding:14px 16px;display:grid;gap:6px}
+.item-card-body strong{font-family:var(--font-serif);font-size:17px;font-weight:400;color:var(--text-strong)}
 .item-card-body small{color:var(--muted);font-size:12.5px}
-.banner-img{width:100%;max-height:360px;object-fit:cover;border-radius:10px;border:1px solid var(--line-gold);display:block;background:#070a0e}
-.race-banner-img{width:100%;max-height:420px;object-fit:contain;border-radius:10px;border:1px solid var(--line-gold);display:block;background:#070a0e}
-.codex-layout{display:grid;gap:14px}
-.tree-panel{display:grid;gap:10px;align-content:start}
-.tree-cat{border:1px solid var(--line);border-radius:10px;padding:10px;background:rgba(8,11,16,.75);display:grid;gap:6px}
+.media-16x9{width:100%;max-width:860px;aspect-ratio:16/9;object-fit:contain;background:#0e0e10;border-radius:10px;border:1px solid var(--line);display:block;margin:0 auto}
+.banner-img{width:100%;max-width:860px;aspect-ratio:16/9;object-fit:contain;border-radius:10px;border:1px solid var(--line);display:block;margin:0 auto;background:#0e0e10}
+.race-banner-img{width:100%;max-width:860px;aspect-ratio:16/9;object-fit:contain;border-radius:10px;border:1px solid var(--line);display:block;margin:0 auto;background:#0e0e10}
+.codex-layout{display:grid;gap:18px}
+.tree-panel{display:grid;gap:8px;align-content:start}
+.tree-cat{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--bg-input);display:grid;gap:6px}
 .tree-cat-btn{text-align:left;font-family:var(--font-serif);font-size:15.5px;color:var(--gold-hi);background:transparent;border:0;padding:4px 6px}
 .tree-list{display:grid;gap:4px;padding-left:8px}
-.tree-item{text-align:left;padding:6px 10px;font-size:13px;background:rgba(16,21,29,.7);border:1px solid transparent}
-.tree-item[aria-current="page"]{border-color:var(--gold-hi);background:rgba(10,61,47,.55);color:#fff}
-.adult-box{border:1px solid rgba(196,68,68,.55);border-left:4px solid #c94646;background:var(--blood-bg);border-radius:10px;padding:14px;display:grid;gap:8px}
-.adult-box .eyebrow{color:#f2b5b0}
-.md{display:grid;gap:10px;font-size:14.5px}
-.md p{margin:0}
-.md h2{font-size:20px;color:var(--gold-hi);margin-top:6px;border-bottom:1px solid var(--line);padding-bottom:4px}
-.md h3{font-size:17px;color:#e7edf5;margin-top:4px}
-.md ul,.md ol{margin:0;padding-left:20px;display:grid;gap:4px}
-.md blockquote{margin:0;padding:8px 12px;border-left:3px solid var(--gold);background:rgba(201,169,102,.08);color:#e7dcbf;border-radius:0 8px 8px 0}
-.md code{font-family:var(--font-mono);font-size:12.5px;background:#101620;padding:1px 5px;border-radius:4px;border:1px solid var(--line)}
-.md img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);display:block;margin:6px auto}
+.tree-item{text-align:left;padding:8px 11px;font-size:13.5px;background:var(--bg-elev);border:1px solid transparent;border-radius:8px}
+.tree-item[aria-current="page"]{border-color:var(--accent);background:var(--accent-bg);color:var(--text-strong)}
+.adult-box{border:1px solid rgba(168,78,78,.42);border-left:3px solid #a84e4e;background:var(--blood-bg);border-radius:10px;padding:16px;display:grid;gap:10px}
+.adult-box .eyebrow{color:#dfb4b0}
+.md{display:grid;gap:12px;font-size:14.8px}
+.md p{margin:0;max-width:74ch;line-height:1.68}
+.md strong{font-weight:600;color:#ece7de}
+.md h2{font-size:20px;color:var(--gold-hi);margin-top:8px;border-bottom:1px solid var(--line-soft);padding-bottom:6px}
+.md h3{font-size:17px;color:var(--text-strong);margin-top:6px}
+.md ul,.md ol{margin:0;padding-left:20px;display:grid;gap:6px}
+.md blockquote{margin:0;padding:10px 14px;border-left:2px solid var(--gold);background:rgba(196,168,114,.07);color:#ded6c2;border-radius:0 8px 8px 0}
+.md code{font-family:var(--font-mono);font-size:0.92em;font-weight:400;background:rgba(255,255,255,.05);padding:1px 5px;border-radius:4px;border:1px solid rgba(255,255,255,.08);color:#dcd6ca}
+.md img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);display:block;margin:8px auto}
 .md-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
-.md table{width:100%;border-collapse:collapse;font-size:13px}
-.md th{background:#0b1017;color:var(--gold-hi);font-family:var(--font-serif);text-align:left;padding:8px;border-bottom:1px solid var(--line-gold)}
-.md td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-.wiki-link{display:inline;padding:1px 6px;border-radius:4px;border:1px solid rgba(82,158,132,.45);background:rgba(10,61,47,.35);color:#bcebd9;font-size:inherit}
+.md table{width:100%;border-collapse:collapse;font-size:13.5px}
+.md th{background:#18181b;color:var(--gold-hi);font-family:var(--font-serif);font-weight:400;text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+.md td{padding:8px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+.wiki-link{display:inline;padding:1px 6px;border-radius:4px;border:1px solid rgba(76,143,120,.4);background:var(--accent-bg);color:#b7dcd0;font-size:inherit}
 .atlas-toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .atlas-breadcrumbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.atlas-stage-wrap{position:relative;border:1px solid var(--line-gold);border-radius:var(--radius);overflow:hidden;background:#040609;touch-action:none}
-.atlas-svg{width:100%;aspect-ratio:10/6.8;height:auto;min-height:240px;max-height:520px;display:block;user-select:none}
+.atlas-stage-wrap{position:relative;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:#0a0a0b;touch-action:none}
+.atlas-svg{width:100%;aspect-ratio:10/6.8;height:auto;min-height:240px;max-height:540px;display:block;user-select:none}
 .atlas-node-g{cursor:pointer}
-.atlas-label{font-family:var(--font-sans);font-size:14px;fill:#eef3f8;text-anchor:middle;paint-order:stroke;stroke:#05070b;stroke-width:3.6px;stroke-linejoin:round;pointer-events:none}
-.atlas-drawer{background:linear-gradient(175deg,#131923 0%,#080b10 100%);border:1px solid var(--line-gold);border-radius:var(--radius);padding:14px;display:grid;gap:10px}
-.subplace-card{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:rgba(8,11,16,.8);display:grid;gap:8px}
+.atlas-label{font-family:var(--font-sans);font-size:14px;fill:#e8e5de;text-anchor:middle;paint-order:stroke;stroke:#0a0a0b;stroke-width:3.6px;stroke-linejoin:round;pointer-events:none}
+.atlas-drawer{background:var(--bg-card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;display:grid;gap:14px}
+.subplace-card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--bg-input);display:grid;gap:10px}
 .subplace-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.muted{color:var(--muted);font-size:13px}
+.muted{color:var(--muted);font-size:13.5px}
 .hidden{display:none!important}
 @media(min-width:768px){
-  .app-shell{padding-bottom:24px}
+  .app-shell{padding-bottom:28px}
+  .topbar{gap:14px;padding:12px 18px}
+  .brand{flex:0 1 auto}
+  .main-wrap{padding:26px 24px;gap:24px}
+  .card{padding:24px 26px;gap:18px}
   .brand-title{font-size:18px}
-  .search-wrap{width:230px}
+  .search-wrap{width:240px}
   .nav-desktop{display:flex}
   .bottom-nav{display:none}
   .stats-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .codex-layout{grid-template-columns:280px minmax(0,1fr);align-items:start}
-  .atlas-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(290px,1fr);gap:14px;align-items:start}
+  .codex-layout{grid-template-columns:270px minmax(0,1fr);align-items:start}
+  .atlas-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:18px;align-items:start}
 }
 
 
 .bottom-nav{grid-template-columns:repeat(5,1fr)}
-.pj-header-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px}
-.pj-list-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
-.pj-card{background:linear-gradient(170deg,#121720 0%,#090c11 100%);border:1px solid var(--line);border-radius:var(--radius);padding:14px;display:grid;gap:10px}
+.pj-header-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line-soft);padding-bottom:12px}
+.pj-list-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:14px}
+.pj-card{background:var(--bg-card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;display:grid;gap:12px}
 .pj-card:hover{border-color:var(--line-gold)}
-.pj-card-head{display:flex;gap:12px;align-items:center}
-.pj-avatar{width:54px;height:54px;border-radius:10px;object-fit:cover;border:1px solid var(--line-gold);background:#070a0e;flex-shrink:0}
-.pj-gauge-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.pj-notch-row{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
-.pj-notch{width:28px;height:26px;padding:0;border-radius:6px;font-size:12px;font-family:var(--font-mono);display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:#0a0e14;color:var(--muted)}
-.pj-notch-chair-on{background:linear-gradient(180deg,#8c2222 0%,#5c1010 100%);border-color:#d86a6a;color:#fff}
-.pj-notch-armor-on{background:linear-gradient(180deg,#4c5868 0%,#2b333e 100%);border-color:#b8c4d2;color:#fff}
-.pj-notch-shield-on{background:linear-gradient(180deg,#116850 0%,#0a3d2f 100%);border-color:#68cca8;color:#fff}
-.pj-notch-res-on{background:linear-gradient(180deg,#8a6d2e 0%,#523f18 100%);border-color:#e7d4a6;color:#fff}
+.pj-card-head{display:flex;flex-wrap:wrap;gap:14px;align-items:center;min-width:0}
+.pj-card-head>div:not(.pj-portrait-wrap){min-width:0;flex:1 1 180px}
+.pj-avatar{width:60px;height:60px;aspect-ratio:1/1;border-radius:10px;object-fit:cover;border:1px solid var(--line-gold);background:#0e0e10;flex-shrink:0}
+.pj-portrait-wrap{display:flex;flex-direction:column;align-items:flex-start;gap:8px;flex-shrink:0}
+.pj-portrait-1x1{width:80px;height:80px;aspect-ratio:1/1;border-radius:10px;object-fit:cover;border:1px solid var(--line-gold);background:#0e0e10;display:block}
+.pj-portrait-placeholder{width:80px;height:80px;aspect-ratio:1/1;border-radius:10px;border:1px solid var(--line);background:var(--bg-input);display:flex;align-items:center;justify-content:center;font-family:var(--font-serif);font-size:26px;color:var(--gold-hi)}
+.pj-portrait-actions{display:flex;flex-wrap:wrap;gap:6px}
+.pj-portrait-actions button{font-size:11.5px;padding:4px 8px}
+.pj-gauge-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pj-notch-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pj-notch{width:30px;height:28px;padding:0;border-radius:6px;font-size:12px;font-family:var(--font-mono);display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--bg-input);color:var(--muted)}
+.pj-notch-chair-on{background:#5c1f1f;border-color:#a84e4e;color:#f5ecec}
+.pj-notch-armor-on{background:#34363a;border-color:#7d8188;color:#f0ece4}
+.pj-notch-shield-on{background:#1c473a;border-color:#4c8f78;color:#eef7f4}
+.pj-notch-res-on{background:#4f4122;border-color:#c4a872;color:#f5ebd6}
 .pj-stepper{display:flex;flex-wrap:wrap;gap:6px}
-.pj-step-btn{font-size:12.5px;padding:6px 10px}
-.pj-two-col{display:grid;gap:12px}
-.pj-attr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:8px}
-.pj-attr-row{background:#0b1017;border:1px solid var(--line);border-radius:9px;padding:9px 10px;display:grid;gap:6px}
-.pj-attr-controls{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
-.pj-attr-controls button{padding:4px 7px;font-size:12px}
-.pj-attr-val{min-width:34px;text-align:center;font-family:var(--font-mono);font-size:15px;font-weight:700;color:#fff}
-.pj-skill-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:8px}
-.pj-skill-card{text-align:left;padding:10px 12px;display:grid;gap:4px;background:#0c1118;border:1px solid var(--line);border-radius:10px}
-.pj-skill-card-on{border-color:var(--gold-hi);background:rgba(10,61,47,.42);color:#fff}
-.pj-check-grid{display:flex;flex-wrap:wrap;gap:6px}
-.pj-check-pill{font-size:12.5px;padding:6px 10px;border-radius:8px;text-align:left}
-.pj-check-pill-on{border-color:var(--gold-hi);background:rgba(10,61,47,.52);color:#fff}
-.pj-block{background:linear-gradient(170deg,#121720 0%,#090c11 100%);border:1px solid var(--line);border-radius:var(--radius);padding:14px;display:grid;gap:12px}
-.pj-block-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding-bottom:8px}
-.pj-field-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px}
-.pj-field{display:grid;gap:4px;font-size:12.5px;color:var(--muted)}
-.pj-field input,.pj-field select,.pj-field textarea{background:#090c11;border:1px solid var(--line);border-radius:8px;padding:7px 10px;color:#fff;width:100%;font:inherit}
-.pj-field textarea{resize:vertical;min-height:66px}
-.pj-alert-danger{border:1px solid rgba(208,78,78,.65);border-left:4px solid #d44d4d;background:rgba(96,16,16,.38);border-radius:10px;padding:11px 13px;display:grid;gap:4px;color:#ffd8d6}
-.pj-alert-ok{border:1px solid rgba(82,158,132,.6);border-left:4px solid var(--ether-hi);background:rgba(10,61,47,.32);border-radius:10px;padding:9px 12px;color:#d6f7ec;font-size:13px}
-.pj-alert-warn{border:1px solid var(--line-gold);border-left:4px solid var(--gold);background:rgba(92,70,22,.28);border-radius:10px;padding:9px 12px;color:#f5e5bd;font-size:13px}
-.pj-roll-banner{border:1px solid var(--line-gold);border-radius:10px;padding:10px 12px;background:#0c121a;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
-.pj-roll-crit{border-color:#e7d4a6;background:rgba(116,92,34,.32)}
-.pj-roll-success{border-color:#529e84;background:rgba(10,61,47,.36)}
-.pj-roll-graze{border-color:#8fa6bd;background:rgba(36,52,70,.38)}
-.pj-roll-fail{border-color:#687482;background:rgba(28,34,42,.55)}
-.pj-roll-fumble{border-color:#d44d4d;background:rgba(98,16,16,.44)}
-.pj-states-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px}
-.pj-state-group{border:1px solid var(--line);border-radius:9px;padding:9px;background:#0a0e14;display:grid;gap:6px;align-content:start}
-.pj-state-btn{font-size:12px;padding:5px 8px;border-radius:7px}
-.pj-state-btn-on{border-color:#e7d4a6;background:rgba(140,28,28,.45);color:#fff}
-.pj-weapon-card{border:1px solid var(--line);border-radius:10px;padding:11px;background:#0a0f16;display:grid;gap:8px}
-.pj-mode-box{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#0e141d;display:grid;gap:5px}
-.pj-power-card{border:1px solid var(--line);border-radius:10px;padding:11px;background:#0b1017;display:grid;gap:6px}
-.pj-power-spent{opacity:.68;border-color:rgba(141,151,164,.3)}
-.pj-danger-btn{border-color:rgba(196,75,75,.55);color:#f5bcbc}
-.pj-danger-btn:hover{border-color:#e06868;background:rgba(110,18,18,.45);color:#fff}
-.pj-saved-badge{font-size:11.5px;color:#aef0d8;border:1px solid rgba(82,158,132,.5);background:rgba(10,61,47,.35);padding:3px 9px;border-radius:999px}
-.pj-sheet-stack{display:grid;gap:14px;min-width:0;max-width:100%}
-.main-wrap,.pj-sheet-stack>*,.pj-block,.pj-block>*,.pj-weapon-card,.pj-weapon-card>*,.pj-power-card,.pj-power-card>*,.v8-ab-row,.v8-box,.v8-table-wrap{min-width:0;max-width:100%}
-.pj-block select,.pj-weapon-card select,.card select{background:#090c11;border:1px solid var(--line);border-radius:8px;padding:7px 10px;color:#fff;max-width:100%;min-width:0;width:100%;text-overflow:ellipsis}
-.v8-table input[type="number"]{width:58px;background:#090c11;border:1px solid var(--line);border-radius:6px;padding:4px 6px;color:#fff;font-family:var(--font-mono)}
+.pj-step-btn{font-size:12.5px;padding:7px 11px}
+.pj-inline-stepper{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+.pj-inline-stepper input{flex:1;min-width:70px;width:auto}
+.pj-inline-stepper button{flex-shrink:0;padding:7px 10px}
+.pj-two-col{display:grid;gap:18px}
+.pj-attr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px}
+.pj-attr-row{background:var(--bg-input);border:1px solid var(--line);border-radius:9px;padding:12px;display:grid;gap:8px}
+.pj-attr-controls{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.pj-attr-controls button{padding:5px 8px;font-size:12px}
+.pj-attr-val{min-width:34px;text-align:center;font-family:var(--font-mono);font-size:15px;font-weight:600;color:var(--text-strong)}
+.pj-skill-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
+.pj-skill-card{text-align:left;padding:12px 14px;display:grid;gap:6px;background:var(--bg-input);border:1px solid var(--line);border-radius:10px}
+.pj-skill-card-on{border-color:var(--accent);background:var(--accent-bg);color:var(--text-strong)}
+.pj-check-grid{display:flex;flex-wrap:wrap;gap:7px}
+.pj-check-pill{font-size:13px;padding:7px 11px;border-radius:8px;text-align:left;background:var(--bg-input);border:1px solid var(--line)}
+.pj-check-pill-on{border-color:var(--accent);background:var(--accent-bg);color:var(--text-strong)}
+.pj-inspect-box{border:1px solid var(--line);border-left:2px solid var(--gold);border-radius:10px;padding:14px 16px;background:#111113;display:grid;gap:8px}
+.pj-inspect-modes{display:grid;gap:6px}
+.pj-inspect-mode{padding:8px 10px;border-radius:7px;background:var(--bg-card);border:1px solid var(--line-soft);display:grid;gap:3px;font-size:13.5px}
+.pj-lore-section{display:grid;gap:6px;padding-top:4px}
+.pj-lore-section h4{font-size:15.5px;color:var(--gold-hi)}
+.pj-path-progress{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg-input);display:grid;gap:12px}
+.pj-ability-list{display:grid;gap:10px}
+.pj-ability-item{border:1px solid var(--line-soft);border-radius:9px;padding:14px 16px;background:var(--bg-card);display:grid;gap:8px}
+.pj-ability-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px}
+.pj-ability-title{font-family:var(--font-serif);font-size:15.5px;font-weight:400;color:var(--text-strong)}
+.pj-ability-meta{font-size:12px;color:var(--muted);font-family:var(--font-mono);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pj-block{background:var(--bg-card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 14px;display:grid;gap:16px}
+.pj-block-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line-soft);padding-bottom:10px}
+.pj-field-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:14px}
+.pj-field{display:grid;gap:5px;font-size:12.5px;color:var(--muted)}
+.pj-field input,.pj-field select,.pj-field textarea{background:var(--bg-input);border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--text-strong);width:100%;font:inherit}
+.pj-field textarea{resize:vertical;min-height:72px}
+.pj-alert-danger{border:1px solid rgba(168,78,78,.55);border-left:3px solid #b84a4a;background:rgba(110,28,28,.26);border-radius:10px;padding:13px 15px;display:grid;gap:6px;color:#eed0ce}
+.pj-alert-ok{border:1px solid rgba(76,143,120,.45);border-left:3px solid var(--accent);background:var(--accent-bg);border-radius:10px;padding:10px 14px;color:#cde6dd;font-size:13.5px}
+.pj-alert-warn{border:1px solid var(--line-gold);border-left:3px solid var(--gold);background:rgba(196,168,114,.1);border-radius:10px;padding:10px 14px;color:#e5d8bc;font-size:13.5px}
+.pj-roll-banner{border:1px solid var(--line-gold);border-radius:10px;padding:12px 14px;background:var(--bg-input);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.pj-roll-crit{border-color:var(--gold);background:rgba(196,168,114,.16)}
+.pj-roll-success{border-color:var(--accent);background:var(--accent-bg)}
+.pj-roll-graze{border-color:#7c828a;background:rgba(124,130,138,.14)}
+.pj-roll-fail{border-color:var(--line);background:var(--bg-elev)}
+.pj-roll-fumble{border-color:#b84a4a;background:rgba(110,28,28,.28)}
+.pj-states-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+.pj-state-group{border:1px solid var(--line-soft);border-radius:9px;padding:12px;background:var(--bg-input);display:grid;gap:8px;align-content:start}
+.pj-state-btn{font-size:12.5px;padding:5px 9px;border-radius:7px}
+.pj-state-btn-on{border-color:#b84a4a;background:rgba(130,36,36,.32);color:var(--text-strong)}
+.pj-weapon-card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--bg-input);display:grid;gap:10px}
+.pj-mode-box{border:1px solid var(--line-soft);border-radius:8px;padding:10px 12px;background:var(--bg-card);display:grid;gap:6px}
+.pj-power-card{border:1px solid var(--line-soft);border-radius:10px;padding:14px 16px;background:var(--bg-input);display:grid;gap:8px}
+.pj-power-spent{opacity:.66;border-color:var(--line-soft)}
+.pj-danger-btn{border-color:rgba(168,78,78,.5);color:#dfb4b4}
+.pj-danger-btn:hover{border-color:#c95e5e;background:rgba(110,28,28,.35);color:#fff}
+.pj-saved-badge{font-size:11.5px;color:#b4d8cb;border:1px solid rgba(76,143,120,.4);background:var(--accent-bg);padding:4px 10px;border-radius:6px}
+.pj-sheet-stack{display:grid;gap:20px;min-width:0;max-width:100%}
+.main-wrap,.pj-sheet-stack>*,.pj-block,.pj-block>*,.pj-field-grid,.pj-field-grid>*,.pj-field,.pj-inline-stepper,.pj-states-grid,.pj-states-grid>*,.pj-state-group,.pj-ability-list,.pj-ability-item,.pj-mode-box,.pj-inspect-mode,.pj-weapon-card,.pj-weapon-card>*,.pj-power-card,.pj-power-card>*,.v8-ab-row,.v8-ab-row>*,.v8-box,.v8-box>*,.v8-table-wrap,.pj-path-progress,.pj-inspect-box{min-width:0;max-width:100%}
+.pj-ability-title,.pj-inspect-mode,.v8-ab-row,.pj-block p{overflow-wrap:break-word}
+.pj-block select,.pj-weapon-card select,.card select{background:var(--bg-input);border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--text-strong);max-width:100%;min-width:0;width:100%;text-overflow:ellipsis}
+.v8-table input[type="number"]{width:58px;background:var(--bg-input);border:1px solid var(--line);border-radius:6px;padding:5px 7px;color:var(--text-strong);font-family:var(--font-mono)}
 @media(min-width:768px){
-  .pj-two-col{grid-template-columns:280px minmax(0,1fr);align-items:start}
+  .pj-two-col{grid-template-columns:270px minmax(0,1fr);align-items:start}
+  .pj-block{padding:24px 26px;gap:18px}
+  .pj-portrait-1x1,.pj-portrait-placeholder{width:104px;height:104px}
 }
 </style>
 </head>
@@ -249,6 +284,9 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
   function isBelluaire(pathName) {
     return norm(pathName).includes("belluaire");
   }
+  function isValidPortraitDataUrl(raw) {
+    return typeof raw === "string" && /^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(raw) && raw.length <= 360000;
+  }
   function levelCapFor(level) {
     if (level >= 10) return 85;
     if (level >= 7) return 80;
@@ -312,14 +350,14 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       const n = norm(exp);
       if (/(1\s*\/\s*(combat|cbt)|par combat)/.test(n)) return { kind: "scene", rounds: 0, label: "1 / combat" };
       const m = n.match(/(\d+)\s*(tour|t\b)/);
-      if (m) { const r = clampInt(m[1], 1, 10, 1); return { kind: "rounds", rounds: r, label: "Recharge " + r + "t" }; }
+      if (m) { const r = clampInt(m[1], 1, 10, 1); return { kind: "rounds", rounds: r, label: "Rech. " + r + "t" }; }
     }
     if (isPassive) return { kind: "passive", rounds: 0, label: "Passif ★" };
     if (isAwakening) return { kind: "scene", rounds: 0, label: "1 / combat" };
     const n = norm(text);
     if (/(1\s*\/\s*(combat|cbt)|par combat)/.test(n)) return { kind: "scene", rounds: 0, label: "1 / combat" };
     const m = n.match(/(?:recharge|rech\.?|cd)\s*(?::|de)?\s*(\d+)\s*(?:tour|t\b)/);
-    if (m) { const r = clampInt(m[1], 1, 10, 1); return { kind: "rounds", rounds: r, label: "Recharge " + r + "t" }; }
+    if (m) { const r = clampInt(m[1], 1, 10, 1); return { kind: "rounds", rounds: r, label: "Rech. " + r + "t" }; }
     return { kind: "free", rounds: 0, label: "Actif" };
   }
   function normalizeUseEntry(raw, det) {
@@ -329,6 +367,121 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     }
     const sp = Boolean(raw);
     return { kind: det.kind, maxRounds: det.rounds, remainingRounds: sp && det.kind === "rounds" ? det.rounds : 0, spent: sp };
+  }
+  function sortPathAbilities(links) {
+    return (links || []).filter(l => l.role === "ability").slice().sort((a, b) => {
+      const la = Number(a.level || 0);
+      const lb = Number(b.level || 0);
+      if (la !== lb) return la - lb;
+      const pa = isPassiveAbility(a.targetContent) ? 1 : 0;
+      const pb = isPassiveAbility(b.targetContent) ? 1 : 0;
+      return pa - pb;
+    });
+  }
+  function isPassiveAbility(ac) {
+    const c = ac || {};
+    return String(c.kind || c.nature || "").toLowerCase() === "passive" || /passif/i.test(String(c.actionCost || ""));
+  }
+
+  function buildWeaponTooltipText(w) {
+    const c = w.content || {};
+    const head = [w.name, c.handling || "1M", c.etherTag || "", c.price || ""].filter(Boolean).join(" · ");
+    const modes = (w.links || []).filter(l => l.role === "mode").map((m, i) => {
+      const mc = m.targetContent || {};
+      const props = mc.properties ? (" [" + mc.properties + "]") : "";
+      const mName = String(m.targetName || "").trim();
+      const mLabel = !mName || /^mode\s*\d/i.test(mName) ? ("Mode " + (i + 1)) : ("Mode " + (i + 1) + " (" + mName + ")");
+      return mLabel + " : " + [mc.characteristic, mc.range, mc.damage].filter(Boolean).join(" · ") + props;
+    });
+    return [head, ...modes].join("\n");
+  }
+  function buildConsumableTooltipText(item) {
+    const c = item.content || {};
+    return [
+      item.name + (c.category ? " [" + c.category + "]" : "") + (c.price ? " · " + c.price : ""),
+      c.range ? "Portée/Emploi : " + c.range : "",
+      c.effect || c.description || ""
+    ].filter(Boolean).join("\n");
+  }
+  function fillWeaponInspectBox(box, w) {
+    box.textContent = "";
+    if (!w) {
+      box.appendChild(el("span", { class: "muted", text: "Survolez ou touchez une arme pour afficher ses deux modes et ses propriétés." }));
+      return;
+    }
+    const c = w.content || {};
+    const meta = [c.handling || "1M", c.etherTag || "", c.price || ""].filter(Boolean).join(" · ");
+    box.appendChild(el("div", { class: "pj-ability-head" }, [
+      el("strong", { class: "pj-ability-title", text: w.name }),
+      el("span", { class: "pj-ability-meta", text: meta })
+    ]));
+    const modes = (w.links || []).filter(l => l.role === "mode");
+    const mWrap = el("div", { class: "pj-inspect-modes" });
+    modes.forEach((m, idx) => {
+      const mc = m.targetContent || {};
+      const props = describeProps(mc.properties);
+      const propText = props.map(p => p.name + (p.effect ? " (" + p.effect + ")" : "")).join(" · ");
+      const mName = String(m.targetName || "").trim();
+      const mLabel = !mName || /^mode\s*\d/i.test(mName) ? ("Mode " + (idx + 1)) : ("Mode " + (idx + 1) + " · " + mName);
+      mWrap.appendChild(el("div", { class: "pj-inspect-mode" }, [
+        el("strong", { text: mLabel + " — " + [mc.characteristic, mc.range, mc.damage].filter(Boolean).join(" · ") }),
+        propText ? el("small", { class: "muted", text: propText }) : null
+      ]));
+    });
+    box.appendChild(mWrap);
+  }
+  function fillConsumableInspectBox(box, item) {
+    box.textContent = "";
+    if (!item) {
+      box.appendChild(el("span", { class: "muted", text: "Survolez ou touchez un consommable pour consulter son effet tactique V.8.1." }));
+      return;
+    }
+    const c = item.content || {};
+    const meta = [c.category || "", c.range ? "Portée : " + c.range : "", c.price || ""].filter(Boolean).join(" · ");
+    box.appendChild(el("div", { class: "pj-ability-head" }, [
+      el("strong", { class: "pj-ability-title", text: item.name }),
+      el("span", { class: "pj-ability-meta", text: meta })
+    ]));
+    if (c.effect || c.description) {
+      box.appendChild(el("p", { class: "muted", text: String(c.effect || c.description) }));
+    }
+  }
+
+  function cropPortraitToSquareDataUrl(file, callback) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const size = 256;
+          const side = Math.min(img.naturalWidth || img.width, img.naturalHeight || img.height);
+          const sx = Math.max(0, Math.floor(((img.naturalWidth || img.width) - side) / 2));
+          const sy = Math.max(0, Math.floor(((img.naturalHeight || img.height) - side) / 2));
+          const canvas = document.createElement("canvas");
+          canvas.width = size;
+          canvas.height = size;
+          const c2d = canvas.getContext("2d");
+          if (!c2d) { callback(null, "Canvas indisponible dans ce navigateur."); return; }
+          c2d.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+          let dataUrl = canvas.toDataURL("image/webp", 0.82);
+          if (!dataUrl || !dataUrl.startsWith("data:image/webp")) {
+            dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+          }
+          if (!isValidPortraitDataUrl(dataUrl)) {
+            callback(null, "Image trop lourde après compression.");
+            return;
+          }
+          callback(dataUrl, null);
+        } catch {
+          callback(null, "Impossible de recadrer cette image.");
+        }
+      };
+      img.onerror = () => callback(null, "Format d’image non reconnu (utilisez PNG, JPEG ou WebP).");
+      img.src = String(reader.result || "");
+    };
+    reader.onerror = () => callback(null, "Lecture du fichier image impossible.");
+    reader.readAsDataURL(file);
   }
 
   function buildWeaponFromCatalog(item, qualityId) {
@@ -432,7 +585,6 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     return paths.find(p => norm(p.name) === norm(name)) || null;
   }
 
-  // Persistance localStorage avec repli mémoire sécurisé
   let memoryPjs = [];
   function loadPjs() {
     try {
@@ -455,14 +607,13 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
   }
 
   const pjState = {
-    mode: "list", // "list" | "create" | "sheet"
+    mode: "list",
     activeId: null,
     deleteConfirmId: null,
     feedback: "",
     error: "",
-    powerFilter: "unlocked", // "unlocked" | "all"
+    powerFilter: "unlocked",
     lastRoll: null,
-    // État du Créateur V.8.1 en 5 étapes
     step: 1,
     cRaceId: races[0] ? races[0].definitionId : "",
     cClassId: classes[0] ? classes[0].id : "",
@@ -495,7 +646,6 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     pjState.cShieldId = linkedShields[0] ? linkedShields[0].id : "";
 
     const wIds = linkedWeapons.map(w => w.id);
-    // Double armement garanti sur 30/30 sous-voies
     if (wIds.length === 1 && weaponsCat.length > 1) {
       const primaryId = wIds[0];
       const primaryW = weaponsCat.find(w => w.id === primaryId) || linkedWeapons[0];
@@ -643,6 +793,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
         })) : [],
         abilityUses: (lv.abilityUses && typeof lv.abilityUses === "object") ? Object.assign({}, lv.abilityUses) : {},
         companion: (lv.companion && lv.companion.enabled) ? Object.assign({}, lv.companion) : null,
+        customPortraitDataUrl: isValidPortraitDataUrl(lv.customPortraitDataUrl) ? lv.customPortraitDataUrl : null,
         inventoryNotes: String(lv.inventoryNotes || ""),
         playerNotes: String(lv.playerNotes || "")
       }
@@ -716,6 +867,13 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     render();
   }
 
+  function resolvePjPortraitSrc(rec, classObj, raceObj) {
+    if (rec && rec.live && isValidPortraitDataUrl(rec.live.customPortraitDataUrl)) {
+      return rec.live.customPortraitDataUrl;
+    }
+    return mediaSrc((classObj && classObj.imageId) || (raceObj && raceObj.imageId));
+  }
+
   function renderPjList() {
     const list = loadPjs();
     const wrap = el("div", { class: "card" });
@@ -779,7 +937,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     for (const rec of list) {
       const cls = findClass(rec.character.className);
       const rc = findRace(rec.character.raceName);
-      const portrait = mediaSrc((cls && cls.imageId) || (rc && rc.imageId));
+      const portrait = resolvePjPortraitSrc(rec, cls, rc);
       const confirming = pjState.deleteConfirmId === rec.localId;
       const card = el("div", { class: "pj-card" }, [
         el("div", { class: "pj-card-head" }, [
@@ -865,7 +1023,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
 
     if (pjState.error) wrap.appendChild(el("div", { class: "pj-alert-danger", role: "alert", text: pjState.error }));
 
-    // ÉTAPE 1 : PEUPLE
+    // ÉTAPE 1 : PEUPLE (IMAGE 16:9 ENTIÈRE + LORE COMPLET + ATOUT & ÉVEIL)
     if (pjState.step === 1) {
       const cols = el("div", { class: "pj-two-col" });
       const list = el("div", { class: "tree-panel" }, races.map(r =>
@@ -880,9 +1038,35 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       const detail = el("div", { class: "card" });
       if (selectedRace) {
         const img = mediaSrc(selectedRace.imageId);
-        if (img) detail.appendChild(el("img", { class: "race-banner-img", src: img, alt: selectedRace.name }));
+        if (img) detail.appendChild(el("img", { class: "media-16x9", src: img, alt: selectedRace.name }));
+        detail.appendChild(el("div", { class: "eyebrow", text: "PEUPLE DE CYRKIEL · V.8.1" }));
         detail.appendChild(el("h3", { text: selectedRace.name }));
         if (selectedRace.epithet) detail.appendChild(el("p", { class: "muted", text: selectedRace.epithet }));
+
+        if (selectedRace.physiology) {
+          detail.appendChild(el("div", { class: "pj-lore-section" }, [
+            el("h4", { text: "Physiologie" }),
+            renderMarkdown(selectedRace.physiology)
+          ]));
+        }
+        if (selectedRace.society) {
+          detail.appendChild(el("div", { class: "pj-lore-section" }, [
+            el("h4", { text: "Société & Culture" }),
+            renderMarkdown(selectedRace.society)
+          ]));
+        }
+        if (selectedRace.extendedLore) {
+          detail.appendChild(el("details", { open: "open", class: "v8-box" }, [
+            el("summary", { text: "Chroniques & Lore étendu" }),
+            renderMarkdown(selectedRace.extendedLore)
+          ]));
+        }
+        if (DATA.view === "adult_18" && selectedRace.adultNote) {
+          detail.appendChild(el("div", { class: "adult-box" }, [
+            el("span", { class: "eyebrow", text: "CONTENU +18" }),
+            renderMarkdown(selectedRace.adultNote)
+          ]));
+        }
         if (selectedRace.trait) {
           detail.appendChild(el("div", { class: "v8-box v8-box-gold" }, [
             el("span", { class: "eyebrow", text: "★ ATOUT PHYSIOLOGIQUE (PASSIF)" }),
@@ -890,8 +1074,12 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
           ]));
         }
         if (selectedRace.awakening) {
+          const awMeta = [selectedRace.awakeningActionCost, selectedRace.awakeningEtherTag, selectedRace.awakeningRange, selectedRace.awakeningRecharge || "1/combat"].filter(Boolean).join(" · ");
           detail.appendChild(el("div", { class: "v8-box v8-box-ether" }, [
-            el("span", { class: "eyebrow", text: "⚡ ÉVEIL RACIAL (" + (selectedRace.awakeningRecharge || "1/combat") + ")" }),
+            el("div", { class: "pj-ability-head" }, [
+              el("span", { class: "eyebrow", text: "⚡ ÉVEIL RACIAL" }),
+              el("span", { class: "pj-ability-meta", text: awMeta })
+            ]),
             renderMarkdown(selectedRace.awakening)
           ]));
         }
@@ -905,7 +1093,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       return wrap;
     }
 
-    // ÉTAPE 2 : CLASSE & SOUS-VOIE
+    // ÉTAPE 2 : CLASSE (IMAGE 16:9 ENTIÈRE) & SOUS-VOIE (14 CAPACITÉS COMPLÈTES)
     if (pjState.step === 2) {
       const cols = el("div", { class: "pj-two-col" });
       const list = el("div", { class: "tree-panel" }, classes.map(c =>
@@ -928,7 +1116,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       if (selectedClass) {
         const cc = selectedClass.content || {};
         const img = mediaSrc(selectedClass.imageId);
-        if (img) detail.appendChild(el("img", { class: "banner-img", src: img, alt: selectedClass.name }));
+        if (img) detail.appendChild(el("img", { class: "media-16x9", src: img, alt: selectedClass.name }));
         detail.appendChild(el("h3", { text: selectedClass.name }));
         const pills = [];
         if (cc.etherTag) pills.push(el("span", { class: "pill pill-ether", text: String(cc.etherTag) }));
@@ -946,17 +1134,19 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
         }
         const sigLink = (selectedClass.links || []).find(l => l.role === "signature");
         if (sigLink) {
+          const sc = sigLink.targetContent || {};
+          const sigMeta = [sc.actionCost, sc.etherTag, sc.range, sc.recharge ? "Rech. " + sc.recharge : ""].filter(Boolean).join(" · ");
           detail.appendChild(el("div", { class: "v8-box v8-box-ether" }, [
-            el("span", { class: "eyebrow", text: "◈ APTITUDE SIGNATURE" }),
-            el("strong", { text: sigLink.targetName || "" }),
-            sigLink.targetContent && sigLink.targetContent.description ? renderMarkdown(String(sigLink.targetContent.description)) : null
+            el("div", { class: "pj-ability-head" }, [
+              el("span", { class: "eyebrow", text: "◈ APTITUDE SIGNATURE · " + (sigLink.targetName || "") }),
+              el("span", { class: "pj-ability-meta", text: sigMeta })
+            ]),
+            sc.description ? renderMarkdown(String(sc.description)) : null
           ]));
         }
         detail.appendChild(el("h4", { text: "Choisir la Sous-voie (A ou B)" }));
         const pGrid = el("div", { class: "pj-skill-grid" }, classPaths.map(p => {
           const isSel = selectedPath && p.id === selectedPath.id;
-          const abs = (p.links || []).filter(l => l.role === "ability").sort((a, b) => (a.level || 0) - (b.level || 0));
-          const previewAb = abs[0];
           return el("button", {
             type: "button",
             class: isSel ? "pj-skill-card pj-skill-card-on" : "pj-skill-card",
@@ -968,16 +1158,47 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
           }, [
             el("strong", { text: p.name }),
             p.content && p.content.description ? el("small", { class: "muted", text: String(p.content.description) }) : null,
-            isBelluaire(p.name) ? el("span", { class: "pill pill-ether", text: "Compagnon : Bête Catalyseur" }) : null,
-            previewAb ? el("small", { class: "muted", text: "N1 : " + previewAb.targetName }) : null
+            isBelluaire(p.name) ? el("span", { class: "pill pill-ether", text: "Compagnon : Bête Catalyseur" }) : null
           ]);
         }));
         detail.appendChild(pGrid);
-        if (selectedPath && selectedPath.content && selectedPath.content.companionRule) {
-          detail.appendChild(el("div", { class: "v8-box v8-box-gold" }, [
-            el("span", { class: "eyebrow", text: "COMPAGNON : BÊTE CATALYSEUR" }),
-            renderMarkdown(String(selectedPath.content.companionRule))
-          ]));
+
+        // Progression complète des 14 capacités de la sous-voie sélectionnée
+        if (selectedPath) {
+          const sortedAbs = sortPathAbilities(selectedPath.links);
+          const progPanel = el("div", { class: "pj-path-progress" }, [
+            el("div", { class: "pj-ability-head" }, [
+              el("h4", { text: "Progression complète de la sous-voie : " + selectedPath.name }),
+              el("span", { class: "pj-ability-meta", text: sortedAbs.length + " capacités · Niv. 1 → 10" })
+            ])
+          ]);
+          if (selectedPath.content && selectedPath.content.companionRule) {
+            progPanel.appendChild(el("div", { class: "v8-box v8-box-gold" }, [
+              el("span", { class: "eyebrow", text: "COMPAGNON : BÊTE CATALYSEUR" }),
+              renderMarkdown(String(selectedPath.content.companionRule))
+            ]));
+          }
+          const abList = el("div", { class: "pj-ability-list" });
+          for (const ab of sortedAbs) {
+            const ac = ab.targetContent || {};
+            const isPas = isPassiveAbility(ac);
+            const lvlPrefix = ab.level ? (isPas ? "★" + ab.level : "N" + ab.level) : "—";
+            const metaText = [
+              isPas ? "Passif ★" : String(ac.actionCost || "Actif"),
+              ac.etherTag ? String(ac.etherTag) : "",
+              ac.range ? String(ac.range) : "",
+              ac.recharge ? ("Rech. " + ac.recharge) : ""
+            ].filter(Boolean).join(" · ");
+            abList.appendChild(el("div", { class: "pj-ability-item" }, [
+              el("div", { class: "pj-ability-head" }, [
+                el("span", { class: "pj-ability-title", text: lvlPrefix + " · " + (ab.targetName || "") }),
+                el("span", { class: "pj-ability-meta", text: metaText })
+              ]),
+              ac.description ? renderMarkdown(String(ac.description)) : null
+            ]));
+          }
+          progPanel.appendChild(abList);
+          detail.appendChild(progPanel);
         }
       }
       cols.appendChild(list);
@@ -1061,9 +1282,11 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       return wrap;
     }
 
-    // ÉTAPE 5 : IDENTITÉ, DOTATION V.8.1 & CRÉATION
+    // ÉTAPE 5 : IDENTITÉ, DOTATION V.8.1, INFO-BULLES & APERÇU EN DIRECT
     const totalAttr = ATTRS_META.reduce((s, a) => s + (Number(pjState.cAttrs[a.code]) || 0), 0);
     const attrsOk = totalAttr === 385 && ATTRS_META.every(a => pjState.cAttrs[a.code] >= 20 && pjState.cAttrs[a.code] <= 70);
+    const selArmorItem = armorsCat.find(a => a.id === pjState.cArmorId) || armorsCat[0] || null;
+    const selShieldItem = shieldsCat.find(s => s.id === pjState.cShieldId) || null;
 
     wrap.appendChild(el("div", { class: "pj-field-grid" }, [
       el("label", { class: "pj-field" }, [
@@ -1103,6 +1326,31 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       ])
     ]));
 
+    // Récapitulatif immédiat Armure & Bouclier sélectionnés
+    const protSummaryLines = [];
+    if (selArmorItem) {
+      const ac = selArmorItem.content || {};
+      const protTxt = String(ac.protection || "1 Blindage");
+      const bldLabel = /blindage/i.test(protTxt) ? protTxt : ("Blindage " + protTxt);
+      protSummaryLines.push(el("div", { class: "pj-inspect-mode" }, [
+        el("strong", { text: "Armure : " + selArmorItem.name + " — " + bldLabel + (ac.shield && String(ac.shield) !== "0" ? " · Bouclier +" + ac.shield : "") + (ac.movement ? " · Dépl " + ac.movement : "") + (ac.agility && String(ac.agility) !== "0" ? " · AGI " + ac.agility : "") + (ac.price ? " · " + ac.price : "") }),
+        ac.specialRule ? el("small", { class: "muted", text: String(ac.specialRule) }) : null
+      ]));
+    }
+    if (selShieldItem) {
+      const sc = selShieldItem.content || {};
+      protSummaryLines.push(el("div", { class: "pj-inspect-mode" }, [
+        el("strong", { text: "Bouclier : " + selShieldItem.name + " — Protection " + (sc.protection || "+1") + (sc.agility && String(sc.agility) !== "0" ? " · AGI " + sc.agility : "") + (sc.price ? " · " + sc.price : "") }),
+        sc.specialRule ? el("small", { class: "muted", text: String(sc.specialRule) }) : null
+      ]));
+    }
+    if (protSummaryLines.length) {
+      wrap.appendChild(el("div", { class: "pj-inspect-box" }, [
+        el("span", { class: "eyebrow", text: "DÉTAILS DES PROTECTIONS SÉLECTIONNÉES" }),
+        ...protSummaryLines
+      ]));
+    }
+
     wrap.appendChild(el("label", { class: "pj-field" }, [
       el("span", { text: "Note d’identité / Historique" }),
       el("textarea", {
@@ -1120,12 +1368,19 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       el("span", { class: "pill", text: "Chair " + ((selectedClass && selectedClass.content && selectedClass.content.startingChair) || "5") })
     ]));
 
+    // Armes + panneau d'aperçu en direct (sans re-render destructeur)
     wrap.appendChild(el("h4", { text: "Armes de départ V.8.1 (" + pjState.cWeaponIds.length + " / 3 sélectionnées — double armement pré-sélectionné)" }));
+    const wpnPreviewBox = el("div", { class: "pj-inspect-box", "data-inspect": "weapon" });
+    const initialWpn = weaponsCat.find(w => w.id === pjState.cWeaponIds[0]) || weaponsCat[0] || null;
+    fillWeaponInspectBox(wpnPreviewBox, initialWpn);
+    wrap.appendChild(wpnPreviewBox);
+
     wrap.appendChild(el("div", { class: "pj-check-grid" }, weaponsCat.map(w => {
       const on = pjState.cWeaponIds.includes(w.id);
-      return el("button", {
+      const btn = el("button", {
         type: "button",
         class: on ? "pj-check-pill pj-check-pill-on" : "pj-check-pill",
+        title: buildWeaponTooltipText(w),
         onclick: () => {
           if (on) {
             if (pjState.cWeaponIds.length > 1) pjState.cWeaponIds = pjState.cWeaponIds.filter(id => id !== w.id);
@@ -1134,12 +1389,19 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
           }
           render();
         }
-      }, [
-        w.name + (w.content && w.content.etherTag ? " " + w.content.etherTag : "")
-      ]);
+      }, w.name + (w.content && w.content.etherTag ? " " + w.content.etherTag : ""));
+      btn.addEventListener("mouseenter", () => fillWeaponInspectBox(wpnPreviewBox, w));
+      btn.addEventListener("focus", () => fillWeaponInspectBox(wpnPreviewBox, w));
+      return btn;
     })));
 
+    // Consommables + panneau d'aperçu en direct
     wrap.appendChild(el("h4", { text: "2 Consommables V.8.1 de départ (" + pjState.cConsumableIds.length + " / 2)" }));
+    const consPreviewBox = el("div", { class: "pj-inspect-box", "data-inspect": "consumable" });
+    const initialCons = consumablesCat.find(c => c.id === pjState.cConsumableIds[0]) || consumablesCat[0] || null;
+    fillConsumableInspectBox(consPreviewBox, initialCons);
+    wrap.appendChild(consPreviewBox);
+
     for (const fam of CONS_FAMILIES) {
       const fItems = consumablesCat.filter(c => norm(c.content && c.content.category) === norm(fam));
       if (!fItems.length) continue;
@@ -1147,9 +1409,10 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
         el("span", { class: "eyebrow", text: fam }),
         el("div", { class: "pj-check-grid" }, fItems.map(c => {
           const on = pjState.cConsumableIds.includes(c.id);
-          return el("button", {
+          const btn = el("button", {
             type: "button",
             class: on ? "pj-check-pill pj-check-pill-on" : "pj-check-pill",
+            title: buildConsumableTooltipText(c),
             disabled: !on && pjState.cConsumableIds.length >= 2,
             onclick: () => {
               if (on) pjState.cConsumableIds = pjState.cConsumableIds.filter(id => id !== c.id);
@@ -1157,6 +1420,9 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
               render();
             }
           }, c.name);
+          btn.addEventListener("mouseenter", () => fillConsumableInspectBox(consPreviewBox, c));
+          btn.addEventListener("focus", () => fillConsumableInspectBox(consPreviewBox, c));
+          return btn;
         }))
       ]));
     }
@@ -1229,6 +1495,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
           consumables: chosenCons,
           abilityUses: {},
           companion: comp,
+          customPortraitDataUrl: null,
           inventoryNotes: String(cc.equipmentReference || ""),
           playerNotes: pjState.cIdentityNote.trim()
         }
@@ -1242,6 +1509,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       pjState.feedback = "Fiche PJ V.8.1 créée et enregistrée localement !";
       pjState.lastRoll = null;
       render();
+      window.scrollTo(0, 0);
     }
 
     wrap.appendChild(el("div", { class: "row" }, [
@@ -1289,21 +1557,66 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     const classObj = findClass(ch.className);
     const pathObj = findPath(ch.pathName, classObj);
     const cc = (classObj && classObj.content) || {};
-    const portrait = mediaSrc((classObj && classObj.imageId) || (raceObj && raceObj.imageId));
+    const portrait = resolvePjPortraitSrc(rec, classObj, raceObj);
+    const hasCustomPortrait = isValidPortraitDataUrl(lv.customPortraitDataUrl);
     const container = el("div", { class: "pj-sheet-stack" });
 
-    // Barre supérieure
+    // Input fichier portrait 1:1 caché
+    const portraitInput = el("input", {
+      type: "file",
+      accept: "image/png,image/jpeg,image/webp",
+      class: "hidden",
+      "aria-label": "Choisir un portrait personnalisé 1:1",
+      onchange: (e) => {
+        const file = e.target.files && e.target.files[0];
+        e.target.value = "";
+        if (!file) return;
+        cropPortraitToSquareDataUrl(file, (dataUrl, errMsg) => {
+          if (errMsg || !dataUrl) {
+            pjState.error = errMsg || "Portrait invalide.";
+            render();
+            return;
+          }
+          pjState.error = "";
+          pjState.feedback = "Portrait personnalisé 1:1 enregistré localement.";
+          updateActivePj(p => { p.live.customPortraitDataUrl = dataUrl; });
+        });
+      }
+    });
+    container.appendChild(portraitInput);
+
+    // Barre supérieure avec portrait carré 1:1
+    const portraitActions = [
+      el("button", { type: "button", text: "Changer le portrait", onclick: () => portraitInput.click() })
+    ];
+    if (hasCustomPortrait) {
+      portraitActions.push(el("button", {
+        type: "button",
+        text: "Portrait par défaut",
+        onclick: () => {
+          pjState.feedback = "Portrait réinitialisé sur l’illustration par défaut.";
+          updateActivePj(p => { p.live.customPortraitDataUrl = null; });
+        }
+      }));
+    }
+
     container.appendChild(el("div", { class: "card" }, [
       el("div", { class: "pj-header-bar" }, [
         el("div", { class: "pj-card-head" }, [
-          el("button", { type: "button", text: "← Mes PJ", onclick: () => { pjState.mode = "list"; pjState.feedback = ""; render(); } }),
-          portrait ? el("img", { class: "pj-avatar", src: portrait, alt: ch.name }) : null,
+          el("div", { class: "pj-portrait-wrap" }, [
+            portrait
+              ? el("img", { class: "pj-portrait-1x1", src: portrait, alt: ch.name })
+              : el("div", { class: "pj-portrait-placeholder", text: (ch.name || "?").slice(0, 1).toUpperCase() }),
+            el("div", { class: "pj-portrait-actions" }, portraitActions)
+          ]),
           el("div", null, [
+            el("div", { class: "eyebrow", text: "FICHE PJ INTERACTIVE · V.8.1" }),
             el("h2", { text: ch.name }),
             el("small", { class: "muted", text: [ch.raceName, ch.className, ch.pathName].filter(Boolean).join(" · ") })
           ])
         ]),
         el("div", { class: "row" }, [
+          el("button", { type: "button", text: "← Mes PJ", onclick: () => { pjState.mode = "list"; pjState.feedback = ""; render(); } }),
           el("span", { class: "pj-saved-badge", text: "Enregistré localement" }),
           el("button", { type: "button", class: "primary", text: "Exporter .cyrkiel-pj.json", onclick: () => {
             downloadJsonFile(safeSlugFile(ch.name) + ".cyrkiel-pj.json", toExportBundle(rec));
@@ -1312,7 +1625,8 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
           } })
         ])
       ]),
-      pjState.feedback ? el("div", { class: "pj-alert-ok", role: "status", text: pjState.feedback }) : null
+      pjState.feedback ? el("div", { class: "pj-alert-ok", role: "status", text: pjState.feedback }) : null,
+      pjState.error ? el("div", { class: "pj-alert-danger", role: "alert", text: pjState.error }) : null
     ]));
 
     // ========== BLOC I : IDENTITÉ, NIVEAU, KARATS, RECHERCHE & SAVOIR-FAIRE ==========
@@ -1325,19 +1639,19 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       el("span", { class: "pill", text: "Niv. " + lv.level + " · Plafond carac " + levelCapFor(lv.level) })
     ]));
     bloc1.appendChild(el("div", { class: "pj-field-grid" }, [
-      el("label", { class: "pj-field" }, [
+      el("div", { class: "pj-field" }, [
         el("span", { text: "Niveau (1–10)" }),
-        el("div", { class: "row" }, [
+        el("div", { class: "pj-inline-stepper" }, [
           el("button", { type: "button", text: "−", disabled: lv.level <= 1, onclick: () => updateActivePj(p => { p.live.level = Math.max(1, p.live.level - 1); }) }),
           el("strong", { text: "Niv. " + lv.level }),
           el("button", { type: "button", text: "+", disabled: lv.level >= 10, onclick: () => updateActivePj(p => { p.live.level = Math.min(10, p.live.level + 1); }) })
         ])
       ]),
-      el("label", { class: "pj-field" }, [
+      el("div", { class: "pj-field" }, [
         el("span", { text: "Karats (Ꝅ)" }),
-        el("div", { class: "row" }, [
+        el("div", { class: "pj-inline-stepper" }, [
           el("button", { type: "button", text: "−10", onclick: () => updateActivePj(p => { p.live.karats -= 10; }) }),
-          el("input", { type: "number", value: String(lv.karats), onchange: (e) => updateActivePj(p => { p.live.karats = clampInt(e.target.value, -999999, 9999999, p.live.karats); }) }),
+          el("input", { type: "number", "aria-label": "Karats", value: String(lv.karats), onchange: (e) => updateActivePj(p => { p.live.karats = clampInt(e.target.value, -999999, 9999999, p.live.karats); }) }),
           el("button", { type: "button", text: "+10", onclick: () => updateActivePj(p => { p.live.karats += 10; }) })
         ])
       ]),
@@ -1464,7 +1778,6 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       )
     ]));
 
-    // Jauge ressource interne de classe (si applicable)
     const effectiveResMax = norm(ch.pathName).includes("buveur de remanence") && lv.level >= 10
       ? Math.max(5, lv.classResourceMax || 0)
       : (lv.classResourceMax || 0);
@@ -1480,7 +1793,6 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       ));
     }
 
-    // Carte Compagnon : Bête Catalyseur (Belluaire du Sommet)
     if (isBelluaire(ch.pathName) || (lv.companion && lv.companion.enabled)) {
       const bst = beastStats(lv.level, lv.attributes);
       const comp = lv.companion && lv.companion.enabled
@@ -1522,7 +1834,6 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       bloc2.appendChild(compBox);
     }
 
-    // Séquelles corporelles 1d6 V.8.1
     const seqSelect = el("select", null, [
       el("option", { value: "", text: "+ Ajouter une séquelle permanente (1d6 V.8.1)…" }),
       ...sequelaePresets.map((sq, idx) => el("option", { value: String(idx), text: (idx + 1) + " · " + sq.name + " — " + sq.impact }))
@@ -1545,7 +1856,6 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       seqSelect
     ]));
 
-    // Palette 14+2 États tactiques en 4 groupes
     bloc2.appendChild(el("h4", { text: "États Tactiques V.8.1 (14 + 2)" }));
     const statesGrid = el("div", { class: "pj-states-grid" });
     for (const grp of tacticalStateGroups) {
@@ -1648,7 +1958,6 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       el("h3", { text: "Bloc IV — Arsenal bi-modes, Protections & Ceinturon Tactique" })
     ]));
 
-    // Armes
     for (let wi = 0; wi < lv.weapons.length; wi++) {
       const w = lv.weapons[wi];
       const qd = qualityDef(w.quality);
@@ -1706,7 +2015,6 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       }) })
     ]));
 
-    // Protections corporelles automatisées V.8.1
     bloc4.appendChild(el("h4", { text: "Protections corporelles automatisées V.8.1" }));
     const applyProtChange = (patch) => updateActivePj(p => {
       const merged = Object.assign({}, p.live.protections, patch);
@@ -1762,7 +2070,6 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       ])
     ]));
 
-    // Ceinturon tactique
     const totalDoses = lv.consumables.reduce((s, c) => s + (Number(c.doses) || 0), 0);
     const pCap = pouchCapV8(lv.protections, ch.pathName, lv.level);
     bloc4.appendChild(el("div", { class: "pj-header-bar" }, [
@@ -1802,7 +2109,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     ]));
     container.appendChild(bloc4);
 
-    // ========== BLOC V : POUVOIRS V.8.1, RECHARGES & TEMPO 2 BOUTONS ==========
+    // ========== BLOC V : POUVOIRS V.8.1 AÉRÉS, RECHARGES & TEMPO 2 BOUTONS ==========
     const bloc5 = el("section", { class: "pj-block" });
     bloc5.appendChild(el("div", { class: "pj-block-head" }, [
       el("h3", { text: "Bloc V — Pouvoirs V.8.1, Recharges & Tempo" }),
@@ -1850,11 +2157,10 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
 
     if (cc.identityMechanicName) {
       bloc5.appendChild(el("div", { class: "v8-box v8-box-gold" }, [
-        el("div", { class: "pill-row" }, [
-          el("span", { class: "eyebrow", text: "★ MÉCANIQUE IDENTITAIRE (PASSIF)" }),
-          cc.identityMechanicEtherTag ? el("span", { class: "pill pill-ether", text: String(cc.identityMechanicEtherTag) }) : null
+        el("div", { class: "pj-ability-head" }, [
+          el("span", { class: "eyebrow", text: "★ MÉCANIQUE IDENTITAIRE · " + String(cc.identityMechanicName) }),
+          cc.identityMechanicEtherTag ? el("span", { class: "pj-ability-meta", text: String(cc.identityMechanicEtherTag) }) : null
         ]),
-        el("strong", { text: String(cc.identityMechanicName) }),
         cc.identityMechanicDescription ? renderMarkdown(String(cc.identityMechanicDescription)) : null
       ]));
     }
@@ -1868,7 +2174,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       const awDet = detectCooldown(raceObj.awakening, false, true, raceObj.awakeningRecharge || "1/combat");
       const awSpent = normalizeUseEntry(lv.abilityUses.awakening, awDet).spent;
       bloc5.appendChild(el("div", { class: awSpent ? "pj-power-card pj-power-spent" : "v8-box v8-box-ether" }, [
-        el("div", { class: "pj-header-bar" }, [
+        el("div", { class: "pj-ability-head" }, [
           el("span", { class: "eyebrow", text: "⚡ ÉVEIL RACIAL (1/COMBAT) · " + raceObj.name }),
           renderUseButton("awakening", awDet)
         ]),
@@ -1880,44 +2186,48 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       const sc = sigLink.targetContent || {};
       const sigDet = detectCooldown(sc.description || "", false, false, sc.recharge);
       const sigSpent = normalizeUseEntry(lv.abilityUses.signature, sigDet).spent;
+      const sigMeta = [sc.actionCost, sc.etherTag, sc.range].filter(Boolean).join(" · ");
       bloc5.appendChild(el("div", { class: sigSpent ? "pj-power-card pj-power-spent" : "v8-box v8-box-ether" }, [
-        el("div", { class: "pj-header-bar" }, [
-          el("div", { class: "pill-row" }, [
-            el("span", { class: "eyebrow", text: "◈ APTITUDE SIGNATURE" }),
-            el("strong", { text: sigLink.targetName || "" }),
-            sc.actionCost ? el("span", { class: costPillClass(sc.actionCost, false), text: String(sc.actionCost) }) : null,
-            sc.etherTag ? el("span", { class: "pill pill-ether", text: String(sc.etherTag) }) : null,
-            sc.range ? el("span", { class: "pill", text: String(sc.range) }) : null
-          ]),
-          renderUseButton("signature", sigDet)
+        el("div", { class: "pj-ability-head" }, [
+          el("span", { class: "pj-ability-title", text: "◈ Signature · " + (sigLink.targetName || "") }),
+          el("div", { class: "pj-ability-meta" }, [
+            sigMeta ? el("span", { text: sigMeta }) : null,
+            renderUseButton("signature", sigDet)
+          ])
         ]),
         sc.description ? renderMarkdown(String(sc.description)) : null
       ]));
     }
 
-    const pathAbs = ((pathObj && pathObj.links) || []).filter(l => l.role === "ability").sort((a, b) => (a.level || 0) - (b.level || 0));
+    const pathAbs = sortPathAbilities(pathObj && pathObj.links);
     const visibleAbs = pathAbs.filter(ab => pjState.powerFilter === "all" || (ab.level || 1) <= lv.level);
+    const powersList = el("div", { class: "pj-ability-list" });
     for (let idx = 0; idx < visibleAbs.length; idx++) {
       const ab = visibleAbs[idx];
       const ac = ab.targetContent || {};
-      const isPas = String(ac.kind || ac.nature || "").toLowerCase() === "passive" || /passif/i.test(String(ac.actionCost || ""));
+      const isPas = isPassiveAbility(ac);
       const det = detectCooldown(ac.description || "", isPas, false, ac.recharge);
       const abKey = "path:" + (ab.level || "x") + ":" + (ab.targetName || "") + ":" + idx;
       const spent = !isPas && normalizeUseEntry(lv.abilityUses[abKey], det).spent;
-      bloc5.appendChild(el("div", { class: spent ? "pj-power-card pj-power-spent" : "pj-power-card" }, [
-        el("div", { class: "pj-header-bar" }, [
-          el("div", { class: "pill-row" }, [
-            el("strong", { text: (ab.level ? (isPas ? "★" + ab.level + " · " : "N" + ab.level + " · ") : "") + (ab.targetName || "") }),
-            el("span", { class: costPillClass(ac.actionCost, isPas), text: isPas ? "Passif ★" : String(ac.actionCost || "Actif") }),
-            ac.etherTag ? el("span", { class: "pill pill-ether", text: String(ac.etherTag) }) : null,
-            ac.range ? el("span", { class: "pill", text: String(ac.range) }) : null,
-            ac.recharge ? el("span", { class: "pill", text: String(ac.recharge) }) : null
-          ]),
-          renderUseButton(abKey, det)
+      const lvlPrefix = ab.level ? (isPas ? "★" + ab.level : "N" + ab.level) : "—";
+      const metaText = [
+        isPas ? "Passif ★" : String(ac.actionCost || "Actif"),
+        ac.etherTag ? String(ac.etherTag) : "",
+        ac.range ? String(ac.range) : "",
+        ac.recharge ? ("Rech. " + ac.recharge) : ""
+      ].filter(Boolean).join(" · ");
+      powersList.appendChild(el("div", { class: spent ? "pj-ability-item pj-power-spent" : "pj-ability-item" }, [
+        el("div", { class: "pj-ability-head" }, [
+          el("span", { class: "pj-ability-title", text: lvlPrefix + " · " + (ab.targetName || "") }),
+          el("div", { class: "pj-ability-meta" }, [
+            el("span", { text: metaText }),
+            renderUseButton(abKey, det)
+          ])
         ]),
         ac.description ? renderMarkdown(String(ac.description)) : null
       ]));
     }
+    bloc5.appendChild(powersList);
 
     bloc5.appendChild(el("label", { class: "pj-field" }, [
       el("span", { text: "Notes du joueur" }),
@@ -2068,9 +2378,13 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
           parent.appendChild(el("span", { class: "pill", text: display }));
         }
       } else if (tok.startsWith("**")) {
-        parent.appendChild(el("strong", { text: tok.slice(2, -2) }));
+        const st = el("strong");
+        appendInlineMarkdown(st, tok.slice(2, -2));
+        parent.appendChild(st);
       } else if (tok.startsWith("*")) {
-        parent.appendChild(el("em", { text: tok.slice(1, -1) }));
+        const em = el("em");
+        appendInlineMarkdown(em, tok.slice(1, -1));
+        parent.appendChild(em);
       } else if (tok.startsWith("`")) {
         parent.appendChild(el("code", { text: tok.slice(1, -1) }));
       }
@@ -2265,7 +2579,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       ));
       const detail = el("article", { class: "card" });
       const img = mediaSrc(selected.imageId);
-      if (img) detail.appendChild(el("img", { class: "race-banner-img", src: img, alt: selected.name }));
+      if (img) detail.appendChild(el("img", { class: "media-16x9", src: img, alt: selected.name }));
       detail.appendChild(el("div", { class: "eyebrow", text: "PEUPLE DE CYRKIEL · V.8" }));
       detail.appendChild(el("h2", { text: selected.name }));
       if (selected.epithet) detail.appendChild(el("p", { class: "muted", text: selected.epithet }));
@@ -2361,7 +2675,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     const activeArt = DATA.codex.articles.find(a => a.id === state.selectedArticleId);
     if (activeArt) {
       const cover = mediaSrc(activeArt.coverMediaId);
-      if (cover) content.appendChild(el("img", { class: "banner-img", src: cover, alt: activeArt.title }));
+      if (cover) content.appendChild(el("img", { class: "media-16x9", src: cover, alt: activeArt.title }));
       content.appendChild(el("div", { class: "eyebrow", text: "ARTICLE DU CODEX" }));
       content.appendChild(el("h2", { text: activeArt.title }));
       if (activeArt.subtitle) content.appendChild(el("p", { class: "muted", text: activeArt.subtitle }));
@@ -2502,7 +2816,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     const grid = el("div", { class: "grid-cards" }, items.map(item => {
       const card = el("div", { class: "card" });
       const img = mediaSrc(item.imageId);
-      if (img) card.appendChild(el("img", { class: "item-card-img", src: img, alt: item.name }));
+      if (img) card.appendChild(el("img", { class: "media-16x9", src: img, alt: item.name }));
       const headRow = [el("span", { class: "eyebrow", text: item.kind.toUpperCase() })];
       if (item.content.etherTag) headRow.push(el("span", { class: "pill pill-ether", text: String(item.content.etherTag) }));
       if (item.content.handling) headRow.push(el("span", { class: "pill", text: String(item.content.handling) }));
@@ -2628,7 +2942,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     if (isSiteMode) {
       const siteCard = el("div", { class: "card" });
       const bg = mediaSrc(currentParent.mapMediaId) || mediaSrc(currentParent.coverMediaId);
-      if (bg) siteCard.appendChild(el("img", { class: "banner-img", src: bg, alt: currentParent.title }));
+      if (bg) siteCard.appendChild(el("img", { class: "media-16x9", src: bg, alt: currentParent.title }));
       siteCard.appendChild(el("div", { class: "eyebrow", text: "SITE / QUARTIER" }));
       siteCard.appendChild(el("h2", { text: currentParent.title }));
       if (currentParent.summary) siteCard.appendChild(renderMarkdown(currentParent.summary));
@@ -2639,7 +2953,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
         for (const s of subs) {
           const sc = el("div", { class: "subplace-card" });
           const scImg = mediaSrc(s.coverMediaId);
-          if (scImg) sc.appendChild(el("img", { class: "banner-img", src: scImg, alt: s.title }));
+          if (scImg) sc.appendChild(el("img", { class: "media-16x9", src: scImg, alt: s.title }));
           sc.appendChild(el("strong", { text: s.title + (s.kind ? " · " + s.kind : "") }));
           if (s.subtitle) sc.appendChild(el("small", { class: "muted", text: s.subtitle }));
           if (s.bodyMarkdown) sc.appendChild(renderMarkdown(s.bodyMarkdown));
@@ -2732,7 +3046,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     const drawer = el("aside", { class: "atlas-drawer" });
     if (selected) {
       const cov = mediaSrc(selected.coverMediaId);
-      if (cov) drawer.appendChild(el("img", { class: "banner-img", src: cov, alt: selected.title }));
+      if (cov) drawer.appendChild(el("img", { class: "media-16x9", src: cov, alt: selected.title }));
       drawer.appendChild(el("div", { class: "eyebrow", text: (DATA.scaleLabels[selected.scale] || selected.scale).toUpperCase() }));
       drawer.appendChild(el("h2", { text: selected.title }));
       if (selected.subtitle) drawer.appendChild(el("p", { class: "muted", text: selected.subtitle }));
