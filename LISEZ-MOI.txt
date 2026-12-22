@@ -1,7 +1,7 @@
 CYRKIEL V.8.1 — PORTAIL JOUEUR HORS LIGNE
 =========================================
 
-Vue exportée : Vue Public (tout public)
+Vue exportée : Vue +18 (avec encarts adultes)
 Encyclopédie, Atlas & Fiches PJ autonomes hors ligne.
 Créez vos personnages dans l'onglet Mes PJ et échangez vos fiches via .cyrkiel-pj.json.
 
