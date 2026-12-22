@@ -173,7 +173,17 @@ body.lightbox-open,body.age-gate-open{overflow:hidden}
 .bottom-nav{grid-template-columns:repeat(5,1fr)}
 .pj-header-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line-soft);padding-bottom:10px}
 .pj-list-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:14px}
-.pj-card{background:var(--bg-elev);border:1px solid var(--line-elev);border-left:3px solid var(--amethyst);border-radius:var(--radius);padding:18px;display:grid;gap:12px;box-shadow:0 4px 16px rgba(0,0,0,.35)}
+.pj-notebook,.pj-note,.pj-editor{display:grid;gap:12px;min-width:0;overflow-wrap:anywhere}
+.pj-notebook{border-top:1px solid var(--line);padding-top:16px}
+.pj-note,.pj-editor{padding:12px;border:1px solid var(--line-elev);border-radius:10px;background:var(--bg-card)}
+.pj-note{border-left:3px solid var(--gold)}
+.pj-note textarea{min-height:180px;line-height:1.55}
+.pj-editor input[type=checkbox]{width:auto}
+.pj-editor .pj-check-grid button{font-size:12px;padding:5px 8px}
+.pj-editor .pj-check-grid button[aria-pressed=true]{border-color:var(--ether-hi);background:var(--ether-bg)}
+.pj-weapon-card,.pj-cockpit-id,.pj-block{overflow-wrap:anywhere}
+.pj-cockpit-id [hidden]{display:none}
+.pj-card{cursor:pointer;background:var(--bg-elev);border:1px solid var(--line-elev);border-left:3px solid var(--amethyst);border-radius:var(--radius);padding:18px;display:grid;gap:12px;box-shadow:0 4px 16px rgba(0,0,0,.35)}
 .pj-card:hover{border-color:var(--gold)}
 .pj-card-head{display:flex;flex-wrap:wrap;gap:14px;align-items:center;min-width:0}
 .pj-card-head>div:not(.pj-portrait-wrap){min-width:0;flex:1 1 180px}
@@ -323,6 +333,60 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     if (f.includes("tempo")) return "tone-gold";
     return "tone-ether";
   };
+  // Node 24 retire les annotations TypeScript avant la sérialisation.
+  function weaponAttackScore(
+  characteristic        ,
+  attributes                  ,
+  seriousWound         ,
+  qualityBonus        ,
+  uniqueBonus = 0,
+)         {
+  const codes           = characteristic.toUpperCase().match(/\b(?:VIG|AGI|DEX|PER|ERU|S-F|PRE|RUS)\b/g) ?? [];
+  const scores = attributes
+    .filter((a) => codes.includes(a.code))
+    .map((a) => Math.max(0, Number(a.base) + Number(a.bonus || 0) -
+      (seriousWound && a.code === "AGI" ? 10 : 0)));
+  return (scores.length ? Math.max(...scores) : 45) + qualityBonus + (Number(uniqueBonus) || 0);
+}
+  function protectionTotals(prot                  , qualities                         ) {
+  const armor = qualities.find((q) => q.id === prot.armorQuality);
+  const shield = qualities.find((q) => q.id === prot.shieldQuality);
+  const armorMax = prot.armorName ? (prot.armorBaseCrans ?? 0) + (armor?.armorBonus ?? 0) : 0;
+  const builtIn = prot.armorName ? (prot.armorShieldCrans ?? 0) + (armor?.grantsEther ? 1 : 0) : 0;
+  const equipped = prot.shieldName ? (prot.shieldBaseCrans ?? 0) + (shield?.shieldBonus ?? 0) : 0;
+  return { armorMax, shieldMax: Math.min(3, builtIn + equipped) };
+}
+  function toggleModeProperty(text        , name        )         {
+  const parts = text.split(/([,;\n]\s*)/);
+  const index = parts.findIndex((part) => part.trim().toLowerCase() === name.toLowerCase());
+  if (index < 0) return text.trim() ? text + ", " + name : name;
+  parts.splice(index === parts.length - 1 && index > 0 ? index - 1 : index, 2);
+  return parts.join("");
+}
+  function noteEntries(raw         , legacy        , title        )                   {
+  const entries                   = [];
+  const ids = new Set        ();
+  if (Array.isArray(raw)) {
+    for (const n of raw) {
+      if (!n || typeof n.body !== "string") continue;
+      const id = typeof n.id === "string" && n.id && !ids.has(n.id) ? n.id : crypto.randomUUID();
+      ids.add(id);
+      entries.push({
+        id, title: String(n.title ?? ""), body: n.body,
+        ...(typeof n.updatedAt === "string" ? { updatedAt: n.updatedAt } : {}),
+      });
+    }
+  }
+  return !entries.length && legacy ? [{ id: "legacy", title, body: legacy }] : entries;
+}
+  function notesMarkdown(entries                  )         {
+  return entries.map((n) => "### " + (n.title.trim() || "Sans titre") + "\n" + n.body).join("\n\n");
+}
+  const modeAttributes = ["VIG","AGI","DEX","PER","ERU","S-F","PRE","RUS","VIG/AGI","PER/DEX","RUS/S-F","ERU/DEX","PRE/S-F","VIG/S-F"];
+  const modeRanges = ["Contact","Courte","Moyenne","Longue","Contact / Courte"];
+  const modeProperties = ["Perforation","Brise-garde","Dispersion","Commotion","Déchiquetage","Virulence","Silencieux","Indirect","Zone"];
+  const beltFamilies = ["Survie","Offensif","Contrôle","Tempo","Éther","Spécial"];
+
   const STORAGE_KEY = "cyrkiel_player_pjs_v8";
   const ATTRS_META = [
     { code: "VIG", name: "Vigueur" },
@@ -615,49 +679,31 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     return {
       id: uid("cons"),
       name: item.name,
+      family: String(c.category || ""),
       doses: qty,
       maxDoses: qty,
       effect: String(c.effect || c.description || "")
     };
   }
-  function recomputeProtections(prot) {
-    const armorItem = armorsCat.find(a => norm(a.name) === norm(prot.armorName));
-    const shieldItem = shieldsCat.find(s => norm(s.name) === norm(prot.shieldName));
-    const aq = qualityDef(prot.armorQuality || "serie");
-    const sq = qualityDef(prot.shieldQuality || "serie");
-    let armorMax = 0;
-    let shieldMax = 0;
-    const next = Object.assign({}, prot);
-    if (armorItem) {
-      const ac = armorItem.content || {};
-      const baseBld = parseLeadingInt(ac.protection, 1);
-      const baseSh = parseLeadingInt(ac.shield, 0);
-      next.armorBaseCrans = baseBld;
-      next.armorShieldCrans = baseSh;
-      next.armorAgility = String(ac.agility || "0");
-      next.armorEtherTag = String(ac.etherTag || "");
-      next.armorRule = [ac.movement ? "Dépl " + ac.movement : "", ac.specialRule || ""].filter(Boolean).join(" · ");
-      armorMax = baseBld + (aq.armorBonus || 0);
-      shieldMax += baseSh + (aq.id === "relique" ? 1 : 0);
-    } else {
-      next.armorBaseCrans = 0;
-      next.armorShieldCrans = 0;
-      next.armorRule = prot.armorName ? (prot.armorRule || "") : "";
+  function recomputeProtections(prot, changed = prot) {
+    const next = { ...prot };
+    if ("armorName" in changed) {
+      const ac = armorsCat.find(a => a.name === prot.armorName)?.content;
+      next.armorBaseCrans = parseLeadingInt(ac?.protection, 0);
+      next.armorShieldCrans = parseLeadingInt(ac?.shield, 0);
+      next.armorAgility = String(ac?.agility || "");
+      next.armorMovement = String(ac?.movement || "");
+      next.armorEtherTag = String(ac?.etherTag || "");
+      next.armorRule = String(ac?.specialRule || "");
     }
-    if (shieldItem) {
-      const sc = shieldItem.content || {};
-      const baseSh = parseLeadingInt(sc.protection, 1);
-      next.shieldBaseCrans = baseSh;
-      next.shieldAgility = String(sc.agility || "0");
-      next.shieldEtherTag = String(sc.etherTag || "");
-      next.shieldRule = String(sc.specialRule || "");
-      shieldMax += baseSh + (sq.shieldBonus || 0);
-    } else {
-      next.shieldBaseCrans = 0;
-      next.shieldRule = prot.shieldName ? (prot.shieldRule || "") : "";
+    if ("shieldName" in changed) {
+      const sc = shieldsCat.find(s => s.name === prot.shieldName)?.content;
+      next.shieldBaseCrans = parseLeadingInt(sc?.protection, 0);
+      next.shieldAgility = String(sc?.agility || "");
+      next.shieldEtherTag = String(sc?.etherTag || "");
+      next.shieldRule = String(sc?.specialRule || "");
     }
-    shieldMax = Math.min(3, shieldMax);
-    return { protections: next, armorMax, shieldMax };
+    return { protections: next, ...protectionTotals(next, weaponQualities) };
   }
 
   function defaultAttrsForClass(cls) {
@@ -687,12 +733,31 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
   }
 
   let memoryPjs = [];
+  function defaultRoleForClass(selectedClass, selectedPath) {
+    const cc = selectedClass?.content || {};
+    const role = String(cc.role || "").trim();
+    if (role && !/^(?:VIG|AGI|DEX|PER|ERU|S-F|PRE|RUS|[\s,;/+·*-])+$/i.test(role)) return role;
+    const desc = String(selectedPath?.content?.description || "").replace(/^[^·]*·/, "").trim();
+    const text = desc || String(cc.doctrine || "");
+    return text.length <= 80 ? text : text.slice(0, 79).replace(/\s+\S*$/, "") + "…";
+  }
+
+  function prepareNotes(live) {
+    live.playerNoteEntries = noteEntries(live.playerNoteEntries, live.playerNotes, "Notes générales");
+    live.inventoryNoteEntries = noteEntries(live.inventoryNoteEntries, live.inventoryNotes, "Inventaire & matériel");
+    live.playerNotes = notesMarkdown(live.playerNoteEntries);
+    live.inventoryNotes = notesMarkdown(live.inventoryNoteEntries);
+  }
+
+  let unsaved = false;
   function loadPjs() {
+    if (unsaved) return memoryPjs;
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) {
+          for (const p of parsed) prepareNotes(p.live);
           memoryPjs = parsed;
           return memoryPjs;
         }
@@ -704,10 +769,24 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     memoryPjs = list;
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-    } catch {}
+      unsaved = false;
+    } catch {
+      unsaved = true;
+    }
+    const badge = document.querySelector(".pj-saved-badge");
+    if (badge) badge.textContent = saveStatus();
   }
 
+  function saveStatus() {
+    return unsaved ? "Stockage indisponible · exportez la fiche avant de quitter" : "Enregistré localement";
+  }
+
+  const foldedNotes = new Set();
   const pjState = {
+    confirmNote: null,
+    editingWeapon: null,
+    editingConsumable: null,
+    editingProtection: false,
     mode: "list",
     activeId: null,
     sheetTab: "combat",
@@ -830,9 +909,10 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     const lv = obj.live && typeof obj.live === "object" ? obj.live : null;
     if (!ch || !lv || !String(ch.name || "").trim()) return null;
     const validStateIds = new Set(tacticalStates.map(s => s.id));
-    const shieldMax = clampInt(lv.shieldMax, 0, 3, 0);
+    const totals = protectionTotals(lv.protections || {}, weaponQualities);
+    const shieldMax = clampInt(lv.shieldMax, 0, 3, totals.shieldMax);
     const chairMax = clampInt(lv.chairMax, 1, 30, 5);
-    const armorMax = clampInt(lv.armorMax, 0, 20, 0);
+    const armorMax = clampInt(lv.armorMax, 0, 20, totals.armorMax);
     const attrs = ATTRS_META.map(a => {
       const found = Array.isArray(lv.attributes) ? lv.attributes.find(x => x && x.code === a.code) : null;
       return { code: a.code, base: clampInt(found && found.base, 1, 100, 45), bonus: clampInt(found && found.bonus, -50, 50, 0) };
@@ -875,13 +955,14 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
           name: String(w.name),
           handling: String(w.handling || "1M"),
           quality: qualityDef(w.quality).id,
+          attackBonus: clampInt(w.attackBonus, -20, 30, 0),
           etherTag: String(w.etherTag || ""),
           modes: Array.isArray(w.modes) && w.modes.length ? w.modes.map(m => ({
             name: String(m.name || "Mode"),
             characteristic: String(m.characteristic || "VIG"),
             range: String(m.range || "Contact"),
-            baseDamage: clampInt(m.baseDamage, 0, 20, 2),
-            damageText: String(m.damageText || (String(m.baseDamage || 2) + " crans")),
+            baseDamage: clampInt(m.baseDamage, 0, 15, 2),
+            damageText: String(m.damageText || (String(m.baseDamage ?? 2) + " crans")),
             properties: String(m.properties || "")
           })) : [{ name: "Standard", characteristic: "VIG", range: "Contact", baseDamage: 2, damageText: "2 crans", properties: "" }],
           notes: String(w.notes || "")
@@ -890,13 +971,16 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
         consumables: Array.isArray(lv.consumables) ? lv.consumables.filter(c => c && c.name).map(c => ({
           id: String(c.id || uid("cons")),
           name: String(c.name),
-          doses: clampInt(c.doses, 0, 99, 1),
-          maxDoses: clampInt(c.maxDoses, 1, 99, 1),
+          family: String(c.family || ""),
+          doses: clampInt(c.doses, 0, clampInt(c.maxDoses, 1, 20, 1), 1),
+          maxDoses: clampInt(c.maxDoses, 1, 20, 1),
           effect: String(c.effect || "")
         })) : [],
         abilityUses: (lv.abilityUses && typeof lv.abilityUses === "object") ? Object.assign({}, lv.abilityUses) : {},
         companion: (lv.companion && lv.companion.enabled) ? Object.assign({}, lv.companion) : null,
         customPortraitDataUrl: isValidPortraitDataUrl(lv.customPortraitDataUrl) ? lv.customPortraitDataUrl : null,
+        inventoryNoteEntries: noteEntries(lv.inventoryNoteEntries, lv.inventoryNotes, "Inventaire & matériel"),
+        playerNoteEntries: noteEntries(lv.playerNoteEntries, lv.playerNotes, "Notes générales"),
         inventoryNotes: String(lv.inventoryNotes || ""),
         playerNotes: String(lv.playerNotes || "")
       }
@@ -931,7 +1015,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
           return;
         }
         const list = loadPjs().slice();
-        for (const rec of incoming) list.unshift(rec);
+        for (const rec of incoming) { prepareNotes(rec.live); list.unshift(rec); }
         savePjs(list);
         pjState.error = "";
         pjState.feedback = incoming.length === 1
@@ -951,16 +1035,68 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     reader.readAsText(file, "utf-8");
   }
 
-  function updateActivePj(mutator) {
+  function saveActivePjQuiet(mutator) {
     const list = loadPjs().slice();
     const idx = list.findIndex(p => p.localId === pjState.activeId);
     if (idx < 0) return;
-    const copy = JSON.parse(JSON.stringify(list[idx]));
-    mutator(copy);
-    copy.updatedAt = new Date().toISOString();
-    list[idx] = copy;
+    mutator(list[idx]);
+    list[idx].updatedAt = new Date().toISOString();
     savePjs(list);
+  }
+
+  function updateActivePj(mutator) {
+    saveActivePjQuiet(mutator);
     render();
+  }
+
+  function renderNotebook(lv, prefix, label) {
+    const key = prefix + "NoteEntries";
+    const notes = lv[key];
+    const change = (mutate, quiet = false) => {
+      const save = quiet ? saveActivePjQuiet : updateActivePj;
+      save(p => {
+        mutate(p.live[key]);
+        p.live[prefix + "Notes"] = notesMarkdown(p.live[key]);
+      });
+    };
+    return el("section", { class: "pj-notebook" }, [
+      el("div", { class: "pj-header-bar" }, [
+        el("h3", { text: label + " (" + notes.length + ")" }),
+        el("button", { type: "button", text: "+ Nouvelle note", onclick: () => {
+          pjState.confirmNote = null;
+          change(items => items.push({ id: uid("note"), title: "", body: "", updatedAt: new Date().toISOString() }));
+          const fields = document.querySelectorAll(".pj-note input");
+          fields[fields.length - 1]?.focus();
+        } })
+      ]),
+      ...notes.map((n, i) => {
+        const id = pjState.activeId + ":" + prefix + ":" + n.id;
+        const closed = foldedNotes.has(id);
+        const confirm = pjState.confirmNote === id;
+        const edit = field => e => change(items => {
+          items[i][field] = e.target.value;
+          items[i].updatedAt = new Date().toISOString();
+        }, true);
+        return el("div", { class: "pj-note" }, [
+          el("label", { class: "pj-field" }, el("input", { type: "text", "aria-label": "Titre de la note", placeholder: "Titre de la note", value: n.title, oninput: edit("title") })),
+          closed ? null : el("label", { class: "pj-field" }, el("textarea", { "aria-label": "Corps de la note", placeholder: "Écrire une note…", value: n.body, oninput: edit("body") })),
+          el("div", { class: "row" }, [
+            el("button", { type: "button", text: closed ? "Déplier" : "Replier", onclick: () => {
+              if (closed) foldedNotes.delete(id); else foldedNotes.add(id);
+              pjState.confirmNote = null;
+              render();
+            } }),
+            el("button", { type: "button", class: "pj-danger-btn", text: confirm ? "Confirmer suppression" : "Supprimer", onclick: () => {
+              if (!confirm) { pjState.confirmNote = id; render(); return; }
+              pjState.confirmNote = null;
+              foldedNotes.delete(id);
+              change(items => items.splice(i, 1));
+            } }),
+            confirm ? el("button", { type: "button", text: "Annuler", onclick: () => { pjState.confirmNote = null; render(); } }) : null
+          ])
+        ]);
+      })
+    ]);
   }
 
   function rollD100(label, target, isDefense) {
@@ -1042,7 +1178,19 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       const rc = findRace(rec.character.raceName);
       const portrait = resolvePjPortraitSrc(rec, cls, rc);
       const confirming = pjState.deleteConfirmId === rec.localId;
-      const card = el("div", { class: "pj-card" }, [
+      const openSheet = () => {
+        pjState.activeId = rec.localId;
+        pjState.mode = "sheet";
+        pjState.sheetTab = "combat";
+        pjState.statesDrawerOpen = pjState.editingProtection = false;
+        pjState.lastRoll = pjState.deleteConfirmId = pjState.confirmNote = null;
+        pjState.editingWeapon = pjState.editingConsumable = null;
+        render();
+        window.scrollTo(0, 0);
+      };
+      const card = el("div", { class: "pj-card", title: "Double-cliquer pour ouvrir la fiche",
+        ondblclick: e => { if (!e.target.closest("button")) openSheet(); }
+      }, [
         el("div", { class: "pj-card-head" }, [
           portrait ? el("img", { class: "pj-avatar", src: portrait, alt: rec.character.name }) : null,
           el("div", null, [
@@ -1058,7 +1206,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
           el("span", { class: "pill", text: rec.live.karats + " Ꝅ" })
         ]),
         el("div", { class: "row" }, [
-          el("button", { type: "button", class: "primary", text: "Ouvrir", onclick: () => { pjState.activeId = rec.localId; pjState.mode = "sheet"; pjState.sheetTab = "combat"; pjState.statesDrawerOpen = false; pjState.lastRoll = null; pjState.deleteConfirmId = null; render(); window.scrollTo(0, 0); } }),
+          el("button", { type: "button", class: "primary", text: "Ouvrir", onclick: openSheet }),
           el("button", { type: "button", text: "Exporter (.cyrkiel-pj.json)", onclick: () => {
             downloadJsonFile(safeSlugFile(rec.character.name) + ".cyrkiel-pj.json", toExportBundle(rec));
             pjState.feedback = "Fiche exportée : " + rec.character.name + ".cyrkiel-pj.json";
@@ -1577,7 +1725,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
           wantedLevel: "none",
           wantedBounty: 0,
           wantedNote: "",
-          roleTag: String(cc.keyAttributes || ""),
+          roleTag: defaultRoleForClass(selectedClass, selectedPath),
           affiliation: "",
           chairCurrent: startChair,
           chairMax: startChair,
@@ -1605,6 +1753,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
         }
       };
       const next = loadPjs().slice();
+      prepareNotes(newRec.live);
       next.unshift(newRec);
       savePjs(next);
       pjState.activeId = newRec.localId;
@@ -1678,6 +1827,124 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     return { desc, chars };
   }
 
+  function field(label, control) {
+    return el("label", { class: "pj-field" }, [el("span", { text: label }), control]);
+  }
+
+  function editText(label, value, set, list) {
+    return field(label, el(list === "multiline" ? "textarea" : "input", {
+      value: value ?? "", list: list === "multiline" ? undefined : list,
+      oninput: e => set(e.target.value)
+    }));
+  }
+
+  function editNumber(label, value, min, max, set) {
+    return field(label, el("input", {
+      type: "number", min, max, value: value ?? 0,
+      oninput: e => { if (e.target.value !== "") set(clampInt(e.target.value, min, max, min)); },
+      onchange: e => {
+        const n = clampInt(e.target.value, min, max, min);
+        e.target.value = String(n);
+        set(n);
+      }
+    }));
+  }
+
+  function editChoice(label, value, options, set) {
+    return field(label, el("select", { value, onchange: e => set(e.target.value) },
+      options.map(text => el("option", { value: text, text }))));
+  }
+
+  function editEther(tag, set) {
+    return el("label", { class: "row" }, [
+      el("input", { type: "checkbox", checked: Boolean(tag), onchange: e => set(e.target.checked ? "[Éther]" : "") }),
+      "[Éther]"
+    ]);
+  }
+
+  function newMode(index) {
+    return { name: "Mode " + index, characteristic: "VIG", range: "Contact", baseDamage: 2, damageText: "2 crans", properties: "" };
+  }
+
+  function weaponEditor(w, wi, refresh) {
+    const patch = (change, rebuild = false) => {
+      const save = rebuild ? updateActivePj : saveActivePjQuiet;
+      save(p => {
+        const weapon = p.live.weapons[wi];
+        change(weapon);
+        if (!rebuild) refresh(weapon);
+      });
+    };
+    return el("div", { class: "pj-editor" }, [
+      el("div", { class: "pj-field-grid" }, [
+        editText("Nom de l’arme", w.name, v => patch(x => x.name = v)),
+        editChoice("Maniement", w.handling.startsWith("2") ? "2M" : "1M", ["1M", "2M"], v => patch(x => x.handling = v, true)),
+        editNumber("Bonus d’attaque unique", w.attackBonus, -20, 30, v => patch(x => x.attackBonus = v)),
+        editEther(w.etherTag, v => patch(x => x.etherTag = v, true))
+      ]),
+      editText("Note d’arme unique / légendaire", w.notes, v => patch(x => x.notes = v), "multiline"),
+      ...w.modes.map((m, i) => {
+        const set = key => v => patch(x => {
+          x.modes[i][key] = v;
+          if (key === "baseDamage") x.modes[i].damageText = v + " crans";
+        });
+        const props = editText("Propriétés & effets spéciaux", m.properties, set("properties"), "multiline");
+        const input = props.querySelector("textarea");
+        const shortcuts = el("div", { class: "pj-check-grid" }, modeProperties.map(name =>
+          el("button", { type: "button", text: name, onclick: () => {
+            input.value = toggleModeProperty(input.value, name);
+            input.dispatchEvent(new Event("input"));
+          } })));
+        const mark = () => {
+          const selected = input.value.toLowerCase().split(/[,;\n]/).map(s => s.trim());
+          for (const b of shortcuts.children) b.setAttribute("aria-pressed", String(selected.includes(b.textContent.toLowerCase())));
+        };
+        input.addEventListener("input", mark);
+        mark();
+        return el("div", { class: "pj-mode-box" }, [
+          el("div", { class: "pj-header-bar" }, [
+            el("strong", { text: "Mode " + (i + 1) }),
+            w.modes.length > 1 ? el("button", { type: "button", title: "Supprimer le mode", text: "×", onclick: () => patch(x => x.modes.splice(i, 1), true) }) : null
+          ]),
+          el("div", { class: "pj-field-grid" }, [
+            editText("Nom du mode", m.name, set("name")),
+            editText("Caractéristique", m.characteristic, set("characteristic"), "pj-attributes"),
+            editText("Portée", m.range, set("range"), "pj-ranges"),
+            editNumber("Dégâts de base (crans)", m.baseDamage, 0, 15, set("baseDamage"))
+          ]),
+          props, shortcuts
+        ]);
+      }),
+      el("button", { type: "button", text: "+ Ajouter un mode", onclick: () => patch(x => x.modes.push(newMode(x.modes.length + 1)), true) })
+    ]);
+  }
+
+  function qualityAttackBonusFor(id) {
+    return qualityDef(id).attackBonus || 0;
+  }
+
+  function weaponSummary(w, lv) {
+    const qd = qualityDef(w.quality);
+    const bonus = qualityAttackBonusFor(w.quality);
+    const details = [bonus ? "+" + bonus + " Facture" : "", w.quality === "ordre" ? "Crit +2" : "",
+      w.attackBonus ? (w.attackBonus > 0 ? "+" : "") + w.attackBonus + " unique" : ""].filter(Boolean).join(" · ");
+    return [
+      details ? el("small", { class: "muted", text: details }) : null,
+      w.notes ? el("small", { text: w.notes }) : null,
+      ...w.modes.map(m => {
+        const score = weaponAttackScore(m.characteristic, lv.attributes, lv.seriousWound, bonus, w.attackBonus);
+        const props = describeProps(m.properties);
+        return el("div", { class: "pj-mode-box" }, [
+          el("div", { class: "pj-header-bar" }, [
+            el("strong", { text: m.name + " · " + m.characteristic + " · " + m.range + " · " + (m.baseDamage + qd.bonus) + " crans" }),
+            el("button", { type: "button", class: "primary", text: "Lancer d100 (" + score + ")", onclick: () => rollD100(w.name + " — " + m.name, score, false) })
+          ]),
+          props.length ? el("div", { class: "pill-row" }, props.map(pr => el("span", { class: "pill", title: pr.effect, text: pr.name + (pr.effect ? " : " + pr.effect : "") }))) : null
+        ]);
+      })
+    ].filter(Boolean);
+  }
+
   function renderSheet() {
     const list = loadPjs();
     const rec = list.find(p => p.localId === pjState.activeId);
@@ -1736,7 +2003,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       ? Math.max(5, lv.classResourceMax || 0)
       : (lv.classResourceMax || 0);
 
-    const gaugesGrid = el("div", { class: "pj-gauges-grid" }, [
+    const buildGauges = lv => [
       renderNotchGauge("Chair biologique", lv.chairCurrent, lv.chairMax, "pj-notch-chair-on",
         v => updateActivePj(p => { p.live.chairCurrent = v; }),
         m => updateActivePj(p => { p.live.chairMax = Math.max(1, m); p.live.chairCurrent = Math.min(p.live.chairCurrent, p.live.chairMax); }),
@@ -1764,7 +2031,8 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
             "tone-gold"
           )
         : null
-    ]);
+    ];
+    const gaugesGrid = el("div", { class: "pj-gauges-grid" }, buildGauges(lv));
 
     const activeStateObjs = lv.tacticalStates
       .map(id => tacticalStates.find(s => s.id === id))
@@ -1815,14 +2083,15 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
           el("div", { class: "pill-row" }, [
             el("span", { class: "pill pill-gold", text: "Niv. " + lv.level }),
             el("span", { class: "pill pill-ether", text: lv.karats + " Ꝅ" }),
-            lv.roleTag ? el("span", { class: "pill pill-steel", text: lv.roleTag }) : null
+            el("span", { class: "pill pill-steel", title: "Rôle tactique", hidden: !lv.roleTag, text: lv.roleTag || "" }),
+            el("span", { class: "pill pill-gold", title: "Affiliation / Ordre", hidden: !lv.affiliation, text: lv.affiliation || "" })
           ])
         ]),
         el("div", { class: "row" }, [
           el("button", { type: "button", text: "← Mes PJ", onclick: () => { pjState.mode = "list"; pjState.feedback = ""; render(); } }),
-          el("span", { class: "pj-saved-badge", text: "Enregistré localement" }),
+          el("span", { class: "pj-saved-badge", text: saveStatus() }),
           el("button", { type: "button", class: "primary", text: "Exporter .cyrkiel-pj.json", onclick: () => {
-            downloadJsonFile(safeSlugFile(ch.name) + ".cyrkiel-pj.json", toExportBundle(rec));
+            downloadJsonFile(safeSlugFile(ch.name) + ".cyrkiel-pj.json", toExportBundle(loadPjs().find(p => p.localId === rec.localId)));
             pjState.feedback = "Fiche exportée au format cyrkiel-pj-v8 !";
             render();
           } })
@@ -2084,13 +2353,17 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       const rb = renderRollBanner();
       if (rb) weaponsSection.appendChild(rb);
 
+      for (const [id, values] of [["pj-attributes", modeAttributes], ["pj-ranges", modeRanges]]) {
+        weaponsSection.appendChild(el("datalist", { id }, values.map(value => el("option", { value }))));
+      }
       const weaponsGrid = el("div", { class: "pj-grid-2col" });
       for (let wi = 0; wi < lv.weapons.length; wi++) {
         const w = lv.weapons[wi];
         const qd = qualityDef(w.quality);
-        const wTone = w.etherTag ? "tone-ether" : "tone-crimson";
+        const editing = pjState.editingWeapon === w.id;
+        const wTone = w.etherTag || qd.grantsEther ? "tone-ether" : "tone-crimson";
         const wCard = el("div", { class: "pj-weapon-card " + wTone });
-        const qSel = el("select", { onchange: (e) => updateActivePj(p => { p.live.weapons[wi].quality = e.target.value; }) },
+        const qSel = el("select", { "aria-label": "Facture de l’arme", onchange: (e) => updateActivePj(p => { p.live.weapons[wi].quality = e.target.value; }) },
           weaponQualities.map(q => {
             const o = el("option", { value: q.id, text: q.label + " (" + q.weaponSummary + ")" });
             if (q.id === w.quality) o.selected = true;
@@ -2101,29 +2374,23 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
           el("div", { class: "pill-row" }, [
             el("strong", { text: w.name }),
             el("span", { class: "pill", text: w.handling }),
-            w.etherTag ? el("span", { class: "pill pill-ether", text: w.etherTag }) : null
+            w.etherTag || qd.grantsEther ? el("span", { class: "pill pill-ether", text: "[Éther]" }) : null
           ]),
           el("div", { class: "row" }, [
             qSel,
+            el("button", { type: "button", text: editing ? "Fermer" : "Modifier", onclick: () => {
+              pjState.editingWeapon = editing ? null : w.id;
+              render();
+            } }),
             el("button", { type: "button", class: "pj-danger-btn", text: "Retirer", onclick: () => updateActivePj(p => { p.live.weapons.splice(wi, 1); }) })
           ])
         ]));
-        for (const m of (w.modes || [])) {
-          const effDmg = (Number(m.baseDamage) || 0) + (qd.bonus || 0);
-          const charCode = ATTRS_META.find(a => norm(m.characteristic).includes(norm(a.code)));
-          const score = charCode ? (() => {
-            const at = lv.attributes.find(x => x.code === charCode.code);
-            return at ? Math.max(0, (Number(at.base) || 0) + (Number(at.bonus) || 0)) : 45;
-          })() : 45;
-          const propList = describeProps(m.properties);
-          wCard.appendChild(el("div", { class: "pj-mode-box" }, [
-            el("div", { class: "pj-header-bar" }, [
-              el("strong", { text: m.name + " · " + m.characteristic + " · " + m.range + " · " + effDmg + " crans" }),
-              el("button", { type: "button", class: "primary", text: "Lancer d100 (" + score + ")", onclick: () => rollD100(w.name + " — " + m.name, score, false) })
-            ]),
-            propList.length ? el("div", { class: "pill-row" }, propList.map(pr => el("span", { class: "pill", title: pr.effect, text: pr.name + (pr.effect ? " : " + pr.effect : "") }))) : null
-          ]));
-        }
+        const summary = el("div", { class: "pj-col-stack" }, weaponSummary(w, lv));
+        wCard.appendChild(summary);
+        if (editing) wCard.appendChild(weaponEditor(w, wi, weapon => {
+          wCard.querySelector("strong").textContent = weapon.name;
+          summary.replaceChildren(...weaponSummary(weapon, lv));
+        }));
         weaponsGrid.appendChild(wCard);
       }
       weaponsSection.appendChild(weaponsGrid);
@@ -2139,8 +2406,9 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       });
       weaponsSection.appendChild(el("div", { class: "row" }, [
         addWpnSel,
-        el("button", { type: "button", text: "+ Arme libre", onclick: () => updateActivePj(p => {
-          p.live.weapons.push({ id: uid("wpn"), name: "Arme personnalisée", handling: "1M", quality: "serie", etherTag: "", modes: [{ name: "Standard", characteristic: "VIG", range: "Contact", baseDamage: 2, damageText: "2 crans", properties: "" }], notes: "" });
+        el("button", { type: "button", text: "+ Arme libre / unique", onclick: () => updateActivePj(p => {
+          pjState.editingWeapon = uid("wpn");
+          p.live.weapons.push({ id: pjState.editingWeapon, name: "Arme personnalisée", handling: "1M", quality: "serie", attackBonus: 0, etherTag: "", modes: [newMode(1)], notes: "" });
         }) })
       ]));
       container.appendChild(weaponsSection);
@@ -2151,20 +2419,36 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
         el("h3", { text: "Protections corporelles V.8.1" }),
         el("span", { class: "pill pill-steel", text: "Bld " + lv.armorMax + " · Bouc " + lv.shieldMax + " (cap 3)" })
       ]));
-      const applyProtChange = (patch) => updateActivePj(p => {
-        const merged = Object.assign({}, p.live.protections, patch);
-        const res = recomputeProtections(merged);
-        p.live.protections = res.protections;
-        p.live.armorMax = res.armorMax;
-        p.live.armorCurrent = Math.min(res.armorMax, p.live.armorCurrent === 0 ? res.armorMax : p.live.armorCurrent);
-        p.live.shieldMax = res.shieldMax;
-        p.live.shieldCurrent = Math.min(res.shieldMax, p.live.shieldCurrent === 0 ? res.shieldMax : p.live.shieldCurrent);
-      });
+      const applyProtChange = (patch, quiet = false) => {
+        const save = quiet ? saveActivePjQuiet : updateActivePj;
+        save(p => {
+          const live = p.live;
+          const merged = { ...live.protections, ...patch };
+          const res = recomputeProtections(merged, quiet ? {} : patch);
+          live.protections = res.protections;
+          for (const key of ["armor", "shield"]) {
+            const max = key + "Max", current = key + "Current";
+            live[current] = live[current] === live[max] ? res[max] : Math.min(res[max], live[current]);
+            live[max] = res[max];
+          }
+          if (quiet) {
+            protSection.querySelector(".pill").textContent = "Bld " + live.armorMax + " · Bouc " + live.shieldMax + " (cap 3)";
+            gaugesGrid.replaceChildren(...buildGauges(live));
+          }
+        });
+      };
+      const prot = lv.protections;
+      const customArmor = prot.armorName && !armorsCat.some(a => a.name === prot.armorName);
+      const customShield = prot.shieldName && !shieldsCat.some(s => s.name === prot.shieldName);
       protSection.appendChild(el("div", { class: "pj-field-grid" }, [
         el("label", { class: "pj-field" }, [
           el("span", { text: "Armure V.8.1" }),
-          el("select", { onchange: (e) => applyProtChange({ armorName: e.target.value }) }, [
+          el("select", { onchange: e => {
+            if (e.target.value === "__custom__") pjState.editingProtection = true;
+            applyProtChange({ armorName: e.target.value === "__custom__" ? "Armure personnalisée" : e.target.value });
+          } }, [
             el("option", { value: "", text: "Sans armure (0 Blindage)" }),
+            el("option", { value: "__custom__", selected: customArmor, text: "Armure personnalisée (libre)" }),
             ...armorsCat.map(a => {
               const o = el("option", { value: a.name, text: a.name + " (" + ((a.content && a.content.protection) || "1 Bld") + ")" });
               if (norm(a.name) === norm(lv.protections.armorName)) o.selected = true;
@@ -2184,8 +2468,12 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
         ]),
         el("label", { class: "pj-field" }, [
           el("span", { text: "Bouclier V.8.1 (cap 3 crans)" }),
-          el("select", { onchange: (e) => applyProtChange({ shieldName: e.target.value }) }, [
+          el("select", { onchange: e => {
+            if (e.target.value === "__custom__") pjState.editingProtection = true;
+            applyProtChange({ shieldName: e.target.value === "__custom__" ? "Égide personnalisée" : e.target.value });
+          } }, [
             el("option", { value: "", text: "Aucun bouclier" }),
+            el("option", { value: "__custom__", selected: customShield, text: "Bouclier / Égide personnalisé(e)" }),
             ...shieldsCat.map(s => {
               const o = el("option", { value: s.name, text: s.name + " (" + ((s.content && s.content.protection) || "+1 Bouc") + ")" });
               if (norm(s.name) === norm(lv.protections.shieldName)) o.selected = true;
@@ -2204,15 +2492,40 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
           )
         ])
       ]));
-      if (lv.protections.armorRule || lv.protections.shieldRule) {
-        protSection.appendChild(el("div", { class: "v8-box tone-steel" }, [
-          lv.protections.armorRule ? el("small", { text: "Armure : " + lv.protections.armorRule }) : null,
-          lv.protections.shieldRule ? el("small", { text: "Bouclier : " + lv.protections.shieldRule }) : null
+      protSection.appendChild(el("button", {
+        type: "button", text: pjState.editingProtection ? "Fermer" : "Personnaliser / Protection libre",
+        onclick: () => { pjState.editingProtection = !pjState.editingProtection; render(); }
+      }));
+      if (pjState.editingProtection) {
+        const set = key => v => applyProtChange({ [key]: v }, true);
+        protSection.appendChild(el("div", { class: "pj-editor" }, [
+          el("strong", { text: "Armure personnalisée (libre)" }),
+          editText("Nom de l’armure", prot.armorName, set("armorName")),
+          el("div", { class: "pj-field-grid" }, [
+            editNumber("Blindage de base", prot.armorBaseCrans, 0, 10, set("armorBaseCrans")),
+            editNumber("Bouclier de base de l’armure", prot.armorShieldCrans, 0, 3, set("armorShieldCrans")),
+            editText("Déplacement", prot.armorMovement, set("armorMovement")),
+            editText("Malus AGI", prot.armorAgility, set("armorAgility"))
+          ]),
+          editText("Règle spéciale de l’armure", prot.armorRule, set("armorRule"), "multiline"),
+          el("strong", { text: "Bouclier / Égide personnalisé(e)" }),
+          editText("Nom du bouclier", prot.shieldName, set("shieldName")),
+          editNumber("Bouclier de base", prot.shieldBaseCrans, 0, 3, set("shieldBaseCrans")),
+          editEther(prot.shieldEtherTag, set("shieldEtherTag")),
+          editText("Règle spéciale du bouclier", prot.shieldRule, set("shieldRule"), "multiline")
+        ]));
+      } else {
+        const armor = [prot.armorName, prot.armorMovement && "Dépl " + prot.armorMovement,
+          prot.armorAgility && "AGI " + prot.armorAgility, prot.armorRule].filter(Boolean).join(" · ");
+        const shield = [prot.shieldName, prot.shieldEtherTag, prot.shieldRule].filter(Boolean).join(" · ");
+        if (armor || shield) protSection.appendChild(el("div", { class: "v8-box tone-steel" }, [
+          armor ? el("small", { text: armor }) : null, shield ? el("small", { text: shield }) : null
         ]));
       }
 
       const beltSection = el("section", { class: "pj-block tone-ether" });
-      const totalDoses = lv.consumables.reduce((s, c) => s + (Number(c.doses) || 0), 0);
+      const countDoses = items => items.reduce((s, c) => s + (Number(c.doses) || 0), 0);
+      const totalDoses = countDoses(lv.consumables);
       const pCap = pouchCapV8(lv.protections, ch.pathName, lv.level);
       beltSection.appendChild(el("div", { class: "pj-block-head" }, [
         el("h3", { text: "Ceinturon tactique (" + totalDoses + " / " + pCap + " poches)" }),
@@ -2220,7 +2533,8 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       ]));
       for (let ci = 0; ci < lv.consumables.length; ci++) {
         const c = lv.consumables[ci];
-        const cFam = resolveConsumableFamily(c.name);
+        const cFam = c.family || resolveConsumableFamily(c.name);
+        const editing = pjState.editingConsumable === c.id;
         const cTone = consumableToneClass(cFam);
         beltSection.appendChild(el("div", { class: "v8-ab-row " + cTone }, [
           el("div", { class: "pj-header-bar" }, [
@@ -2229,13 +2543,44 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
               cFam ? el("span", { class: "pill", text: cFam }) : null
             ]),
             el("div", { class: "row" }, [
+              el("button", { type: "button", text: editing ? "Fermer" : "Modifier", onclick: () => {
+                pjState.editingConsumable = editing ? null : c.id;
+                render();
+              } }),
               el("button", { type: "button", disabled: c.doses <= 0, text: "Utiliser (−1)", onclick: () => updateActivePj(p => { p.live.consumables[ci].doses = Math.max(0, p.live.consumables[ci].doses - 1); }) }),
-              el("button", { type: "button", text: "+1", onclick: () => updateActivePj(p => { p.live.consumables[ci].doses += 1; p.live.consumables[ci].maxDoses = Math.max(p.live.consumables[ci].maxDoses, p.live.consumables[ci].doses); }) }),
+              el("button", { type: "button", text: "+1", disabled: c.doses >= 20, onclick: () => updateActivePj(p => { p.live.consumables[ci].doses += 1; p.live.consumables[ci].maxDoses = Math.max(p.live.consumables[ci].maxDoses, p.live.consumables[ci].doses); }) }),
               el("button", { type: "button", class: "pj-danger-btn", text: "×", onclick: () => updateActivePj(p => { p.live.consumables.splice(ci, 1); }) })
             ])
           ]),
-          c.effect ? el("small", { class: "muted", text: c.effect }) : null
+          !editing && c.effect ? el("small", { class: "muted", text: c.effect }) : null
         ]));
+        if (editing) {
+          const set = key => v => saveActivePjQuiet(p => {
+            const item = p.live.consumables[ci];
+            item[key] = v;
+            if (key === "maxDoses") item.doses = Math.min(item.doses, v);
+            if (key === "doses") item.maxDoses = Math.max(item.maxDoses, v);
+            const total = countDoses(p.live.consumables);
+            beltSection.querySelector("h3").textContent = "Ceinturon tactique (" + total + " / " + pCap + " poches)";
+            const badge = beltSection.querySelector(".pill");
+            badge.textContent = total > pCap ? "Surplus (> " + pCap + ")" : "5 familles V.8.1";
+            badge.className = total > pCap ? "pill pill-off" : "pill pill-ether";
+            const fields = editor.querySelectorAll("input[type=number]");
+            if (key === "maxDoses") fields[0].value = item.doses;
+            if (key === "doses") fields[1].value = item.maxDoses;
+            editor.previousElementSibling.querySelector("strong").textContent = item.name + " (" + item.doses + " / " + item.maxDoses + ")";
+          });
+          const editor = el("div", { class: "pj-editor" }, [
+            editText("Nom du consommable", c.name, set("name")),
+            editChoice("Famille", cFam || "Spécial", beltFamilies, v => updateActivePj(p => p.live.consumables[ci].family = v)),
+            el("div", { class: "pj-field-grid" }, [
+              editNumber("Quantité actuelle", c.doses, 1, 20, set("doses")),
+              editNumber("Quantité max", c.maxDoses, 1, 20, set("maxDoses"))
+            ]),
+            editText("Effet complet", c.effect, set("effect"), "multiline")
+          ]);
+          beltSection.appendChild(editor);
+        }
       }
       const addConsSel = el("select", null, [
         el("option", { value: "", text: "+ Ajouter un consommable V.8.1 (18)…" }),
@@ -2249,11 +2594,14 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
         if (!picked) return;
         updateActivePj(p => { p.live.consumables.push(buildConsumableFromCatalog(picked, 1)); });
       });
-      beltSection.appendChild(addConsSel);
-      beltSection.appendChild(el("label", { class: "pj-field" }, [
-        el("span", { text: "Notes d’inventaire & matériel" }),
-        el("textarea", { value: lv.inventoryNotes || "", onchange: (e) => updateActivePj(p => { p.live.inventoryNotes = e.target.value; }) })
+      beltSection.appendChild(el("div", { class: "row" }, [
+        addConsSel,
+        el("button", { type: "button", text: "+ Consommable libre", onclick: () => updateActivePj(p => {
+          pjState.editingConsumable = uid("cons");
+          p.live.consumables.push({ id: pjState.editingConsumable, name: "Consommable personnalisé", family: "Spécial", doses: 1, maxDoses: 1, effect: "" });
+        }) })
       ]));
+      beltSection.appendChild(renderNotebook(lv, "inventory", "Notes d’inventaire & matériel"));
 
       container.appendChild(el("div", { class: "pj-grid-2col" }, [protSection, beltSection]));
       return container;
@@ -2428,11 +2776,21 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       ]),
       el("label", { class: "pj-field" }, [
         el("span", { text: "Rôle tactique" }),
-        el("input", { type: "text", value: lv.roleTag || "", onchange: (e) => updateActivePj(p => { p.live.roleTag = e.target.value; }) })
+        el("input", { type: "text", value: lv.roleTag || "", maxlength: 120, oninput: e => {
+          saveActivePjQuiet(p => { p.live.roleTag = e.target.value; });
+          const badge = cockpitRight.querySelector('.pj-cockpit-id [title="Rôle tactique"]');
+          badge.textContent = e.target.value;
+          badge.hidden = !e.target.value;
+        } })
       ]),
       el("label", { class: "pj-field" }, [
         el("span", { text: "Affiliation / Ordre" }),
-        el("input", { type: "text", value: lv.affiliation || "", onchange: (e) => updateActivePj(p => { p.live.affiliation = e.target.value; }) })
+        el("input", { type: "text", value: lv.affiliation || "", maxlength: 120, oninput: e => {
+          saveActivePjQuiet(p => { p.live.affiliation = e.target.value; });
+          const badge = cockpitRight.querySelector('.pj-cockpit-id [title="Affiliation / Ordre"]');
+          badge.textContent = e.target.value;
+          badge.hidden = !e.target.value;
+        } })
       ])
     ]));
 
@@ -2448,7 +2806,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       el("textarea", {
         value: ch.identityNote || "",
         placeholder: "Origine, serment, cicatrices ou lien d’escouade…",
-        onchange: (e) => updateActivePj(p => { p.character.identityNote = e.target.value; })
+        oninput: (e) => saveActivePjQuiet(p => { p.character.identityNote = e.target.value; })
       })
     ]));
 
@@ -2489,14 +2847,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       });
       idRight.appendChild(el("div", { class: "pj-field" }, skSelect));
     }
-    idRight.appendChild(el("label", { class: "pj-field" }, [
-      el("span", { text: "Notes du joueur" }),
-      el("textarea", {
-        value: lv.playerNotes || "",
-        placeholder: "Contacts, pistes d’enquête, dettes, souvenirs de séance…",
-        onchange: (e) => updateActivePj(p => { p.live.playerNotes = e.target.value; })
-      })
-    ]));
+    idRight.appendChild(renderNotebook(lv, "player", "Notes du joueur"));
 
     container.appendChild(el("div", { class: "pj-grid-2col" }, [idLeft, idRight]));
     return container;
@@ -2570,9 +2921,13 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     const node = document.createElement(tag);
     if (attrs) {
       for (const [k, v] of Object.entries(attrs)) {
-        if (v === undefined || v === null || v === false) continue;
+        if (v === undefined || v === null) continue;
         if (k === "class") node.className = String(v);
         else if (k === "text") node.textContent = String(v);
+        else if (k === "value") { node.value = String(v); }
+        else if (k === "checked") { node.checked = Boolean(v); }
+        else if (k === "selected") { node.selected = Boolean(v); }
+        else if (v === false) continue;
         else if (k.startsWith("on") && typeof v === "function") node.addEventListener(k.slice(2), v);
         else node.setAttribute(k, String(v));
       }
@@ -2583,6 +2938,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
         node.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
       }
     }
+    if (tag === "select" && attrs?.value != null) node.value = String(attrs.value);
     return node;
   }
 
@@ -2938,7 +3294,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     if (DATA.logo) heroChildren.push(el("img", { class: "hero-logo", src: DATA.logo, alt: "Cyrkiel" }));
     heroChildren.push(el("div", { class: "eyebrow", text: DATA.view === "adult_18" ? "CYRKIEL V.8.1 · PORTAIL JOUEUR HORS LIGNE · VUE +18" : "CYRKIEL V.8.1 · PORTAIL JOUEUR HORS LIGNE · VUE PUBLIC" }));
     heroChildren.push(el("h1", { text: "Cyrkiel V.8.1 — Portail Joueur Hors Ligne" }));
-    heroChildren.push(el("p", { class: "muted", text: "Encyclopédie, Atlas & Fiches PJ autonomes hors ligne · Zéro Secret MJ ni Bestiaire." }));
+    heroChildren.push(el("p", { class: "muted", text: "Encyclopédie, Atlas & Fiches PJ autonomes hors ligne." }));
 
     const visibleArsenalCount = DATA.rules.arsenal.filter(i => VISIBLE_ARSENAL_KINDS.includes(i.kind)).length;
     const stats = el("div", { class: "stats-grid" }, [
@@ -3523,6 +3879,31 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     const routes = DATA.atlas.routes.filter(r => r.parentNodeId === (currentParent ? currentParent.id : null));
     const selected = state.atlasSelectedId ? nodesById.get(state.atlasSelectedId) || null : null;
 
+    const canDive = n => n.discovered && (n.scale === "site" ||
+      DATA.atlas.nodes.some(child => child.parentId === n.id) ||
+      DATA.atlas.subplaces.some(s => s.nodeId === n.id));
+    let pendingSelection;
+    function dive(n) {
+      clearTimeout(pendingSelection);
+      if (!canDive(n)) { state.atlasSelectedId = n.id; render(); return; }
+      state.atlasParentId = n.id;
+      state.atlasSelectedId = null;
+      state.atlasZoom = 1;
+      state.atlasPanX = state.atlasPanY = 0;
+      render();
+    }
+    function selectPlace(e, n) {
+      // Ne pas remplacer le nœud DOM entre les deux clics.
+      clearTimeout(pendingSelection);
+      const select = () => {
+        if (!wrap.isConnected) return;
+        state.atlasSelectedId = n.id;
+        render();
+      };
+      if (!e.detail) select();
+      else pendingSelection = setTimeout(select, 400);
+    }
+
     const isSiteMode = currentParent && currentParent.scale === "site" && children.length === 0;
     const grid = el("div", { class: "atlas-grid" });
 
@@ -3610,7 +3991,8 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       const label = svgEl("text", { x: 0, y: 28, class: "atlas-label" });
       label.textContent = n.title;
       g.appendChild(label);
-      g.addEventListener("click", () => { state.atlasSelectedId = n.id; render(); });
+      g.addEventListener("click", e => selectPlace(e, n));
+      g.addEventListener("dblclick", () => dive(n));
       svg.appendChild(g);
     }
 
@@ -3650,11 +4032,10 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       if (DATA.view === "adult_18" && selected.adultMarkdown) {
         drawer.appendChild(el("div", { class: "adult-box" }, [el("div", { class: "eyebrow", text: "ENCART +18" }), renderMarkdown(selected.adultMarkdown)]));
       }
-      const hasKids = DATA.atlas.nodes.some(n => n.parentId === selected.id);
       const subs = DATA.atlas.subplaces.filter(s => s.nodeId === selected.id);
       const btns = [];
-      if (selected.discovered && (hasKids || selected.scale === "site" || subs.length > 0)) {
-        btns.push(el("button", { type: "button", class: "primary", text: "Plonger dans cette zone", onclick: () => { state.atlasParentId = selected.id; state.atlasSelectedId = null; state.atlasZoom = 1; state.atlasPanX = 0; state.atlasPanY = 0; render(); } }));
+      if (canDive(selected)) {
+        btns.push(el("button", { type: "button", class: "primary", text: "Plonger dans cette zone", onclick: () => dive(selected) }));
       }
       if (selected.codexArticleId) {
         btns.push(el("button", { type: "button", text: "Lire l’article Codex", onclick: () => openTarget({ kind: "article", id: selected.codexArticleId }) }));
@@ -3663,7 +4044,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       if (subs.length) {
         drawer.appendChild(el("h3", { text: "Sous-lieux (" + subs.length + ")" }));
         for (const s of subs) {
-          drawer.appendChild(el("div", { class: "subplace-card" }, [
+          drawer.appendChild(el("div", { class: "subplace-card", title: "Double-cliquer pour plonger dans cette zone", ondblclick: () => dive(selected) }, [
             el("strong", { text: s.title + (s.kind ? " · " + s.kind : "") }),
             s.bodyMarkdown ? renderMarkdown(s.bodyMarkdown) : null
           ]));
@@ -3674,7 +4055,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
       drawer.appendChild(el("h3", { text: currentParent ? currentParent.title : "Vue racine (" + children.length + " lieux)" }));
       drawer.appendChild(el("p", { class: "muted", text: "Touchez un marqueur sur la carte ou choisissez un lieu ci-dessous." }));
       const list = el("div", { class: "tree-panel" }, children.map(n =>
-        el("button", { type: "button", class: "tree-item", text: n.title + " · " + (DATA.scaleLabels[n.scale] || n.scale), onclick: () => { state.atlasSelectedId = n.id; render(); } })
+        el("button", { type: "button", class: "tree-item", text: n.title + " · " + (DATA.scaleLabels[n.scale] || n.scale), title: canDive(n) ? "Double-cliquer pour plonger dans cette zone" : undefined, onclick: e => selectPlace(e, n), ondblclick: () => dive(n) })
       ));
       drawer.appendChild(list);
     }
