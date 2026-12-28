@@ -153,6 +153,33 @@ body.lightbox-open,body.age-gate-open{overflow:hidden}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .muted{color:var(--muted);font-size:13.5px}
 .hidden{display:none!important}
+.namegen-panel{border:1px solid var(--line-gold);border-left:3px solid var(--gold);border-radius:var(--radius);padding:16px 18px;background:var(--bg-elev);display:grid;gap:14px;min-width:0;max-width:100%}
+.namegen-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--line-soft)}
+.namegen-head h3{margin:2px 0 0;font-size:17px;color:var(--text-strong)}
+.namegen-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+.namegen-group{display:grid;gap:5px}
+.namegen-label{font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--gold);font-family:var(--font-mono)}
+.namegen-pills{display:flex;flex-wrap:wrap;gap:6px}
+.namegen-pill{padding:5px 10px;font-size:12.5px;border-radius:7px;border:1px solid var(--line-elev);background:var(--bg-card);color:var(--text)}
+.namegen-pill[aria-pressed="true"]{background:var(--ether-bg);border-color:var(--ether-hi);color:var(--text-strong)}
+.namegen-check{display:inline-flex;align-items:center;gap:8px;font-size:13px;padding:6px 10px;border-radius:7px;background:var(--gold-bg);border:1px solid var(--line-gold);color:var(--text);cursor:pointer}
+.namegen-check input[type="checkbox"]{width:auto;margin:0}
+.namegen-initials{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.namegen-init{min-width:28px;height:28px;padding:0 6px;font-size:12px;font-family:var(--font-mono);border-radius:5px;border:1px solid var(--line-elev);background:var(--bg-input);color:var(--text)}
+.namegen-init[aria-pressed="true"]{background:var(--ether-bg);border-color:var(--ether-hi);color:var(--text-strong);font-weight:600}
+.namegen-init:disabled,.namegen-init-off{opacity:.34;cursor:not-allowed;text-decoration:line-through;color:var(--muted)}
+.namegen-results{display:grid;gap:8px}
+.namegen-result-card{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-radius:9px;background:var(--bg-card);border:1px solid rgba(85,176,146,.45)}
+.namegen-result-name{font-family:var(--font-serif);font-size:19px;color:var(--text-strong);overflow-wrap:anywhere}
+.namegen-rp-box{border-top:1px solid var(--line-soft);padding-top:10px;display:grid;gap:6px}
+.namegen-rp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));gap:8px}
+.namegen-rp-card{padding:8px 10px;border-radius:8px;background:var(--bg-card);border:1px solid var(--line-soft);font-size:12.5px;color:var(--muted);display:grid;gap:2px}
+.namegen-rp-card strong{color:var(--gold-hi);font-family:var(--font-serif);font-weight:600}
+.namegen-inline{display:grid;gap:8px;margin-top:4px;min-width:0}
+.namegen-inline-drawer{padding:12px 14px;border-radius:9px;background:var(--bg-elev);border:1px solid var(--line-gold);border-left:3px solid var(--ether-hi);display:grid;gap:10px;min-width:0}
+.namegen-proposals{display:flex;flex-wrap:wrap;gap:6px}
+.namegen-proposal{padding:6px 10px;font-size:13px;border-radius:7px;background:var(--bg-card);border:1px solid rgba(85,176,146,.45);color:var(--text-strong);text-align:left}
+.namegen-proposal:hover{border-color:var(--gold);background:var(--ether-bg)}
 @media(min-width:768px){
   .app-shell{padding-bottom:28px}
   .topbar{gap:14px;padding:12px 18px}
@@ -257,6 +284,7 @@ body.lightbox-open,body.age-gate-open{overflow:hidden}
 .pj-block{background:var(--bg-card);border:1px solid var(--line);border-top:1px solid rgba(207,169,98,.24);box-shadow:0 6px 24px rgba(0,0,0,.4);border-radius:var(--radius);padding:16px 14px;display:grid;gap:16px;align-content:start}
 .pj-block-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;background:var(--bg-header);border:1px solid var(--line);border-radius:9px;padding:10px 14px}
 .pj-field-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,195px),1fr));gap:12px}
+.pj-field-wide{grid-column:1/-1}
 .pj-field{display:grid;gap:5px;font-size:12.5px;color:var(--muted)}
 .pj-field input,.pj-field select,.pj-field textarea{background:var(--bg-input);border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--text-strong);width:100%;font:inherit}
 .pj-field textarea{resize:vertical;min-height:84px}
@@ -307,7 +335,7 @@ body.lightbox-open,body.age-gate-open{overflow:hidden}
   <script>
 window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
   "use strict";
-  const { DATA, state, el, renderMarkdown, renderNamedPowerText: ctxRenderNamedPowerText, mediaSrc, norm, costPillClass, abilityToneClass: ctxAbilityToneClass, consumableToneClass: ctxConsumableToneClass, render, openLightbox } = ctx;
+  const { DATA, state, el, renderMarkdown, renderNamedPowerText: ctxRenderNamedPowerText, mediaSrc, norm, costPillClass, abilityToneClass: ctxAbilityToneClass, consumableToneClass: ctxConsumableToneClass, render, openLightbox, nameGen } = ctx;
   const renderNamedPowerText = ctxRenderNamedPowerText || function(raw) {
     const text = String(raw || "").replace(/\r\n?/g, "\n").trim();
     const wrap = el("div", { class: "named-power-body" });
@@ -807,7 +835,14 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     cArmorId: "",
     cShieldId: "",
     cWeaponIds: [],
-    cConsumableIds: []
+    cConsumableIds: [],
+    cNgOpen: false,
+    cNgGender: "any",
+    cNgStatus: "common",
+    cNgInitial: null,
+    cNgCultureOpt: false,
+    cNgRaceSync: "",
+    cNgProposals: []
   };
 
   function syncCreatorDefaultsForClass(cls, pathItem) {
@@ -1540,16 +1575,151 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
     const selArmorItem = armorsCat.find(a => a.id === pjState.cArmorId) || armorsCat[0] || null;
     const selShieldItem = shieldsCat.find(s => s.id === pjState.cShieldId) || null;
 
-    wrap.appendChild(el("div", { class: "pj-field-grid" }, [
+    const nameInput = el("input", {
+      type: "text",
+      placeholder: "Ex. Torne Solvik",
+      value: pjState.cName,
+      oninput: (e) => { pjState.cName = e.target.value; }
+    });
+
+    const ngProfile = nameGen && selectedRace ? nameGen.getProfile(selectedRace.name) : null;
+    if (ngProfile && pjState.cNgRaceSync !== ngProfile.key) {
+      pjState.cNgRaceSync = ngProfile.key;
+      pjState.cNgInitial = null;
+      pjState.cNgCultureOpt = Boolean(ngProfile.cultureOption && ngProfile.cultureOption.defaultChecked);
+      pjState.cNgProposals = [];
+    }
+    const ngOptDisabled = Boolean(ngProfile && ngProfile.cultureOption && ngProfile.cultureOption.nobleOnly && pjState.cNgStatus !== "noble");
+    const ngActiveOpt = ngOptDisabled ? false : pjState.cNgCultureOpt;
+
+    const nameFieldBlock = el("div", { class: "pj-field pj-field-wide" }, [
       el("label", { class: "pj-field" }, [
         el("span", { text: "Nom du personnage *" }),
-        el("input", {
-          type: "text",
-          placeholder: "Ex. Kaelen de la Brèche",
-          value: pjState.cName,
-          oninput: (e) => { pjState.cName = e.target.value; }
+        nameInput
+      ])
+    ]);
+
+    if (ngProfile && nameGen) {
+      const applyPickedName = (fullName) => {
+        pjState.cName = fullName;
+        nameInput.value = fullName;
+      };
+      const inlineWrap = el("div", { class: "namegen-inline" });
+      inlineWrap.appendChild(el("div", { class: "row" }, [
+        el("button", {
+          type: "button",
+          text: "🎲 Générer un nom",
+          title: "Générer un nom " + ngProfile.name + " inédit",
+          onclick: () => {
+            const res = nameGen.generateName({
+              race: ngProfile.key,
+              gender: pjState.cNgGender,
+              status: pjState.cNgStatus,
+              initial: pjState.cNgInitial,
+              cultureOption: ngActiveOpt
+            });
+            applyPickedName(res.fullName);
+          }
+        }),
+        el("button", {
+          type: "button",
+          "aria-expanded": pjState.cNgOpen,
+          text: pjState.cNgOpen ? "Options ▴" : "Options ▾",
+          onclick: () => {
+            pjState.cNgOpen = !pjState.cNgOpen;
+            if (pjState.cNgOpen && (!pjState.cNgProposals || pjState.cNgProposals.length === 0)) {
+              pjState.cNgProposals = nameGen.generateSceneNames(ngProfile.key, 3, {
+                gender: pjState.cNgGender,
+                status: pjState.cNgStatus,
+                initial: pjState.cNgInitial,
+                cultureOption: ngActiveOpt
+              });
+            }
+            render();
+          }
         })
-      ]),
+      ]));
+
+      if (pjState.cNgOpen) {
+        const ngInits = nameGen.getInitialAvailability(ngProfile.key);
+        const gChoices = [
+          ["any", ngProfile.genderLabels.any],
+          ["female", ngProfile.genderLabels.female],
+          ["male", ngProfile.genderLabels.male],
+          ["neutral", ngProfile.genderLabels.neutral]
+        ];
+        const drawer = el("div", { class: "namegen-inline-drawer", role: "region", "aria-label": "Options du générateur de noms" });
+        drawer.appendChild(el("div", { class: "row" }, [
+          el("span", { class: "pill pill-gold", text: "Peuple : " + ngProfile.name + " (" + ngProfile.homeworld + ")" })
+        ]));
+        drawer.appendChild(el("div", { class: "namegen-pills" }, gChoices.map(([k, lbl]) =>
+          el("button", { type: "button", class: "namegen-pill", "aria-pressed": pjState.cNgGender === k, text: lbl, onclick: () => { pjState.cNgGender = k; render(); } })
+        )));
+        drawer.appendChild(el("div", { class: "namegen-pills" }, [
+          el("button", { type: "button", class: "namegen-pill", "aria-pressed": pjState.cNgStatus === "common", text: ngProfile.statusLabels.common, onclick: () => { pjState.cNgStatus = "common"; render(); } }),
+          el("button", { type: "button", class: "namegen-pill", "aria-pressed": pjState.cNgStatus === "noble", text: ngProfile.statusLabels.noble, onclick: () => { pjState.cNgStatus = "noble"; render(); } })
+        ]));
+        if (ngProfile.cultureOption) {
+          const cb = el("input", { type: "checkbox" });
+          cb.checked = ngActiveOpt;
+          cb.disabled = ngOptDisabled;
+          cb.onchange = (e) => { pjState.cNgCultureOpt = Boolean(e.target.checked); render(); };
+          drawer.appendChild(el("label", { class: "namegen-check" }, [
+            cb,
+            el("span", { text: ngProfile.cultureOption.label + (ngOptDisabled ? " (activer Noblesse)" : "") })
+          ]));
+        }
+        drawer.appendChild(el("div", { class: "namegen-initials", role: "group", "aria-label": "Première lettre" }, [
+          el("button", { type: "button", class: "namegen-init", "aria-pressed": pjState.cNgInitial === null, text: "Toutes", onclick: () => { pjState.cNgInitial = null; render(); } }),
+          ...ngInits.map(item => el("button", {
+            type: "button",
+            class: item.allowed ? "namegen-init" : "namegen-init namegen-init-off",
+            disabled: !item.allowed,
+            title: item.allowed ? ("Initiale " + item.letter) : item.reason,
+            "aria-pressed": pjState.cNgInitial === item.letter,
+            text: item.letter,
+            onclick: () => { pjState.cNgInitial = item.letter; render(); }
+          }))
+        ]));
+        drawer.appendChild(el("small", { class: "muted", text: ngProfile.acousticNote }));
+        drawer.appendChild(el("div", { class: "row" }, [
+          el("button", { type: "button", class: "primary", text: "Tirer 1 nom", onclick: () => {
+            const res = nameGen.generateName({
+              race: ngProfile.key,
+              gender: pjState.cNgGender,
+              status: pjState.cNgStatus,
+              initial: pjState.cNgInitial,
+              cultureOption: ngActiveOpt
+            });
+            applyPickedName(res.fullName);
+          } }),
+          el("button", { type: "button", text: "3 propositions", onclick: () => {
+            pjState.cNgProposals = nameGen.generateSceneNames(ngProfile.key, 3, {
+              gender: pjState.cNgGender,
+              status: pjState.cNgStatus,
+              initial: pjState.cNgInitial,
+              cultureOption: ngActiveOpt
+            });
+            render();
+          } })
+        ]));
+        if (pjState.cNgProposals && pjState.cNgProposals.length) {
+          drawer.appendChild(el("div", { class: "namegen-proposals" }, pjState.cNgProposals.map(item =>
+            el("button", {
+              type: "button",
+              class: "namegen-proposal",
+              text: item.oralForm ? (item.fullName + " (" + item.oralForm + ")") : item.fullName,
+              onclick: () => { applyPickedName(item.fullName); }
+            })
+          )));
+        }
+        inlineWrap.appendChild(drawer);
+      }
+      nameFieldBlock.appendChild(inlineWrap);
+    }
+
+    wrap.appendChild(el("div", { class: "pj-field-grid" }, [
+      nameFieldBlock,
       el("label", { class: "pj-field" }, [
         el("span", { text: "Armure V.8.1 (≥ 1 Blindage)" }),
         el("select", {
@@ -2869,6 +3039,933 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
   const DATA = window.__CYRKIEL_SHOWCASE__;
   if (!DATA) return;
 
+  // Moteur onomastique canonique partagé (Node 24 retire les types TS avant sérialisation)
+  function createNameGenRuntime(profiles                               ) {
+  const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+  const QUARANTINE = [
+    "veyr", "vaer", "vael", "vahl", "kael", "khaal",
+    "korr", "khorr", "sely", "sil", "shael", "sael",
+  ];
+  const OPAQUE = ["sz", "cz", "prz", "krz", "khz", "vzk"];
+  const ASPIRATED_H = [
+    "haut", "haute", "houle", "hune", "harpon", "hache", "haie", "hangar", "halo", "halte", "hors",
+  ];
+  const ALLOWED_TRIPLE_CLUSTERS = new Set([
+    "str", "skr", "spr", "spl", "stl", "skl", "svr", "svl", "sgr",
+    "ndr", "ntr", "ngr", "nkr", "nkl", "ncl", "nst", "nsk", "nsh", "nth", "ntn",
+    "mbr", "mpl", "mbl", "mpr", "mst",
+    "ldr", "ltr", "lgr", "lkr", "lkl", "lst", "lsk", "lsh", "lth", "lnd", "lnt", "ldn", "ltn",
+    "rdr", "rtr", "rgr", "rkr", "rbr", "rpr", "rkl", "rst", "rsk", "rsh", "rth", "rnd", "rnt", "rnk", "rmn", "rgn", "rdn", "rtn", "rkh",
+    "bdr", "gdr", "vdr", "zdr", "dgr", "vgr", "zgr", "btr", "ktr", "gtr", "zbr", "vbr",
+    "chr", "chl", "phr", "phl", "thr", "thl", "shr", "shl", "shm", "shn", "khr", "khl", "khm", "khn",
+    "rsv", "nsv", "lsv", "rsl", "nsl", "lsl", "rsm", "rzn", "rzk",
+    "vsk", "zsk", "dsk", "tsk", "ksk", "bsk", "gsk", "psk", "fsk", "msk",
+    "rnv", "lnv", "rnl", "rnw", "lnw", "ngw", "rgw", "rdw", "rtw", "lkw", "rkw",
+    "gwr", "dwr", "bwr", "kwr", "twr", "swr", "nwr", "mwr", "lwr", "rwr",
+    "nck", "lck", "rck", "sch", "nch", "lch", "rch", "sph", "mph", "nph",
+    "lfr", "rfr", "nfr", "lfl", "rfl", "nfl", "lcr", "rcr", "ncr",
+    "vsp", "rsp", "nsp", "lsp", "rbn", "lbn", "rgn", "lgn",
+  ]);
+
+  function stripAccents(raw        )         {
+    return String(raw || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+  }
+
+  function normKey(raw        )         {
+    return stripAccents(raw)
+      .toLowerCase()
+      .replace(/[’'`´\s\-_]/g, "");
+  }
+
+  function normCheck(raw        )         {
+    return stripAccents(raw)
+      .toLowerCase()
+      .replace(/[’'`´]/g, "'");
+  }
+
+  function firstLetterOf(word        )         {
+    const clean = stripAccents(String(word || "").trim()).toUpperCase();
+    for (let i = 0; i < clean.length; i++) {
+      const ch = clean[i];
+      if (ch >= "A" && ch <= "Z") return ch;
+    }
+    return "";
+  }
+
+  function capitalizeFirst(word        )         {
+    const s = String(word || "").trim();
+    if (!s) return "";
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
+  function joinSyl(a        , b        )         {
+    if (!a) return b;
+    if (!b) return a;
+    const la = stripAccents(a).toLowerCase();
+    const lb = stripAccents(b).toLowerCase();
+    if (la.length >= 2 && la[la.length - 1] === lb[0] && la[la.length - 2] === lb[0]) {
+      return a + b.slice(1);
+    }
+    const lastA = la[la.length - 1];
+    const firstB = lb[0];
+    if ("aeiouy".includes(lastA) && lastA === firstB) {
+      return a + b.slice(1);
+    }
+    return a + b;
+  }
+
+  function hasCleanJunction(a        , b        , allowHiatus         )          {
+    const la = stripAccents(a).toLowerCase();
+    const lb = stripAccents(b).toLowerCase();
+    if (!la || !lb) return false;
+    const endVowel = "aeiouy".includes(la[la.length - 1]);
+    const startVowel = "aeiouy".includes(lb[0]);
+    if (endVowel && startVowel) {
+      if (!allowHiatus) return false;
+      if (la[la.length - 1] === lb[0]) return false;
+      const pair = la[la.length - 1] + lb[0];
+      if (!["ia", "ie", "io", "ea", "eo", "ei", "ai", "oi", "ae", "ao", "ui"].includes(pair)) return false;
+    }
+    if (/^[bcdfghjklmnpqrstvwxz]+$/.test(la) && !startVowel) return false;
+    return true;
+  }
+
+  function hasQuarantine(text        )          {
+    const clean = stripAccents(text).toLowerCase().replace(/[’'`´\-]/g, "");
+    for (let i = 0; i < QUARANTINE.length; i++) {
+      if (clean.includes(QUARANTINE[i])) return true;
+    }
+    const spaced = stripAccents(text).toLowerCase();
+    for (let i = 0; i < QUARANTINE.length; i++) {
+      if (spaced.includes(QUARANTINE[i])) return true;
+    }
+    return false;
+  }
+
+  function isEuphonicWord(word        )          {
+    if (!word || word.length < 3) return false;
+    const raw = stripAccents(word).toLowerCase();
+    const noApos = raw.replace(/[’'`´]/g, "");
+    for (let i = 0; i < OPAQUE.length; i++) {
+      if (noApos.includes(OPAQUE[i])) return false;
+    }
+    if (/[aeiou]{3,}/.test(noApos)) return false;
+    if (/([aeiouy])\1\1/.test(noApos)) return false;
+    if (/([bcdfghjklmnpqrstvwxz])\1\1/.test(noApos)) return false;
+    if (/([bcdfghjklmnpqrstvwxz][aeiou]|[aeiou][bcdfghjklmnpqrstvwxz])\1/.test(noApos)) return false;
+    if (!/\d/.test(noApos) && !/[aeiouy]/.test(noApos)) return false;
+    const segments = raw.split(/[’'`´\-\s]+/).filter(Boolean);
+    for (let s = 0; s < segments.length; s++) {
+      const seg = segments[s];
+      if (/\d/.test(seg)) continue;
+      if (/[bcdfghjklmnpqrstvwxz]{4,}/.test(seg)) return false;
+      if (segments.length === 1 && seg.length === 3 && /^[bcdfghjklmnpqrstvwxz]{2}[aeiouy]$/.test(seg)) {
+        return false;
+      }
+      const matches = seg.match(/[bcdfghjklmnpqrstvwxz]{3}/g);
+      if (matches) {
+        for (let m = 0; m < matches.length; m++) {
+          if (!ALLOWED_TRIPLE_CLUSTERS.has(matches[m])) return false;
+        }
+      }
+      const segForClash = seg.replace(/^zh(?=[aeiouy])/, "z");
+      if (/(dt|td|pb|bp|kg|gk|bv|vb|fv|vf|sz|zs|cz|zc|kx|xk|qx|xq|wx|xw|jh|hj|bh|dh|fh|mh|nh|vh|zh|hh|jj|qq|vv|ww|xx)/.test(segForClash)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function formatFrenchDe(word        , kind        )         {
+    const clean = stripAccents(word).toLowerCase();
+    const startsVowel = /^[aeiouy]/.test(clean);
+    const startsMuteH = clean.startsWith("h") && !ASPIRATED_H.some((h) => clean.startsWith(h));
+    const elide = startsVowel || startsMuteH;
+    if (kind === "proper" || kind === "bare") {
+      return elide ? "d’" + word : "de " + word;
+    }
+    if (kind === "p") return "des " + word;
+    if (kind === "m") return elide ? "de l’" + word : "du " + word;
+    if (kind === "f") return elide ? "de l’" + word : "de la " + word;
+    return elide ? "d’" + word : "de " + word;
+  }
+
+  function contractDrakhilOral(firstName        )         {
+    const parts = firstName.split(/[’']/);
+    if (parts.length < 2) return firstName;
+    return parts[0] + parts.slice(1).join("").toLowerCase();
+  }
+
+  // Pré-indexation rapide des profils & ensembles exclus
+  const byKey = new Map                            ();
+  const aliasMap = new Map                            ();
+  const excludedFirstSets = new Map                     ();
+  const excludedLastSets = new Map                     ();
+
+  for (let i = 0; i < profiles.length; i++) {
+    const p = profiles[i];
+    byKey.set(p.key, p);
+    aliasMap.set(normKey(p.key), p);
+    aliasMap.set(normKey(p.name), p);
+    for (let a = 0; a < p.aliases.length; a++) {
+      aliasMap.set(normKey(p.aliases[a]), p);
+    }
+    const fSet = new Set        ();
+    for (let j = 0; j < p.excludedFirstNames.length; j++) {
+      const ex = p.excludedFirstNames[j];
+      fSet.add(normKey(ex));
+      fSet.add(normCheck(ex));
+    }
+    excludedFirstSets.set(p.key, fSet);
+
+    const lSet = new Set        ();
+    for (let j = 0; j < p.excludedLastNames.length; j++) {
+      const ex = p.excludedLastNames[j];
+      lSet.add(normKey(ex));
+      lSet.add(normCheck(ex));
+    }
+    excludedLastSets.set(p.key, lSet);
+  }
+
+  function resolveRaceKey(input        )                        {
+    const raw = String(input || "").trim();
+    if (!raw) return null;
+    const direct = aliasMap.get(normKey(raw));
+    if (direct) return direct.key;
+    const stripped = raw.replace(/^race[-_\s]+/i, "");
+    const viaStrip = aliasMap.get(normKey(stripped));
+    if (viaStrip) return viaStrip.key;
+    // Recherche par inclusion si titre long (ex. "Valren (Iodranis)")
+    const nk = normKey(raw);
+    for (let i = 0; i < profiles.length; i++) {
+      const pk = normKey(profiles[i].name);
+      if (nk.includes(pk)) return profiles[i].key;
+    }
+    return null;
+  }
+
+  function getProfile(race        )                            {
+    const key = resolveRaceKey(race);
+    return key ? byKey.get(key) || null : null;
+  }
+
+  function isValidFirstName(profile                    , candidate        , allowGlottalHere         )          {
+    if (!candidate || candidate.length < 2 || candidate.length > 26) return false;
+    const hasApos = /[’']/.test(candidate);
+    if (profile.allowGlottal === "never" && hasApos) return false;
+    if (profile.allowGlottal === "mandatory" && !hasApos) return false;
+    if (profile.allowGlottal === "archaic_noble" && !allowGlottalHere && hasApos) return false;
+    if (profile.forbiddenChars) {
+      const lower = stripAccents(candidate).toLowerCase();
+      for (let i = 0; i < profile.forbiddenChars.length; i++) {
+        if (lower.includes(profile.forbiddenChars[i])) return false;
+      }
+    }
+    if (hasQuarantine(candidate)) return false;
+    if (!isEuphonicWord(candidate)) return false;
+    const exSet = excludedFirstSets.get(profile.key);
+    if (exSet && (exSet.has(normKey(candidate)) || exSet.has(normCheck(candidate)))) {
+      return false;
+    }
+    if (profile.oralContracted) {
+      const oral = contractDrakhilOral(candidate);
+      if (hasQuarantine(oral)) return false;
+      if (exSet && (exSet.has(normKey(oral)) || exSet.has(normCheck(oral)))) return false;
+    }
+    return true;
+  }
+
+  function isValidLastName(profile                    , candidate        )          {
+    if (!candidate) return true;
+    if (hasQuarantine(candidate)) return false;
+    // Pour les patronymes locaux, vérifier l’euphonie
+    if (profile.lastSpec.kind === "local") {
+      const core = candidate.replace(/^(d’|de\s+)/i, "");
+      if (!isEuphonicWord(core)) return false;
+    }
+    const exSet = excludedLastSets.get(profile.key);
+    if (exSet && (exSet.has(normKey(candidate)) || exSet.has(normCheck(candidate)))) {
+      return false;
+    }
+    return true;
+  }
+
+  // Cache paresseux des pools de prénoms et patronymes valides par peuple
+  const firstPoolCache = new Map          
+                                             
+                           
+                                           
+    ();
+  const lastPoolCache = new Map          
+                     
+                    
+                      
+                    
+                           
+    ();
+
+  function buildFirstPool(profile                    ) {
+    const cached = firstPoolCache.get(profile.key);
+    if (cached) return cached;
+
+    const byGenderStatus                           = {
+      "female:common": [],
+      "female:noble": [],
+      "male:common": [],
+      "male:noble": [],
+      "neutral:common": [],
+      "neutral:noble": [],
+      "female:noble:opt": [],
+      "male:noble:opt": [],
+      "neutral:noble:opt": [],
+      "female:common:opt": [],
+      "male:common:opt": [],
+      "neutral:common:opt": [],
+    };
+    const allUnique = new Set        ();
+    const byInitial                              = {};
+    for (let i = 0; i < ALPHABET.length; i++) byInitial[ALPHABET[i]] = new Set        ();
+
+    const seenBucket                              = {};
+    for (const k of Object.keys(byGenderStatus)) seenBucket[k] = new Set        ();
+
+    const addCand = (bucket        , raw        , allowGlottalHere         , countInStats = true) => {
+      const cand = capitalizeFirst(raw);
+      if (!isValidFirstName(profile, cand, allowGlottalHere)) return;
+      if (!seenBucket[bucket].has(cand)) {
+        seenBucket[bucket].add(cand);
+        byGenderStatus[bucket].push(cand);
+      }
+      if (countInStats) {
+        allUnique.add(cand);
+        const init = firstLetterOf(cand);
+        if (init && byInitial[init]) byInitial[init].add(cand);
+      }
+    };
+
+    const spec = profile.firstSpec;
+    if (spec.kind === "varnaya") {
+      // female = Mot-concept
+      for (let i = 0; i < spec.conceptSimple.length; i++) {
+        addCand("female:common", spec.conceptSimple[i], false);
+        addCand("female:noble", spec.conceptSimple[i], false);
+      }
+      for (let i = 0; i < spec.conceptRoots.length; i++) {
+        for (let j = 0; j < spec.conceptSuffixes.length; j++) {
+          const w = joinSyl(spec.conceptRoots[i], spec.conceptSuffixes[j]);
+          addCand("female:common", w, false);
+          addCand("female:noble", w, false);
+        }
+      }
+      // male = Prénom libre
+      for (let i = 0; i < spec.freeStarts.length; i++) {
+        for (let j = 0; j < spec.freeEnds.length; j++) {
+          const w = joinSyl(spec.freeStarts[i], spec.freeEnds[j]);
+          addCand("male:common", w, false);
+          addCand("male:noble", w, false);
+        }
+      }
+      // neutral = Matricule détourné
+      for (let i = 0; i < spec.serialPrefixes.length; i++) {
+        for (let j = 0; j < spec.serialCodes.length; j++) {
+          const w = spec.serialPrefixes[i] + "-" + spec.serialCodes[j];
+          addCand("neutral:common", w, false);
+          addCand("neutral:noble", w, false);
+        }
+      }
+    } else {
+      const hiatusRaces = new Set(["nyssari", "arovian", "sevrin", "aenyr", "inarim", "syllvane", "telvoris"]);
+      const allowHiatus = hiatusRaces.has(profile.key);
+      const genderEnds                                      = [
+        ["female", spec.femaleEnds],
+        ["male", spec.maleEnds],
+        ["neutral", spec.neutralEnds],
+      ];
+
+      for (let g = 0; g < genderEnds.length; g++) {
+        const gKey = genderEnds[g][0];
+        const ends = genderEnds[g][1];
+        // 1) Formes 2 syllabes (Peuple/Courant + Noblesse)
+        for (let i = 0; i < spec.starts.length; i++) {
+          const st = spec.starts[i];
+          for (let j = 0; j < ends.length; j++) {
+            const en = ends[j];
+            if (spec.glottalMode !== "after_start" && !hasCleanJunction(st, en, allowHiatus)) continue;
+            const w = spec.glottalMode === "after_start"
+              ? st + "’" + capitalizeFirst(en)
+              : joinSyl(st, en);
+            addCand(gKey + ":common", w, spec.glottalMode === "after_start");
+            if (spec.mids.length === 0) {
+              addCand(gKey + ":noble", w, spec.glottalMode === "after_start");
+            }
+          }
+        }
+        // 2) Formes 3 syllabes (Noblesse / Haut rang)
+        if (spec.mids.length > 0 && spec.glottalMode !== "after_start") {
+          for (let i = 0; i < spec.starts.length; i++) {
+            const st = spec.starts[i];
+            for (let m = 0; m < spec.mids.length; m++) {
+              if ((i + m) % 3 !== 0) continue;
+              const mid = spec.mids[m];
+              if (!hasCleanJunction(st, mid, allowHiatus)) continue;
+              const sm = joinSyl(st, mid);
+              for (let j = 0; j < ends.length; j++) {
+                if ((i + m + j) % 2 !== 0) continue;
+                if (!hasCleanJunction(sm, ends[j], allowHiatus)) continue;
+                const w = joinSyl(sm, ends[j]);
+                if (w.length <= 13) {
+                  addCand(gKey + ":noble", w, false);
+                }
+              }
+            }
+          }
+        }
+        // 3) Option Haute caste archaïque (Oskarn)
+        if (spec.glottalMode === "archaic_noble" && spec.archaicPrefixes) {
+          for (let p = 0; p < spec.archaicPrefixes.length; p++) {
+            const pref = spec.archaicPrefixes[p];
+            for (let i = 0; i < spec.starts.length; i++) {
+              if (i % 3 !== 0) continue;
+              for (let j = 0; j < ends.length; j++) {
+                if ((i + j) % 2 !== 0) continue;
+                const core = joinSyl(spec.starts[i], ends[j]);
+                const w = pref + "’" + capitalizeFirst(core);
+                if (w.length <= 14) {
+                  addCand(gKey + ":noble:opt", w, true, false);
+                }
+              }
+            }
+          }
+        }
+        // 4) Option Trame Oblique (Zhev’kar — 1 syllabe sèche)
+        if (spec.trameShortStarts && spec.trameShortEnds) {
+          for (let i = 0; i < spec.trameShortStarts.length; i++) {
+            for (let j = 0; j < spec.trameShortEnds.length; j++) {
+              const w = joinSyl(spec.trameShortStarts[i], spec.trameShortEnds[j]);
+              if (w.length >= 3 && w.length <= 6) {
+                addCand(gKey + ":common:opt", w, false, false);
+                addCand(gKey + ":noble:opt", w, false, false);
+              }
+            }
+          }
+        }
+      }
+    }
+
+    const res = { byGenderStatus, allUnique, byInitial };
+    firstPoolCache.set(profile.key, res);
+    return res;
+  }
+
+  function buildLastPool(profile                    ) {
+    const cached = lastPoolCache.get(profile.key);
+    if (cached) return cached;
+
+    const common           = [];
+    const noble           = [];
+    const female           = [];
+    const male           = [];
+    const allUnique = new Set        ();
+    const seenC = new Set        ();
+    const seenN = new Set        ();
+
+    const addLast = (target                             , cand        , genderList                    ) => {
+      const clean = String(cand || "").trim();
+      if (!clean || !isValidLastName(profile, clean)) return;
+      allUnique.add(clean);
+      if (genderList === "female") female.push(clean);
+      if (genderList === "male") male.push(clean);
+      if ((target === "common" || target === "both") && !seenC.has(clean)) {
+        seenC.add(clean);
+        common.push(clean);
+      }
+      if ((target === "noble" || target === "both") && !seenN.has(clean)) {
+        seenN.add(clean);
+        noble.push(clean);
+      }
+    };
+
+    const spec = profile.lastSpec;
+    if (spec.kind === "local") {
+      for (let i = 0; i < spec.roots.length; i++) {
+        const rt = spec.roots[i];
+        for (let j = 0; j < spec.suffixes.length; j++) {
+          const sf = spec.suffixes[j];
+          const base = capitalizeFirst(joinSyl(rt, sf));
+          if (!base || base.length < 4 || base.length > 14) continue;
+          addLast("common", base);
+          if (spec.particle === "vowel_d") {
+            const firstCh = stripAccents(base).toLowerCase()[0];
+            if ("aeiouy".includes(firstCh)) {
+              addLast("noble", "d’" + base);
+              addLast("common", "d’" + base);
+            } else {
+              addLast("noble", base);
+            }
+          } else if (spec.particle === "noble_de") {
+            const withDe = formatFrenchDe(base, "proper");
+            addLast("noble", withDe);
+            addLast("common", base);
+          } else {
+            addLast("noble", base);
+          }
+        }
+      }
+    } else if (spec.kind === "french") {
+      // 1) [Nom]-[Adjectif accordé en genre]
+      for (let i = 0; i < spec.nouns.length; i++) {
+        const noun = spec.nouns[i][0];
+        const ng = spec.nouns[i][1];
+        for (let j = 0; j < spec.adjs.length; j++) {
+          const adj = ng === "f" ? spec.adjs[j][1] : spec.adjs[j][0];
+          const form = noun + "-" + adj;
+          addLast("both", form);
+        }
+      }
+      // 2) [Préposition élidée + Lieu/Matière] + formes qualifiées accordées
+      for (let i = 0; i < spec.places.length; i++) {
+        const pl = spec.places[i][0];
+        const pk = spec.places[i][1];
+        const form = formatFrenchDe(pl, pk);
+        addLast("both", form);
+        if ((pk === "m" || pk === "f") && !pl.includes("-")) {
+          for (let j = 0; j < Math.min(12, spec.adjs.length); j++) {
+            const adj = pk === "f" ? spec.adjs[j][1] : spec.adjs[j][0];
+            addLast("both", form + " " + adj);
+          }
+        }
+      }
+      // 2bis) [Préposition élidée + Nom commun + Adjectif accordé]
+      for (let i = 0; i < Math.min(16, spec.nouns.length); i++) {
+        const noun = spec.nouns[i][0];
+        const ng = spec.nouns[i][1];
+        const pref = formatFrenchDe(noun, ng);
+        for (let j = 0; j < Math.min(12, spec.adjs.length); j++) {
+          const adj = ng === "f" ? spec.adjs[j][1] : spec.adjs[j][0];
+          addLast("both", pref + " " + adj);
+        }
+      }
+      // 3) [Préfixe-Cible] (Brise-Roc, Sans-Chaîne…)
+      if (spec.prefixes && spec.prefixTargets) {
+        for (let i = 0; i < spec.prefixes.length; i++) {
+          for (let j = 0; j < spec.prefixTargets.length; j++) {
+            addLast("both", spec.prefixes[i] + spec.prefixTargets[j]);
+          }
+        }
+      }
+      // 4) [Fonction accordée + Domaine élidé] (Drakhil)
+      if (spec.roles && spec.domains) {
+        for (let i = 0; i < spec.roles.length; i++) {
+          const rM = spec.roles[i][0];
+          const rF = spec.roles[i][1];
+          for (let j = 0; j < spec.domains.length; j++) {
+            const dom = formatFrenchDe(spec.domains[j][0], spec.domains[j][1]);
+            const fForm = rF + " " + dom;
+            const mForm = rM + " " + dom;
+            addLast("both", mForm, "male");
+            if (fForm !== mForm) {
+              addLast("both", fForm, "female");
+            } else if (isValidLastName(profile, fForm)) {
+              female.push(fForm);
+            }
+          }
+        }
+      }
+    } else if (spec.kind === "kragnir_rank") {
+      for (let r = 4; r <= 9; r++) addLast("common", "-" + String(r));
+      for (let r = 0; r <= 3; r++) addLast("noble", "-" + String(r));
+      allUnique.add("Sans-Chiffre");
+    }
+
+    const res = {
+      common,
+      noble,
+      female: female.length ? female : undefined,
+      male: male.length ? male : undefined,
+      allUnique,
+    };
+    lastPoolCache.set(profile.key, res);
+    return res;
+  }
+
+  function pick   (arr              , rng              )    {
+    return arr[Math.floor(rng() * arr.length) % arr.length];
+  }
+
+  function getInitialAvailability(race        )                        {
+    const profile = getProfile(race);
+    if (!profile) return [];
+    const pool = buildFirstPool(profile);
+    const hardForbidden = new Set(profile.forbiddenInitials.map((x) => x.toUpperCase()));
+    const inarimHardStops = new Set(["B", "D", "G", "K", "P", "T"]);
+    const nyssariHardStops = new Set(["B", "D", "G", "K", "P", "Q", "X"]);
+
+    return ALPHABET.map((letter) => {
+      const count = pool.byInitial[letter] ? pool.byInitial[letter].size : 0;
+      const isForbidden = hardForbidden.has(letter) || count < 15;
+      let reason = "";
+      if (isForbidden) {
+        if (profile.key === "inarim" && inarimHardStops.has(letter)) {
+          reason = "Consonne claquante interdite chez les Inarim (tout prénom doit pouvoir se chuchoter sous le Nerath’Sol)";
+        } else if (profile.key === "nyssari" && nyssariHardStops.has(letter)) {
+          reason = "Sonorités dures absentes chez les Nyssari — priorité aux voyelles et consonnes liquides";
+        } else {
+          reason = profile.forbiddenInitialReason || ("Initiale indisponible dans la phonologie " + profile.name);
+        }
+      }
+      return {
+        letter,
+        allowed: !isForbidden,
+        count,
+        reason,
+      };
+    });
+  }
+
+  function getCombinatorialStats(race        )   
+                           
+                          
+                           
+    {
+    const profile = getProfile(race);
+    if (!profile) return { firstNameCount: 0, lastNameCount: 0, activeInitials: 0 };
+    const fPool = buildFirstPool(profile);
+    const lPool = buildLastPool(profile);
+    const avail = getInitialAvailability(profile.key);
+    return {
+      firstNameCount: fPool.allUnique.size,
+      lastNameCount: lPool.allUnique.size,
+      activeInitials: avail.filter((a) => a.allowed).length,
+    };
+  }
+
+  function generateName(options                     )                      {
+    const profile = getProfile(options.race) || profiles[0];
+    const rng = options.rng || Math.random;
+    const status                = options.status === "noble" ? "noble" : "common";
+    const resolvedGender                        =
+      options.gender === "female" || options.gender === "male" || options.gender === "neutral"
+        ? options.gender
+        : pick(["female", "male", "neutral"]         , rng);
+    const optFlag = Boolean(options.cultureOption);
+    const wantedInitial = options.initial ? firstLetterOf(options.initial) : "";
+
+    const fPool = buildFirstPool(profile);
+    const lPool = buildLastPool(profile);
+
+    // Sélection du bucket de prénom
+    let bucketKey = resolvedGender + ":" + status;
+    if (profile.key === "oskarn" && status === "noble" && optFlag && fPool.byGenderStatus[resolvedGender + ":noble:opt"].length > 0) {
+      bucketKey = resolvedGender + ":noble:opt";
+    } else if (profile.key === "zhevkar" && optFlag && fPool.byGenderStatus[resolvedGender + ":" + status + ":opt"].length > 0) {
+      bucketKey = resolvedGender + ":" + status + ":opt";
+    }
+
+    let candidates = fPool.byGenderStatus[bucketKey] || [];
+    if (candidates.length === 0) {
+      candidates = fPool.byGenderStatus[resolvedGender + ":common"] || Array.from(fPool.allUnique);
+    }
+
+    if (wantedInitial) {
+      let byInit = candidates.filter((c) => firstLetterOf(c) === wantedInitial);
+      if (byInit.length === 0) {
+        // Fallback même peuple + même initiale (autre statut ou genre)
+        const allForInit = Array.from(fPool.byInitial[wantedInitial] || []);
+        if (allForInit.length > 0) byInit = allForInit;
+      }
+      if (byInit.length > 0) candidates = byInit;
+    }
+
+    const firstName = pick(candidates, rng);
+
+    // Génération du patronyme / épithète / rang
+    let lastName = "";
+    let fullName = firstName;
+    if (profile.key === "kragnir") {
+      if (optFlag) {
+        lastName = "Sans-Chiffre";
+        fullName = firstName + " Sans-Chiffre";
+      } else {
+        const ranks = status === "noble" ? lPool.noble : lPool.common;
+        lastName = pick(ranks, rng);
+        fullName = firstName + lastName;
+      }
+    } else if (profile.key === "ksarim" && optFlag) {
+      const postDigit = String(1 + Math.floor(rng() * 9));
+      lastName = "-" + postDigit;
+      fullName = firstName + lastName;
+    } else if (
+      (profile.key === "aenyr" || profile.key === "inarim" || profile.key === "velkris") &&
+      optFlag
+    ) {
+      lastName = "";
+      fullName = firstName;
+    } else {
+      let lastPool = status === "noble" ? lPool.noble : lPool.common;
+      if (profile.key === "drakhil" && lPool.female && lPool.male) {
+        lastPool = resolvedGender === "female" ? lPool.female : lPool.male;
+      }
+      if (lastPool.length > 0) {
+        lastName = pick(lastPool, rng);
+        fullName = firstName + " " + lastName;
+      }
+    }
+
+    const oralForm = profile.oralContracted ? contractDrakhilOral(firstName) : undefined;
+    const displayName = oralForm
+      ? (lastName ? firstName + " (" + oralForm + ") " + lastName : firstName + " (" + oralForm + ")")
+      : fullName;
+
+    return {
+      raceKey: profile.key,
+      raceName: profile.name,
+      gender: resolvedGender,
+      status,
+      firstName,
+      lastName,
+      fullName,
+      displayName,
+      oralForm,
+      initial: firstLetterOf(firstName),
+    };
+  }
+
+  function generateSceneNames(
+    race        ,
+    count = 5,
+    options                                    = {},
+  )                        {
+    const profile = getProfile(race) || profiles[0];
+    const rng = options.rng || Math.random;
+    const results                        = [];
+    const usedInitials = new Set        ();
+    const usedEndings = new Set        ();
+    const usedFirsts = new Set        ();
+    const usedLasts = new Set        ();
+
+    const avail = getInitialAvailability(profile.key).filter((a) => a.allowed);
+    const lockedInitial = options.initial ? firstLetterOf(options.initial) : "";
+
+    // Mélange Fisher-Yates des initiales disponibles pour un contraste maximal
+    const shuffledInitials = avail.map((a) => a.letter);
+    for (let i = shuffledInitials.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      const tmp = shuffledInitials[i];
+      shuffledInitials[i] = shuffledInitials[j];
+      shuffledInitials[j] = tmp;
+    }
+
+    const gendersCycle                          = ["female", "male", "neutral", "female", "male"];
+
+    for (let idx = 0; idx < count; idx++) {
+      const targetInit = lockedInitial
+        ? lockedInitial
+        : (shuffledInitials.find((l) => !usedInitials.has(l)) || undefined);
+
+      let chosen                             = null;
+      for (let attempt = 0; attempt < 30; attempt++) {
+        const g                =
+          options.gender && options.gender !== "any"
+            ? options.gender
+            : gendersCycle[(idx + attempt) % gendersCycle.length];
+        const cand = generateName({
+          race: profile.key,
+          gender: g,
+          status: options.status,
+          initial: targetInit || null,
+          cultureOption: options.cultureOption,
+          rng,
+        });
+        const ending = stripAccents(cand.firstName).toLowerCase().slice(-2);
+        const dupFirst = usedFirsts.has(cand.firstName);
+        const dupLast = cand.lastName && profile.key !== "kragnir" && usedLasts.has(cand.lastName);
+        const dupEnd = usedEndings.has(ending) && attempt < 20;
+        const dupInit = !lockedInitial && usedInitials.has(cand.initial) && attempt < 25;
+        if (!dupFirst && !dupLast && !dupEnd && !dupInit) {
+          chosen = cand;
+          break;
+        }
+        chosen = cand;
+      }
+
+      if (chosen) {
+        results.push(chosen);
+        usedInitials.add(chosen.initial);
+        usedEndings.add(stripAccents(chosen.firstName).toLowerCase().slice(-2));
+        usedFirsts.add(chosen.firstName);
+        if (chosen.lastName) usedLasts.add(chosen.lastName);
+      }
+    }
+
+    return results;
+  }
+
+  return {
+    profiles,
+    resolveRaceKey,
+    getProfile,
+    getInitialAvailability,
+    getCombinatorialStats,
+    generateName,
+    generateSceneNames,
+    hasQuarantine,
+    isEuphonicWord,
+  };
+}
+  const nameGen = Array.isArray(DATA.nameGen) ? createNameGenRuntime(DATA.nameGen) : null;
+  const codexNgState = {};
+
+  async function copyShowcaseText(text) {
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch {}
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.className = "hidden";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch { return false; }
+  }
+
+  function renderCodexNameGenerator(raceName) {
+    if (!nameGen) return null;
+    const profile = nameGen.getProfile(raceName);
+    if (!profile) return null;
+    let st = codexNgState[profile.key];
+    if (!st) {
+      const defOpt = Boolean(profile.cultureOption && profile.cultureOption.defaultChecked);
+      st = {
+        gender: "any",
+        status: "common",
+        initial: null,
+        cultureOpt: defOpt,
+        copiedIdx: -1,
+        results: [nameGen.generateName({ race: profile.key, gender: "any", status: "common", initial: null, cultureOption: defOpt })]
+      };
+      codexNgState[profile.key] = st;
+    }
+    const initials = nameGen.getInitialAvailability(profile.key);
+    const optDisabled = Boolean(profile.cultureOption && profile.cultureOption.nobleOnly && st.status !== "noble");
+    const activeOpt = optDisabled ? false : st.cultureOpt;
+
+    const panel = el("section", { class: "namegen-panel", "aria-label": "Générateur de noms — " + profile.name });
+    panel.appendChild(el("div", { class: "namegen-head" }, [
+      el("div", null, [
+        el("div", { class: "eyebrow", text: "BIBLE PHILOLOGIQUE · " + profile.homeworld.toUpperCase() }),
+        el("h3", { text: "🎲 Générateur de noms — " + profile.name }),
+        el("p", { class: "muted", text: profile.soundSignature })
+      ]),
+      el("div", { class: "pill-row" }, [
+        el("span", { class: "pill pill-gold", text: profile.homeworld }),
+        el("span", { class: "pill", text: "100 % inédit" })
+      ])
+    ]));
+
+    const gChoices = [
+      ["any", profile.genderLabels.any],
+      ["female", profile.genderLabels.female],
+      ["male", profile.genderLabels.male],
+      ["neutral", profile.genderLabels.neutral]
+    ];
+    panel.appendChild(el("div", { class: "namegen-controls" }, [
+      el("div", { class: "namegen-group" }, [
+        el("span", { class: "namegen-label", text: "Genre / Registre" }),
+        el("div", { class: "namegen-pills" }, gChoices.map(([k, lbl]) =>
+          el("button", { type: "button", class: "namegen-pill", "aria-pressed": st.gender === k, text: lbl, onclick: () => { st.gender = k; render(); } })
+        ))
+      ]),
+      el("div", { class: "namegen-group" }, [
+        el("span", { class: "namegen-label", text: "Statut social" }),
+        el("div", { class: "namegen-pills" }, [
+          el("button", { type: "button", class: "namegen-pill", "aria-pressed": st.status === "common", text: profile.statusLabels.common, onclick: () => { st.status = "common"; render(); } }),
+          el("button", { type: "button", class: "namegen-pill", "aria-pressed": st.status === "noble", text: profile.statusLabels.noble, onclick: () => { st.status = "noble"; render(); } })
+        ])
+      ])
+    ]));
+
+    if (profile.cultureOption) {
+      const cb = el("input", { type: "checkbox" });
+      cb.checked = activeOpt;
+      cb.disabled = optDisabled;
+      cb.onchange = (e) => { st.cultureOpt = Boolean(e.target.checked); render(); };
+      panel.appendChild(el("div", null, [
+        el("label", { class: "namegen-check" }, [
+          cb,
+          el("span", { text: profile.cultureOption.label + (optDisabled ? " (activer Noblesse)" : "") })
+        ])
+      ]));
+    }
+
+    const initBar = el("div", { class: "namegen-initials", role: "group", "aria-label": "Filtrer par première lettre" }, [
+      el("button", { type: "button", class: "namegen-init", "aria-pressed": st.initial === null, text: "Toutes", onclick: () => { st.initial = null; render(); } }),
+      ...initials.map(item => el("button", {
+        type: "button",
+        class: item.allowed ? "namegen-init" : "namegen-init namegen-init-off",
+        disabled: !item.allowed,
+        title: item.allowed ? ("Prénoms " + profile.name + " commençant par " + item.letter) : item.reason,
+        "aria-pressed": st.initial === item.letter,
+        text: item.letter,
+        onclick: () => { st.initial = item.letter; render(); }
+      }))
+    ]);
+    panel.appendChild(el("div", { class: "namegen-group" }, [
+      el("span", { class: "namegen-label", text: "Première lettre du prénom" }),
+      initBar,
+      el("small", { class: "muted", text: profile.acousticNote })
+    ]));
+
+    panel.appendChild(el("div", { class: "row" }, [
+      el("button", { type: "button", class: "primary", text: "Générer 1 nom", onclick: () => {
+        st.copiedIdx = -1;
+        st.results = [nameGen.generateName({ race: profile.key, gender: st.gender, status: st.status, initial: st.initial, cultureOption: activeOpt })];
+        render();
+      } }),
+      el("button", { type: "button", text: "Scène (5 PNJ)", onclick: () => {
+        st.copiedIdx = -1;
+        st.results = nameGen.generateSceneNames(profile.key, 5, { gender: st.gender, status: st.status, initial: st.initial, cultureOption: activeOpt });
+        render();
+      } })
+    ]));
+
+    if (st.results && st.results.length) {
+      panel.appendChild(el("div", { class: "namegen-results", "aria-live": "polite" }, st.results.map((res, idx) =>
+        el("div", { class: "namegen-result-card" }, [
+          el("div", null, [
+            el("strong", { class: "namegen-result-name", text: res.displayName }),
+            el("div", { class: "muted", text: profile.genderLabels[res.gender] + " · " + profile.statusLabels[res.status] + (res.oralForm ? " · Forme orale : " + res.oralForm : "") })
+          ]),
+          el("button", { type: "button", text: st.copiedIdx === idx ? "Copié ✓" : "Copier", onclick: async () => {
+            const ok = await copyShowcaseText(res.fullName);
+            if (ok) { st.copiedIdx = idx; render(); }
+          } })
+        ])
+      )));
+    }
+
+    if (Array.isArray(profile.rpExpressions) && profile.rpExpressions.length) {
+      panel.appendChild(el("div", { class: "namegen-rp-box" }, [
+        el("span", { class: "namegen-label", text: "Lexique vivant (RP) — " + profile.name }),
+        el("div", { class: "namegen-rp-grid" }, profile.rpExpressions.map(expr =>
+          el("div", { class: "namegen-rp-card" }, [
+            el("strong", { text: "« " + expr.phrase + " »" }),
+            el("span", { text: expr.meaning })
+          ])
+        ))
+      ]));
+    }
+    return panel;
+  }
+
   const SVG_NS = "http://www.w3.org/2000/svg";
   const VISIBLE_ARSENAL_KINDS = ["weapon", "protection", "consumable", "property", "quality", "skill", "class", "path"];
   const AGE_GATE_KEY = "cyrkiel_age_gate_ack_" + DATA.view;
@@ -3211,6 +4308,10 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
         para.push(lines[i].trim());
         i++;
       }
+      if (para.length === 0) {
+        para.push(lines[i].trim());
+        i++;
+      }
       appendInlineMarkdown(p, para.join(" "));
       box.appendChild(p);
     }
@@ -3385,6 +4486,8 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
           renderNamedPowerText(selected.awakening)
         ]));
       }
+      const ngPanel = renderCodexNameGenerator(selected.name);
+      if (ngPanel) detail.appendChild(ngPanel);
       for (const [label, val] of [["Physiologie", selected.physiology], ["Société", selected.society]]) {
         if (!val) continue;
         detail.appendChild(el("h3", { text: label }));
@@ -4090,7 +5193,7 @@ window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
   let pjRuntime = null;
   function getPjRuntime() {
     if (!pjRuntime && typeof window.__CYRKIEL_PJ_RUNTIME__ === "function") {
-      pjRuntime = window.__CYRKIEL_PJ_RUNTIME__({ DATA, state, el, renderMarkdown, renderNamedPowerText, mediaSrc, norm, costPillClass, abilityToneClass, consumableToneClass, render, openLightbox });
+      pjRuntime = window.__CYRKIEL_PJ_RUNTIME__({ DATA, state, el, renderMarkdown, renderNamedPowerText, mediaSrc, norm, costPillClass, abilityToneClass, consumableToneClass, render, openLightbox, nameGen });
     }
     return pjRuntime;
   }
