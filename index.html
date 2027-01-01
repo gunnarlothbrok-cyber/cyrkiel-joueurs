@@ -4,6 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#09090b" />
+  <meta name="author" content="Alexis Poruczynski" />
+  <meta name="copyright" content="© 2020-2027 Alexis Poruczynski — Univers Cyrkiel. Tous droits réservés." />
   <title>Cyrkiel V.8.1 — Portail Joueur Hors Ligne</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <style>
@@ -22,6 +24,8 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;background:var(--bg) radial-gradient(ellipse 70% 240px at 50% 0%,rgba(18,72,56,.20),transparent 72%) no-repeat;color:var(--text);font-family:var(--font-sans);line-height:1.65;min-height:100vh;-webkit-font-smoothing:antialiased}
+body{display:flex;flex-direction:column}
+#app{flex:1 0 auto;display:flex;flex-direction:column;min-width:0}
 h1,h2,h3,h4{font-family:var(--font-serif);font-weight:400;color:var(--text-strong);margin:0;letter-spacing:.01em}
 p,li{max-width:74ch;line-height:1.68;font-size:14.8px}
 p{margin:0 0 12px}
@@ -39,7 +43,8 @@ input[type="text"]:focus,input[type="number"]:focus,textarea:focus,select:focus{
 .tone-steel{border-left:3px solid var(--steel)!important;background:linear-gradient(90deg,var(--steel-bg),var(--bg-elev) 44%)}
 .tone-gold{border-left:3px solid var(--gold)!important;background:linear-gradient(90deg,var(--gold-bg),var(--bg-elev) 44%)}
 .tone-amethyst{border-left:3px solid var(--amethyst)!important;background:linear-gradient(90deg,var(--amethyst-bg),var(--bg-elev) 44%)}
-.app-shell{display:flex;flex-direction:column;min-height:100vh;padding-bottom:72px;min-width:0;max-width:100%}
+.app-shell{display:flex;flex-direction:column;flex:1 0 auto;min-width:0;max-width:100%}
+.showcase-legal-footer{width:100%;max-width:1240px;margin:0 auto;padding:14px 12px calc(80px + env(safe-area-inset-bottom));border-top:1px solid var(--line-soft);color:var(--muted);font-size:11.5px;line-height:1.5;text-align:center;letter-spacing:.01em}
 .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(12,12,15,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);box-shadow:0 4px 18px rgba(0,0,0,.45);min-width:0}
 .brand{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto}
 .brand img{height:30px;width:auto;border-radius:6px;border:1px solid var(--line-gold);object-fit:contain;flex-shrink:0}
@@ -181,7 +186,8 @@ body.lightbox-open,body.age-gate-open{overflow:hidden}
 .namegen-proposal{padding:6px 10px;font-size:13px;border-radius:7px;background:var(--bg-card);border:1px solid rgba(85,176,146,.45);color:var(--text-strong);text-align:left}
 .namegen-proposal:hover{border-color:var(--gold);background:var(--ether-bg)}
 @media(min-width:768px){
-  .app-shell{padding-bottom:28px}
+  .app-shell{padding-bottom:0}
+  .showcase-legal-footer{padding:16px 24px 24px}
   .topbar{gap:14px;padding:12px 18px}
   .brand{flex:0 1 auto}
   .main-wrap{padding:26px 24px;gap:24px}
@@ -331,6 +337,7 @@ body.lightbox-open,body.age-gate-open{overflow:hidden}
 </head>
 <body>
   <div id="app"></div>
+  <footer class="showcase-legal-footer">© 2020–2027 Alexis Poruczynski — Univers Cyrkiel · Tous droits réservés (usage personnel JDR uniquement).</footer>
   <script src="./data.js"></script>
   <script>
 window.__CYRKIEL_PJ_RUNTIME__ = function(ctx) {
