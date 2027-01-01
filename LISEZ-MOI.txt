@@ -13,3 +13,5 @@ UTILISATION HORS LIGNE (PC OU TÉLÉPHONE) :
 HÉBERGEMENT WEB / PWA (OPTIONNEL) :
 - Vous pouvez déposer tel quel le contenu de ce dossier sur un hébergeur statique
   (GitHub Pages, Netlify, Cloudflare Pages, etc.) : manifest.webmanifest est déjà prêt.
+
+« © 2020-2027 Alexis Poruczynski — Univers Cyrkiel, tous droits réservés. Voir le fichier LICENSE. »
